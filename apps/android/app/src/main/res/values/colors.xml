@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_navy">#0f172a</color>
+    <color name="bg_navy_light">#1e293b</color>
+    <color name="txt_primary">#e2e8f0</color>
+    <color name="txt_muted">#94a3b8</color>
+    <color name="sky">#38bdf8</color>
+    <color name="amber">#fbbf24</color>
+    <color name="gray_line">#334155</color>
+</resources>

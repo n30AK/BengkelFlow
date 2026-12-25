@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scanner Session Simulator — ELM327 Real Session</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#0f172a;color:#e2e8f0;padding:16px}
+  h1{text-align:center;color:#38bdf8;font-size:1.5rem}
+  .sub{text-align:center;color:#94a3b8;font-size:.9rem;margin:6px 0 16px}
+  .wrap{max-width:1080px;margin:0 auto}
+  .panel{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px;margin-bottom:16px}
+  .panel h2{color:#38bdf8;font-size:1.05rem;margin-bottom:12px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+  .controls select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;padding:9px;border-radius:8px;font-size:.9rem}
+  .btn{background:#0284c7;color:#fff;border:none;padding:11px 20px;border-radius:8px;cursor:pointer;font-size:.95rem;font-weight:bold}
+  .btn:hover{background:#0369a1}
+  .btn.green{background:#16a34a}
+  .btn.green:hover{background:#15803d}
+  .btn.danger{background:#dc2626}
+  .btn.danger:hover{background:#b91c1c}
+  .btn.small{padding:7px 12px;font-size:.85rem}
+  .console{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:14px;height:340px;overflow-y:auto;font-family:Consolas,'Courier New',monospace;font-size:.8rem;line-height:1.65;color:#a5f3fc}
+  .console .cmd{color:#38bdf8;font-weight:bold}
+  .console .resp{color:#e2e8f0}
+  .console .decode{color:#22c55e}
+  .console .note{color:#94a3b8;font-style:italic}
+  .console .ts{color:#64748b;margin-right:6px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .card{background:#0f172a;border:2px solid #334155;border-radius:10px;padding:12px;text-align:center}
+  .card .label{font-size:.72rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px}
+  .card .value{font-size:1.7rem;font-weight:bold;color:#38bdf8;margin:4px 0}
+  .card .unit{font-size:.8rem;color:#94a3b8}
+  .card.warn .value{color:#f59e0b}
+  .card.danger .value{color:#ef4444}
+  .card.good .value{color:#22c55e}
+  .elec{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  .elec .col{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px}
+  .elec .col h3{font-size:.9rem;color:#38bdf8;margin-bottom:8px}
+  .elec .col ul{list-style:none;font-size:.82rem;line-height:1.9;color:#cbd5e1}
+  .elec .col ul li::before{content:'▸ ';color:#38bdf8}
+  .elec .col.green{border-color:#22c55e}
+  .elec .col.red{border-color:#ef4444}
+  .badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.75rem;font-weight:bold;margin-left:8px}
+  .badge.ok{background:#14532d;color:#22c55e}
+  .badge.warn{background:#422006;color:#f59e0b}
+  .badge.danger{background:#450a0a;color:#ef4444}
+  .dtc-badge{display:inline-block;background:#14532d;color:#22c55e;border-radius:8px;padding:3px 10px;font-size:.8rem;margin-right:6px;margin-bottom:6px}
+  .dtc-badge.warn{background:#422006;color:#f59e0b}
+  .note{background:#422006;border:1px solid #f59e0b;border-radius:10px;padding:12px;font-size:.88rem;color:#fde68a;margin-bottom:16px}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;justify-content:center;align-items:center;padding:20px}
+  .modal-bg.open{display:flex}
+  .modal{background:#1e293b;border:1px solid #38bdf8;border-radius:12px;max-width:700px;width:100%;max-height:85vh;display:flex;flex-direction:column}
+  .modal header{padding:12px 16px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center}
+  .modal pre{padding:16px;overflow-y:auto;font-size:.8rem;line-height:1.6;white-space:pre-wrap;font-family:Consolas,monospace;color:#cbd5e1}
+  .modal footer{padding:12px 16px;border-top:1px solid #334155;display:flex;gap:8px;justify-content:flex-end}
+  .bar{width:100%;height:6px;background:#0f172a;border-radius:10px;margin:14px 0 4px;overflow:hidden}
+  .bar div{height:100%;background:#38bdf8;width:0%;transition:width .3s}
+  @media print{body *{visibility:hidden} .modal,.modal pre,.modal header{visibility:visible} .modal{position:absolute;top:0;left:0;width:100%;max-height:none;border-radius:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔌 Scanner ELM327 — Session Simulator</h1>
+  <p class="sub">Simulasi sesi <strong>scanner sungguhan</strong> — saat Anda memakai alat ini di kendaraan (mesin, listrik, DTC)</p>
+
+  <div class="note">
+    ⚠️ Ini adalah <strong>SIMULASI</strong> sesi scanner: log AT command, response hex, dan decode adalah replika realistis dari ELM327 + ECU — <strong>bukan</strong> data kendaraan asli. Semua nilai berubah sesuai skenario yang dipilih.
+  </div>
+
+  <div class="panel">
+    <h2>1. Pilih Kendaraan & Skenario</h2>
+    <div class="controls">
+      <select id="selKend"></select>
+      <select id="selScen"></select>
+      <button class="btn green" onclick="mulaiSession()" id="btnStart">▶ Mulai Session</button>
+      <button class="btn" onclick="hentikanSession()" id="btnStop" style="display:none">■ Berhenti</button>
+    </div>
+    <div class="bar"><div id="progressBar"></div></div>
+    <p id="statusSeSi" style="color:#94a3b8;font-size:.85rem;margin-top:6px">Pilih kendaraan & skenario, lalu tekan <strong>▶ Mulai Session</strong>.</p>
+  </div>
+
+  <div class="panel">
+    <h2>2. Console ELM327 <span id="statusBadge" class="badge ok">STANDBY</span></h2>
+    <div class="console" id="console"></div>
+  </div>
+
+  <div class="panel">
+    <h2>3. Baca Data (Live) <span style="color:#94a3b8;font-size:.82rem">— per "Mode 01" saat sesi berjalan</span></h2>
+    <div class="cards">
+      <div class="card"><div class="label">RPM</div><div class="value" id="dRpm">-</div><div class="unit">rpm</div></div>
+      <div class="card"><div class="label">Speed</div><div class="value" id="dSpeed">-</div><div class="unit">km/jam</div></div>
+      <div class="card" id="gTemp"><div class="label">Coolant</div><div class="value" id="dTemp">-</div><div class="unit">°C</div></div>
+      <div class="card"><div class="label">STFT</div><div class="value" id="dStft">-</div><div class="unit">%</div></div>
+      <div class="card" id="gLoad"><div class="label">Load</div><div class="value" id="dLoad">-</div><div class="unit">%</div></div>
+      <div class="card" id="gVol"><div class="label">Voltage</div><div class="value" id="dVolt">-</div><div class="unit">V</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>4. DTC (Kode Error) via Mode 03</h2>
+    <div id="dtcList"></div>
+    <div style="margin-top:10px">
+      <button class="btn danger small" onclick="clearDTC()" id="btnClear">🗑️ Mode 04 — Hapus DTC</button>
+      <button class="btn small" onclick="isiLog('info','Peringatan: hanya hapus DTC SETELAH perbaikan — bukan sekadar untuk menenangkan Check Engine.');">ℹ️ Panduan</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>5. Electrical — apa yang bisa scanner baca vs apa yang tidak</h2>
+    <div class="elec">
+      <div class="col green">
+        <h3>✅ Dapat dibaca via OBD2 (scanner)</h3>
+        <ul>
+          <li>Tegangan/Battery: kadang PID device-spesifik (bukan standar universal)</li>
+          <li>DTC terkait listrik: mis. <code>P0560-P0563</code> (tegangan sistem), <code>P0620/P0622</code> (sirkuit pengisian)</li>
+          <li>Freeze frame: data sensor saat DTC tersimpan</li>
+          <li>Status MIL/Check Engine</li>
+        </ul>
+      </div>
+      <div class="col red">
+        <h3>❌ Tidak bisa (butuh alat listrik lain)</h3>
+        <ul>
+          <li><strong>Arus parasitic</strong> — perlu clamp meter / arus meter</li>
+          <li><strong>Output alternator</strong> — perlu wattmeter / voltmeter + ammeter</li>
+          <li><strong>Starter current</strong> — perlu arus meter saat cranking</li>
+          <li><strong>Kesehatan aki</strong> — perlu uji beban / load tester</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:10px;color:#94a3b8;font-size:.85rem"><strong>Yang dilakukan scanner "listrik"</strong> pada sesi ini: membaca tegangan & DTC electrical → lalu Anda menindaklanjuti dengan alat lain. Simulator ini menunjukkan langkahnya.</p>
+  </div>
+
+  <div class="panel">
+    <h2>6. Laporan Sesi Scanner</h2>
+    <div class="info" style="background:#082f49;border:1px solid #0284c7;border-radius:10px;padding:12px;font-size:.9rem;line-height:1.6" id="summaryBox">Jalankan sesi untuk membuat laporan otomatis.</div>
+    <div style="margin-top:12px">
+      <button class="btn green" onclick="bukaLaporan()">📄 Laporan & Copy</button>
+      <button class="btn" onclick="window.print()">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="reportModal" onclick="if(event.target===this)closeReport()">
+  <div class="modal">
+    <header><h3>📄 Laporan Sesi Scanner</h3><button class="btn danger small" onclick="closeReport()">✕ Tutup</button></header>
+    <pre id="reportText"></pre>
+    <footer><button class="btn" onclick="copyReport()">📋 Salin</button></footer>
+  </div>
+</div>
+
+<script>
+// =================== DATABASE ===================
+const KENDARAAN = [
+  {id:0, nama:"Toyota Avanza 1.5", tipe:"Mobil Bensin", mesin:"1496cc, 4 silinder DOHC", idle:750, max:6500, diesel:false, vin:"MLGCV5F…SIM"},
+  {id:1, nama:"Honda Brio 1.2", tipe:"Mobil Bensin", mesin:"1199cc, SOHC", idle:800, max:6500, diesel:false, vin:"MHKAY6R…SIM"},
+  {id:2, nama:"Toyota Innova Diesel", tipe:"Mobil Diesel", mesin:"2393cc, Turbo Diesel", idle:700, max:4000, diesel:true, vin:"MAZRT1F…SIM"},
+  {id:3, nama:"Hino Deutro Euro4", tipe:"Mobil Diesel - Truk Ringan", mesin:"4.009cc, N04C-WV/WY, Common Rail + VNT + Intercooler", idle:700, max:3300, diesel:true, vin:"MHY42K…SIM"},
+  {id:4, nama:"Yamaha NMAX 155", tipe:"Motor Injeksi", mesin:"155cc, VVA", idle:1500, max:10000, diesel:false, vin:"M10H…SIM"},
+  {id:5, nama:"Honda Beat 110", tipe:"Motor Injeksi", mesin:"109cc, PGM-FI", idle:1600, max:9000, diesel:false, vin:"MVK11…SIM"},
+  {id:6, nama:"Suzuki Ertiga 1.5", tipe:"Mobil Bensin", mesin:"1462cc, DOHC", idle:750, max:6000, diesel:false, vin:"MJTOP4E…SIM"},
+];
+const SKENARIO = [
+  {id:0, nama:"Normal / Sehat", sistem:"Semua", dtc:[], stft:2, speed:25, suhu:88, load:30, _hex:''},
+  {id:1, nama:"Overheat", sistem:"Mesin - Pendinginan", dtc:[["P0117","Suhu coolant terlalu tinggi"],["P0118","Sirkuit suhu tinggi"]], _hex:"03 17 03 18", stft:8, speed:0, suhu:112, load:50},
+  {id:2, nama:"Misfire", sistem:"Mesin - Pengapian", dtc:[["P0300","Misfire acak"],["P0302","Misfire silinder 2"]], _hex:"03 00 03 02", stft:12, speed:30, suhu:90, load:40},
+  {id:3, nama:"Sensor O2 Rusak", sistem:"Mesin - Sensor", dtc:[["P0130","Sirkuit O2 Bank 1"],["P0171","Sistem terlalu miskin"]], _hex:"01 30 01 71", stft:20, speed:35, suhu:87, load:35},
+  {id:4, nama:"Aki Lemah", sistem:"Electrical - Aki", dtc:[["P0562","Tegangan sistem rendah"]], _hex:"03 62", stft:3, speed:0, suhu:88, load:25, volt:11.2},
+  {id:5, nama:"Alternator Rusak", sistem:"Electrical - Pengisian", dtc:[["P0563","Tegangan sistem abnormal"],["P0620","Sirkuit pengisian"]], _hex:"03 63 03 20", stft:3, speed:40, suhu:88, load:40, volt:11.8},
+  {id:6, nama:"Injektor Kotor", sistem:"Mesin - Bahan Bakar", dtc:[["P0171","Sistem terlalu miskin"]], _hex:"01 71", stft:22, speed:20, suhu:89, load:55},
+  {id:7, nama:"Parasitic Drain", sistem:"Electrical - Kelistrikan", dtc:[], stft:2, speed:0, suhu:88, load:25, volt:11.8},
+  {id:8, nama:"EGR Macet / Tersumbat", sistem:"Euro 4 - Emission", diesel:true, dtc:[["P0401","EGR insufficient flow"],["P0400","Sistem EGR malfunction"]], _hex:"03 01 03 04", stft:14, speed:18, suhu:95, load:45},
+  {id:9, nama:"Turbo VNT Macet", sistem:"Euro 4 - Turbo", diesel:true, dtc:[["P0299","Turbo underboost"]], _hex:"04 29", stft:18, speed:22, suhu:92, load:55},
+  {id:10, nama:"Glow Plug Lemah", sistem:"Electrical - Glow Plug", diesel:true, dtc:[["P0671","Glow plug circuit"]], _hex:"04 16", stft:10, speed:0, suhu:30, load:10},
+  {id:11, nama:"Common Rail Pressure Drop", sistem:"Mesin - Bahan Bakar", diesel:true, dtc:[["P0087","Rail pressure too low"]], _hex:"04 16", stft:16, speed:10, suhu:98, load:50},
+];
+
+// =================== STATE ===================
+let kend = KENDARAAN[3];        // Default: Hino Deutro Euro4
+let scen = SKENARIO[0];
+let running = false;
+let stopRequested = false;
+
+const selKend = document.getElementById('selKend');
+const selScen = document.getElementById('selScen');
+KENDARAAN.forEach(k=>{ const o=document.createElement('option'); o.value=k.id; o.textContent=k.nama; if(k.id===3) o.selected=true; selKend.appendChild(o); });
+
+function renderSkenario(){
+  selScen.innerHTML='';
+  SKENARIO.filter(s=>!s.diesel || kend.diesel).forEach(s=>{
+    const o=document.createElement('option'); o.value=s.id; o.textContent=s.nama + (s.diesel?' (DIESEL)':'');
+    selScen.appendChild(o);
+  });
+  // reset scen if no longer valid
+  if(!SKENARIO.filter(s=>!s.diesel || kend.diesel).some(s=>s.id===scen.id)) scen = SKENARIO[0];
+  selScen.value = scen.id;
+}
+selKend.addEventListener('change', ()=>{
+  kend = KENDARAAN.find(k=>k.id==selKend.value);
+  renderSkenario();
+  document.getElementById('summaryBox').innerHTML = 'Kendaraan dipilih: <strong>' + kend.nama + '</strong>. Tekan ▶ Mulai Session.';
+});
+selScen.addEventListener('change', ()=>{ scen = SKENARIO.find(s=>s.id==selScen.value); });
+renderSkenario();
+selKend.value = 3; kend = KENDARAAN[3]; renderSkenario();
+
+// =================== HELPERS ===================
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function fmtHex(n){ return n.toString(16).toUpperCase().padStart(2,'0'); }
+function cvtRpm(rpm){ const v=Math.round(rpm*4); return {a:(v>>8)&0xff, b:v&0xff}; }
+function cvtSpeed(s){ const v=Math.round(s*256); return {a:(v>>8)&0xff, b:v&0xff}; }
+function cvtCoolant(t){ return Math.round(t+40); }
+function cvtLoad(l){ const v=Math.round(l/100*255); return {a:0x00, b:v}; }
+function cvtStft(s){ return Math.round(s*2); }
+
+function sessionData(){
+  const k=kend, s=scen;
+  const rpm = s.suhu >= 100 ? k.idle + 80 : k.idle;  // overheat derajat panas (idling slow)
+  return {
+    rpm: Math.round(rpm + (s.id===1?-20:0) + (k.diesel?rand(-40,40):rand(-30,30))),
+    speed: s.speed,
+    coolant: s.suhu,
+    stft: s.stft,
+    load: Math.max(10, Math.min(80, s.load)),
+    volt: s.volt || 13.9,
+    vin: s.vin || k.vin,
+  };
+}
+function rand(a,b){ return Math.random()*(b-a)+a; }
+
+const console_ = document.getElementById('console');
+function log(text, cls){
+  const d=document.createElement('div');
+  d.className='line '+(cls||'');
+  d.innerHTML = `<span class="ts">[${new Date().toLocaleTimeString('id-ID')}]</span>${text}`;
+  console_.appendChild(d);
+  console_.scrollTop = console_.scrollHeight;
+}
+function setStatus(s, cls){
+  const b=document.getElementById('statusBadge');
+  b.textContent=s; b.className='badge '+(cls||'ok');
+}
+function setProgress(p){ document.getElementById('progressBar').style.width = p + '%'; }
+function setReading(id, text, status){
+  const el=document.getElementById(id);
+  el.textContent=text;
+  const card=el.closest('.card'); if(!card) return;
+  card.classList.remove('warn','danger','good');
+  if(status) card.classList.add(status);
+}
+
+// =================== SESSION SCRIPT ===================
+async function mulaiSession(){
+  if(running) return;
+  stopRequested = false;
+  running = true;
+  document.getElementById('btnStart').style.display='none';
+  document.getElementById('btnStop').style.display='inline-block';
+  document.getElementById('console').innerHTML='';
+  document.getElementById('statusSeSi').textContent = 'Sedang scan... (Mode 01, 03, 09)';
+  log('<span class="cmd">═══ SESSION DIMULAI ═══</span>','note');
+  log(`Kendaraan: <strong>${kend.nama}</strong> (${kend.tipe}) — Dummy/SIMULASI`,'note');
+  log(`Skenario: <strong>${scen.nama}</strong> — ${scen.sistem}`,'note');
+  setStatus('MENYIAPKAN','ok');
+  setProgress(2);
+
+  const d = sessionData();
+  const steps = [
+    async()=>{ log('<span class="cmd">ELM327&gt; ATZ</span>'); await sleep(500); log('<span class="resp">ELM327 v1.5 (GenN) — RESET OK</span>'); setStatus('RESET','ok'); setProgress(10); },
+    async()=>{ log('<span class="cmd">ELM327&gt; ATE0</span>'); await sleep(350); log('<span class="resp">OK</span>'); setProgress(14); },
+    async()=>{ log('<span class="cmd">ELM327&gt; ATSP0</span> (search protocol)'); await sleep(900); log('<span class="resp">ISO 15765-4 (CAN 11-bit, 500 kbps)</span>'); log('<span class="note">— ECU merespons. Protokol otomatis ditemukan.</span>'); setStatus('PROTOKOL OK','ok'); setProgress(20); },
+    async()=>{ log('<span class="cmd">ELM327&gt; 0100</span> (supported PIDs)'); await sleep(600); log('<span class="resp">41006C0D0506060102281F</span>'); log('<span class="decode">↓ PIDs didukung: 06(STFT), 0B(Load), 0C(RPM), 0D(Speed), 05(Coolant)</span>'); setProgress(28); },
+    async()=>{ log('<span class="cmd">ELM327&gt; 0105</span> (Coolant temp)'); await sleep(650);
+      const v=cvtCoolant(d.coolant); log(`<span class="resp">4105${fmtHex(v)}</span>`);
+      const t=Math.round(v-40); log(`<span class="decode">↓ Suhu coolant = ${t} °C ${t>105?'⚠️ OVERHEAT':'✅ normal'}</span>`);
+      setReading('dTemp', t+'°C', t>105?'danger':(t>95?'warn':'good')); setProgress(38); },
+    async()=>{ log('<span class="cmd">ELM327&gt; 010C</span> (RPM)'); await sleep(650);
+      const v=cvtRpm(d.rpm); log(`<span class="resp">410C${fmtHex(v.a)}${fmtHex(v.b)}</span>`);
+      const rpm=Math.round((v.a*256+v.b)/4); log(`<span class="decode">↓ RPM = ${rpm} ${d.rpm>d.idle*1.4?'⚠️ sangat tinggi':'✅ normal'}</span>`);
+      setReading('dRpm', rpm); setProgress(48); },
+    async()=>{ log('<span class="cmd">ELM327&gt; 010D</span> (Speed)'); await sleep(650);
+      const v=cvtSpeed(d.speed); log(`<span class="resp">410D${fmtHex(v.a)}${fmtHex(v.b)}</span>`);
+      const sp=Math.round((v.a*256+v.b)/256); log(`<span class="decode">↓ Kecepatan = ${sp} km/jam</span>`);
+      setReading('dSpeed', sp); setProgress(58); },
+    async()=>{ log('<span class="cmd">ELM327&gt; 0104</span> (Calculated load)'); await sleep(650);
+      const v=cvtLoad(d.load); log(`<span class="resp">4104${fmtHex(v.a)}${fmtHex(v.b)}</span>`);
+      const load=Math.round((v.a*256+v.b)/255*100); log(`<span class="decode">↓ Load mesin = ${load}%</span>`);
+      setReading('dLoad', load+'%', load>70?'warn':'good'); setProgress(68); },
+    async()=>{ log('<span class="cmd">ELM327&gt; 0106</span> (STFT Bank 1)'); await sleep(650);
+      const v=cvtStft(d.stft); const cmd=v<0?fmtHex(256+v):fmtHex(v);
+      log(`<span class="resp">4106${cmd}</span>`);
+      const stft=(v)/2; log(`<span class="decode">↓ Short-term fuel trim = ${stft>=0?'+':''}${stft.toFixed(1)}% ${Math.abs(stft)>10?'⚠️ menyimpang':'✅ normal'}</span>`);
+      setReading('dStft', (stft>=0?'+':'')+stft.toFixed(1)+'%', Math.abs(stft)>10?'warn':'good'); setProgress(78); },
+    async()=>{ log('<span class="cmd">ELM327&gt; 0902</span> (VIN — Mode 09 PID 02)'); await sleep(650);
+      log(`<span class="resp">49 02 <span class="note">[Mode 09 PID 02 — multi-frame disederhanakan]</span></span>`);
+      log(`<span class="decode">↓ VIN = ${d.vin} <span class="note">[SIM — pola realistis, bukan VIN asli]</span></span>`); setProgress(88); },
+    async()=>{ log('<span class="cmd">ELM327&gt; 03</span> (Read DTCs — Mode 03)'); await sleep(700);
+      if(scen.dtc.length===0){ log('<span class="resp">43 00</span>'); log('<span class="decode">↓ 0 DTC tersimpan — sistem sehat ✅</span>'); }
+      else { const cnt=Math.min(scen.dtc.length,3);
+        const pairs = scen._hex || ('(sim ' + scen.dtc.map(c=>c[0]).join(' + ') + ')');
+        log(`<span class="resp">43 0${cnt} ${pairs}</span>`);
+        log('<span class="note">// format response disederhanakan untuk simulasi — decode penuh ada di panel 4</span>');
+        scen.dtc.forEach(c=>log(`<span class="decode">↓ DTC: ${c[0]} — ${c[1]}</span>`)); }
+      setProgress(94); },
+    async()=>{ log('<span class="cmd">ELM327&gt; 0100</span> (re-check)'); await sleep(400); log('<span class="resp">41006C0D0506060102281F</span>'); setProgress(98); },
+    async()=>{
+      log('<span class="cmd">ELM327&gt; — SESSION SELESAI</span>');
+      setStatus('SELESAI','ok'); setProgress(100);
+      // Summary
+      const dtcs = scen.dtc.map(c=>c[0]).join(', ') || 'tidak ada';
+      document.getElementById('summaryBox').innerHTML =
+        `<strong>${kend.nama}</strong> — Skenario: <strong>${scen.nama}</strong><br>` +
+        `Vin: ${d.vin} | RPM: ${d.rpm} | Speed: ${d.speed} km/j<br>` +
+        `Coolant: ${d.coolant}°C | STFT: ${d.stft>=0?'+':''}${d.stft}% | Load: ${d.load}% | Volt: ${d.volt.toFixed(1)} V<br>` +
+        `DTC tersimpan: <strong>${dtcs}</strong><br>` +
+        `Sesi Scanner [SIMULASI] selesai.`;
+      log('<span class="note">✔ Laporan dibuat di panel 6.</span>','note');
+      document.getElementById('statusSeSi').textContent = 'Sesi selesai. Laporan tersedia di panel 6.';
+      document.getElementById('dtcList').innerHTML = scen.dtc.length===0
+        ? '<span class="dtc-badge">✅ Tidak ada DTC — sistem sehat</span>'
+        : scen.dtc.map(c=>`<span class="dtc-badge ${scen.id>=8?'warn':''}">${c[0]} — ${c[1]}</span>`).join('');
+      // electrical voltage reading
+      setReading('dVolt', d.volt.toFixed(1)+' V', d.volt<12?'danger':(d.volt<13.5&&d.speed===0?'warn':'good'));
+      running=false;
+      document.getElementById('btnStart').style.display='inline-block';
+      document.getElementById('btnStop').style.display='none';
+    },
+  ];
+  try{ for(const s of steps){ await s(); if(stopRequested) throw 'stop'; } }catch(e){ log('<span class="note">■ Session dihentikan pengguna.</span>','note'); setStatus('DIHENTIKAN','warn'); }
+  finally{ running=false; document.getElementById('btnStart').style.display='inline-block'; document.getElementById('btnStop').style.display='none'; }
+}
+function hentikanSession(){ stopRequested = true; }
+
+// =================== CLEAR / PRINT / REPORT ===================
+async function clearDTC(){
+  log('<span class="cmd">ELM327&gt; 04</span> (Clear DTCs — Mode 04)');
+  await sleep(700);
+  log('<span class="resp">44</span> <span class="note">— DTC dihapus (Mode 04)</span>');
+  log('<span class="note">⚠ Pastikan perbaikan sudah dilakukan. DTC akan terdeteksi ulang saat drive berikutnya.</span>','note');
+  document.getElementById('dtcList').innerHTML='<span class="dtc-badge">✅ DTC dihapus via Mode 04</span>';
+}
+
+function bukaLaporan(){
+  const txt=document.getElementById('reportText');
+  txt.textContent = `══ Laporan Sesi Scanner [SIMULASI] ══
+Kendaraan: ${kend.nama} — ${kend.tipe}
+Skenario: ${scen.nama}
+VIN: ${kend.vin.slice(0,6)}…SIM
+Mode Scanner: 0105 / 010C / 010D / 0104 / 0106 / 0902 / 03
+DTC tersimpan: ${scen.dtc.length ? scen.dtc.map(c=>c[0]).join(', ') : 'tidak ada'}
+Ringkasan live data — lihat panel 3.
+Catatan: simulasi edukatif — verifikasi di kendaraan asli sebelum tindakan.
+`;
+  document.getElementById('reportModal').classList.add('open');
+}
+function closeReport(){ document.getElementById('reportModal').classList.remove('open'); }
+function copyReport(){
+  const t=document.getElementById('reportText').textContent;
+  navigator.clipboard.writeText(t).then(()=>alert('Laporan disalin ke clipboard')).catch(()=>alert('Gagal menyalin — gunakan tombol print/ctrl+c'));
+}
+
+</script>
+</body>
+</html>

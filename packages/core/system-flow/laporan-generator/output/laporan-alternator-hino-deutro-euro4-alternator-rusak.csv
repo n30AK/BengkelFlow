@@ -1,0 +1,25 @@
+﻿LAPORAN PEKERJAAN PERBAIKAN
+Tanggal,2026-12-25 14:30:00
+Kendaraan,Hino Deutro Euro4 (Mobil Diesel - Truk Ringan)
+Skenario,Alternator Rusak (danger)
+DTC,"P0563, P0620"
+Komponen,Alternator / Pengisian Aki
+Status,BERMASALAH
+Progress,3/4 langkah selesai
+Live,11.8V (Alternator output voltage)
+
+#,Langkah,Status,Catatan
+1,Ganti belt,SELESAI,Ganti belt ideal setiap ±40.000 KM atau saat retak. Belt putus = alternator mati total.
+2,Check regulator,SELESAI,"Check output 13.8-14.4V, ripple AC minimal."
+3,Ganti diodes,SELESAI,Diode short = aki tidak terisi + damage aki.
+4,Ganti alternator,PENDING,Part number harus sesuai kendaraan.
+
+Tahap,Status
+Belt,NORMAL
+Rotor,NORMAL
+Stator,NORMAL
+Rectifier,BERMASALAH
+Output,BELUM DI-CHECK
+
+Rekomendasi,Ganti belt → check regulator → ganti diodes → ganti alternator.
+Catatan,"SIMULASI — bukan laporan ECU asli. Verifikasi dengan alat ukur di kendaraan nyata. Nilai berasal dari data skenario, bukan pembacaan ECU langsung."

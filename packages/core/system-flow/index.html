@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Sistem Kendaraan — Mesin & Electrical (dengan alur sistem)</title>
+<style>
+  .comp-clickable{cursor:pointer}
+  .comp-clickable:hover .box{stroke-width:3.5;stroke:#7dd3fc}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#0b1220;color:#e2e8f0;padding:16px}
+  h1{text-align:center;color:#38bdf8;font-size:1.4rem}
+  .sub{text-align:center;color:#94a3b8;font-size:.85rem;margin:4px 0 16px}
+  .wrap{max-width:1200px;margin:0 auto}
+  .panel{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:14px}
+  .panel h2{color:#38bdf8;font-size:1rem;margin-bottom:10px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}
+  .controls label{font-size:.8rem;color:#94a3b8}
+  .controls select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;padding:8px;border-radius:8px;font-size:.85rem;min-width:220px}
+  .btn{background:#0284c7;color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:.9rem}
+  .btn:hover{background:#0369a1}
+  .btn.green{background:#16a34a}.btn.green:hover{background:#15803d}
+  .btn.orange{background:#ea580c}.btn.orange:hover{background:#c2410c}
+  .btn.small{padding:7px 12px;font-size:.82rem}
+  .badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:.78rem;font-weight:bold}
+  .badge.ok{background:#14532d;color:#22c55e}
+  .badge.warn{background:#422006;color:#f59e0b}
+  .badge.danger{background:#450a0a;color:#ef4444}
+  .badge.sim{background:#312e81;color:#c7d2fe}
+
+  /* ===== 2D diagram ===== */
+  .viewer3d{background:#0f172a;border-radius:14px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  #diagram{display:block;width:100%;height:auto}
+
+  /* SVG components */
+  .zone-box{fill:rgba(15,23,42,.55);stroke:#1e3a5f;stroke-width:2;stroke-dasharray:6 6;rx:14}
+  .zone-label{fill:#7dd3fc;font-size:15px;font-weight:bold;letter-spacing:2px;font-family:'Segoe UI',Arial,sans-serif}
+  .comp{cursor:default}
+  .comp .box{fill:#0f172a;stroke:#38bdf8;stroke-width:2.2;transition:fill .3s, stroke .3s}
+  .comp text{fill:#cbd5e1;font-size:11px;font-family:'Segoe UI',Arial,sans-serif;text-anchor:middle}
+  .comp .icon{font-size:22px}
+  .comp.hidden{display:none}
+  .comp.fail .box{fill:#450a0a;stroke:#ef4444;stroke-width:3;animation:blink 1.1s infinite}
+  .comp.fail text{fill:#fca5a5}
+  .comp.fail .icon{filter:grayscale(.2) brightness(1.3)}
+  .comp.fixing .box{fill:#422006;stroke:#f59e0b;stroke-width:3;animation:glow 1.2s infinite}
+  .comp.healed .box{fill:#052e16;stroke:#22c55e;stroke-width:2.5}
+  .comp.healed text{fill:#bbf7d0}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+  @keyframes glow{0%,100%{box-shadow:0 0 4px #f59e0b}50%{box-shadow:0 0 22px #f59e0b}}
+
+  /* flows */
+  .flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:8 10;animation:dash 1.1s linear infinite;transition:opacity .4s}
+  .flow.air{stroke:#67e8f9}
+  .flow.fuel{stroke:#fb923c}
+  .flow.electric{stroke:#fbbf24}
+  .flow.charging{stroke:#22c55e}
+  .flow.coolant{stroke:#38bdf8}
+  .flow.emission{stroke:#94a3b8}
+  .flow.egr{stroke:#a78bfa}
+  .flow.glow{stroke:#f97316}
+  .flow.wire{stroke:#475569;stroke-width:2;stroke-dasharray:5 8;animation:dash 2.2s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-18}}
+  .flow.dead{opacity:.12;animation:none;stroke-dasharray:4 10}
+  .flow.dead-red{stroke:#ef4444;opacity:.9;animation:dash 0.55s linear infinite}
+  /* engine pistons */
+  .piston{animation:piston 1.6s ease-in-out infinite alternate}
+  @keyframes piston{from{transform:translateY(0)}to{transform:translateY(14px)}}
+  .piston.slow{animation-duration:3.4s}
+
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:#94a3b8;margin-top:10px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{display:inline-block;width:20px;height:4px;border-radius:4px}
+
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0}
+  .chip{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;text-align:center}
+  .chip .l{font-size:.72rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px}
+  .chip .v{font-size:1.5rem;font-weight:bold;color:#38bdf8}
+  .chip .u{font-size:.72rem;color:#94a3b8}
+  .chip.warn .v{color:#f59e0b}
+  .chip.danger{border-color:#ef4444}.chip.danger .v{color:#ef4444}
+  .chip.good .v{color:#22c55e}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:860px){.grid2{grid-template-columns:1fr}}
+  .repairs{list-style:none}
+  .repairs li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px dashed #334155;font-size:.88rem;cursor:pointer;border-radius:6px}
+  .repairs li:hover{background:#0f172a}
+  .repairs input{width:17px;height:17px;cursor:pointer;accent-color:#22c55e}
+  .repairs li.done{color:#22c55e;text-decoration:line-through}
+  .info{background:#082f49;border:1px solid #0284c7;border-radius:10px;padding:12px;font-size:.88rem;line-height:1.6}
+  .info strong{color:#38bdf8}
+  .warn-box{background:#422006;border:1px solid #f59e0b;border-radius:10px;padding:12px;font-size:.88rem;color:#fde68a;line-height:1.6}
+  .heel{background:#052e16;border:1px solid #22c55e;border-radius:10px;padding:12px;font-size:.88rem;color:#bbf7d0;line-height:1.6}
+
+  .db-table{width:100%;border-collapse:collapse;font-size:.8rem}
+  .db-table th,.db-table td{padding:6px 8px;text-align:left;border-bottom:1px solid #334155}
+  .db-table th{color:#38bdf8;cursor:pointer}
+  .db-table tr:nth-child(even){background:#0f172a}
+  .db-table tr{cursor:pointer}
+  .db-table tr:hover{background:#082f49}
+  .db-table tr.sel{background:#082f49;outline:2px solid #38bdf8}
+  details{margin-top:12px;border:1px solid #334155;border-radius:10px;padding:10px 12px;background:#0f172a}
+  details summary{cursor:pointer;color:#38bdf8;font-weight:bold;font-size:.9rem}
+  details table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}
+  details td,details th{padding:6px 8px;border-bottom:1px dashed #334155;text-align:left}
+  details th{color:#f59e0b}
+  .hidden-det{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔧 Simulasi Sistem Kendaraan — Mesin &amp; Electrical</h1>
+  <p class="sub">Alur perunutan sistem → komponen bermasalah berwarna merah → perbaikan → hasil pemeriksaan</p>
+
+  <div class="panel">
+    <div class="controls">
+      <div><label>Kendaraan</label><select id="selKend"></select></div>
+      <div><label>Skenario kerusakan</label><select id="selScen"></select></div>
+      <button class="btn orange small" onclick="resetSystem()">↺ Reset Sistem</button>
+      <span class="badge sim">SIMULASI · 2D Diagram</span>
+    </div>
+    <div class="controls" style="gap:8px;margin-top:4px">
+      <span class="badge" id="badgeStatus" style="background:#14532d;color:#22c55e">✅ Sistem Normal</span>
+      <span id="scenName" style="color:#94a3b8;font-size:.85rem;align-self:center"></span>
+    </div>
+  </div>
+
+  <div class="viewer3d" id="viewer3d">
+    <svg id="diagram" viewBox="0 0 980 640" xmlns="http://www.w3.org/2000/svg" aria-label="Diagram sistem kendaraan">
+      <defs>
+        <linearGradient id="engineGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/>
+        </linearGradient>
+        <linearGradient id="batteryGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#14532d"/><stop offset="1" stop-color="#0b3a1f"/>
+        </linearGradient>
+      </defs>
+
+      <!-- ZONES -->
+      <rect class="zone-box" x="6" y="42" width="420" height="586" rx="16"/>
+      <text class="zone-label" x="24" y="40">MESIN</text>
+      <rect class="zone-box" x="432" y="42" width="540" height="586" rx="16"/>
+      <text class="zone-label" x="450" y="40">ELEKTRIK / ELECTRICAL</text>
+
+      <!-- ========= AIR INPUT ========= -->
+      <g class="comp comp-clickable" data-comp="intake" id="comp-intake">
+        <rect class="box" x="24" y="70" width="108" height="44" rx="9"/>
+        <text class="icon" x="42" y="100">🫁</text>
+        <text x="80" y="88">Air Filter</text>
+        <text x="80" y="104" style="font-size:9px;fill:#94a3b8">Intake</text>
+      </g>
+      <g class="comp comp-clickable" data-comp="throttle" id="comp-throttle">
+        <rect class="box" x="146" y="70" width="104" height="44" rx="9"/>
+        <text class="icon" x="164" y="100">⚙️</text>
+        <text x="204" y="88">Throttle / MAF</text>
+        <text x="204" y="104" style="font-size:9px;fill:#94a3b8">Sensor</text>
+      </g>
+      <path class="flow air" id="flow-air-1" d="M 132 92 L 146 92"/>
+      <g class="comp comp-clickable" data-comp="turbo" id="comp-turbo" data-diesel="true">
+        <rect class="box" x="268" y="64" width="122" height="52" rx="9"/>
+        <text class="icon" x="296" y="100">🌀</text>
+        <text x="330" y="84">VNT Turbo</text>
+        <text x="330" y="100" style="font-size:9px;fill:#94a3b8">+ Intercooler</text>
+      </g>
+      <path class="flow air" id="flow-air-2" d="M 250 92 L 268 92"/>
+      <path class="flow air" id="flow-air-3" d="M 329 116 L 329 150"/>
+
+      <!-- ========= ENGINE BLOCK ========= -->
+      <g class="comp comp-clickable" data-comp="engine" id="comp-engine">
+        <rect class="box" x="24" y="150" width="368" height="200" rx="14" fill="url(#engineGrad)"/>
+        <text class="icon" x="58" y="178">🔧</text>
+        <text x="150" y="178" style="font-size:13px;fill:#e2e8f0;font-weight:bold">ENGINE BLOCK</text>
+        <text x="340" y="178" style="font-size:9.5px;fill:#94a3b8" id="engineSub">4-cyl DOHC</text>
+      </g>
+      <g id="pistonRow">
+        <g class="piston" id="piston-1">
+          <rect x="72" y="190" width="38" height="76" rx="5" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect class="piston" x="80" y="206" width="22" height="52" rx="4" fill="#38bdf8" opacity=".85"/>
+        </g>
+        <g class="piston" id="piston-2" style="animation-delay:.4s">
+          <rect x="146" y="190" width="38" height="76" rx="5" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect class="piston" x="154" y="206" width="22" height="52" rx="4" fill="#38bdf8" opacity=".85"/>
+        </g>
+        <g class="piston" id="piston-3" style="animation-delay:.8s">
+          <rect x="220" y="190" width="38" height="76" rx="5" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect class="piston" x="228" y="206" width="22" height="52" rx="4" fill="#38bdf8" opacity=".85"/>
+        </g>
+        <g class="piston" id="piston-4" style="animation-delay:1.2s">
+          <rect x="294" y="190" width="38" height="76" rx="5" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect class="piston" x="302" y="206" width="22" height="52" rx="4" fill="#38bdf8" opacity=".85"/>
+        </g>
+      </g>
+      <g id="glowRow" style="display:none"></g>
+      <g class="comp comp-clickable" data-comp="glow" id="comp-glow" data-diesel="true">
+        <rect class="box" x="24" y="292" width="368" height="34" rx="8"/>
+        <text class="icon" x="52" y="314" style="font-size:16px">🔥</text>
+        <text x="210" y="306">Glow Plugs (diesel)</text>
+        <text x="210" y="320" style="font-size:9px;fill:#94a3b8">cold start aid</text>
+      </g>
+
+      <!-- injectors strip -->
+      <g class="comp comp-clickable" data-comp="injector" id="comp-injector">
+        <rect class="box" x="380" y="160" width="34" height="120" rx="8"/>
+        <text class="icon" x="397" y="182">💉</text>
+        <text x="397" y="255" style="font-size:8px">Injectors</text>
+      </g>
+
+      <!-- ========= EXHAUST ========= -->
+      <path class="flow emission" id="flow-exhaust-1" d="M 392 250 L 392 345 L 400 360"/>
+      <g class="comp comp-clickable" data-comp="doc" id="comp-doc" data-diesel="true">
+        <rect class="box" x="140" y="368" width="120" height="48" rx="10"/>
+        <text class="icon" x="168" y="400" style="font-size:16px">💨</text>
+        <text x="215" y="386">DOC / NOx Reducer</text>
+        <text x="215" y="402" style="font-size:9px;fill:#94a3b8">Euro 4</text>
+      </g>
+      <path class="flow emission" id="flow-exhaust-2" d="M 214 368 L 214 350"/>
+      <g class="comp comp-clickable" data-comp="egr" id="comp-egr" data-diesel="true">
+        <rect class="box" x="276" y="368" width="100" height="48" rx="10"/>
+        <text class="icon" x="304" y="400" style="font-size:16px">♻️</text>
+        <text x="330" y="386">EGR</text>
+        <text x="330" y="402" style="font-size:9px;fill:#94a3b8">Exhaust Gas</text>
+      </g>
+      <path class="flow egr" id="flow-egr-1" d="M 276 380 L 250 380 L 250 150 L 250 120"/>
+
+      <!-- ========= COOLING ========= -->
+      <g class="comp comp-clickable" data-comp="radiator" id="comp-radiator">
+        <rect class="box" x="24" y="448" width="128" height="64" rx="10"/>
+        <text class="icon" x="52" y="486">💧</text>
+        <text x="86" y="470">Radiator</text>
+        <text x="86" y="486" style="font-size:9px;fill:#94a3b8">Coolant</text>
+      </g>
+      <path class="flow coolant" id="flow-cool-1" d="M 90 350 L 90 448"/>
+      <path class="flow coolant" id="flow-cool-2" d="M 152 482 L 220 482 L 220 350"/>
+
+      <!-- ========= FUEL ========= -->
+      <g class="comp comp-clickable" data-comp="fuelpump" id="comp-fuelpump">
+        <rect class="box" x="160" y="448" width="124" height="64" rx="10"/>
+        <text class="icon" x="192" y="486">⛽</text>
+        <text x="218" y="470">Fuel Pump</text>
+        <text x="218" y="486" style="font-size:9px;fill:#94a3b8" id="fuelSub">3-stage filter</text>
+      </g>
+      <path class="flow fuel" id="flow-fuel-1" d="M 282 480 L 386 480 L 397 480 L 397 280"/>
+
+      <!-- ================== ELECTRICAL ================== -->
+      <g class="comp comp-clickable" data-comp="battery" id="comp-battery">
+        <rect class="box" x="470" y="70" width="105" height="74" rx="10" fill="url(#batteryGrad)"/>
+        <text class="icon" x="502" y="106">🔋</text>
+        <text x="528" y="95">Battery</text>
+        <text x="528" y="111" style="font-size:9px;fill:#94a3b8">12V 100Ah</text>
+        <text x="492" y="146" style="font-size:12px;fill:#22c55e">+</text>
+        <text x="566" y="146" style="font-size:12px;fill:#ef4444">−</text>
+      </g>
+      <g class="comp comp-clickable" data-comp="alternator" id="comp-alternator">
+        <rect class="box" x="600" y="66" width="86" height="76" rx="10"/>
+        <text class="icon" x="636" y="102">⚡</text>
+        <text x="660" y="86">Alternator</text>
+        <text x="660" y="102" style="font-size:9px;fill:#94a3b8">Charging</text>
+      </g>
+      <path class="flow charging" id="flow-charge" d="M 600 104 L 577 104"/>
+      <path class="flow electric" id="flow-crank" d="M 470 110 L 392 110 L 392 130"/>
+
+      <g class="comp comp-clickable" data-comp="starter" id="comp-starter">
+        <rect class="box" x="600" y="172" width="86" height="56" rx="10"/>
+        <text class="icon" x="634" y="203">🔌</text>
+        <text x="660" y="194">Starter</text>
+        <text x="660" y="210" style="font-size:9px;fill:#94a3b8">Motor</text>
+      </g>
+      <g class="comp comp-clickable" data-comp="fusebox" id="comp-fusebox">
+        <rect class="box" x="470" y="176" width="105" height="56" rx="10"/>
+        <text class="icon" x="502" y="212">🔌</text>
+        <text x="524" y="199">Fuse Box</text>
+        <text x="524" y="215" style="font-size:9px;fill:#94a3b8">Distribution</text>
+      </g>
+      <path class="flow electric" id="flow-fuse" d="M 577 92 L 577 176"/>
+
+      <g class="comp comp-clickable" data-comp="ecu" id="comp-ecu">
+        <rect class="box" x="470" y="264" width="180" height="92" rx="12"/>
+        <text class="icon" x="503" y="305">💻</text>
+        <text x="545" y="295">ECU / EDU</text>
+        <text x="545" y="311" style="font-size:9px;fill:#94a3b8">Controller</text>
+        <text x="545" y="331" style="font-size:9px;fill:#f59e0b" id="ecuSub">ISO 15765-4 CAN</text>
+      </g>
+
+      <!-- sensors -->
+      <g class="comp comp-clickable" data-comp="sensors" id="comp-sensors">
+        <rect class="box" x="672" y="264" width="160" height="92" rx="12"/>
+        <text class="icon" x="704" y="292">🧭</text>
+        <text x="770" y="283">Sensors</text>
+        <text x="770" y="300" style="font-size:9px;fill:#94a3b8" id="sensorSub">O2 · Coolant · MAF</text>
+        <text x="770" y="320" style="font-size:9px;fill:#94a3b8" id="sensorSub2">TPS · Boost · STFT</text>
+      </g>
+
+      <!-- belt -->
+      <path class="flow wire" id="flow-belt" d="M 392 190 L 600 120"/>
+
+      <!-- wires: ECU ↔ engine -->
+      <path class="flow wire" id="flow-wire-1" d="M 470 320 L 410 320 L 404 350"/>
+      <path class="flow wire" id="flow-wire-2" d="M 672 320 L 660 320"/>
+    </svg>
+  </div>
+  <div class="legend">
+    <span><i style="background:#67e8f9"></i> Air</span>
+    <span><i style="background:#fb923c"></i> Fuel</span>
+    <span><i style="background:#fbbf24"></i> Electrical</span>
+    <span><i style="background:#22c55e"></i> Charging</span>
+    <span><i style="background:#38bdf8"></i> Coolant</span>
+    <span><i style="background:#94a3b8"></i> Exhaust</span>
+    <span><i style="background:#a78bfa"></i> EGR</span>
+    <span><i style="background:#f97316"></i> Glow Plug</span>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <!-- ============== DIAGNOSTIC + REPAIR ============== -->
+  <div class="grid2">
+    <div class="panel">
+      <h2>🩺 Diagnosis (Agent Mesin + Electrical)</h2>
+      <div class="info" id="diagBox">Pilih skenario untuk melihat diagnosis komponen bermasalah.</div>
+      <div class="warn-box" id="dtcBox" style="margin-top:10px"></div>
+    </div>
+    <div class="panel">
+      <h2>🧰 Perbaikan & Pemeriksaan</h2>
+      <p style="font-size:.8rem;color:#94a3b8;margin-bottom:8px">Centang setiap langkah perbaikan, lalu klik <strong>Perbaiki &amp; Periksa</strong>.</p>
+      <ul class="repairs" id="repairList"></ul>
+      <button class="btn green" style="margin-top:10px" id="btnRepair" onclick="perbaiki()">✅ Perbaiki &amp; Periksa</button>
+      <div class="heel" id="resultBox" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- ============== DATABASE ============== -->
+  <div class="panel">
+    <h2>📚 Database Mesin &amp; Electrical — semua kendaraan</h2>
+    <div style="overflow-x:auto">
+      <table class="db-table">
+        <thead>
+          <tr><th>Kendaraan</th><th>Mesin</th><th>Output</th><th>Bahan Bakar</th><th>Transmisi</th><th>12V / Alternator</th><th>Fitur Euro 4</th></tr>
+        </thead>
+        <tbody id="dbBody"></tbody>
+      </table>
+    </div>
+    <details id="detailBox">
+      <summary>▸ Detail sistem per kendaraan (spesifik)</summary>
+      <div id="detailContent"></div>
+    </details>
+  </div>
+
+  <p style="color:#64748b;font-size:.75rem;text-align:center;margin-top:10px">
+    ⚠️ 100% SIMULASI — nilai eksak tergantung model tahun &amp; varian kendaraan. Bukan data ECU asli.<br><a href="index-3d.html" style="color:#38bdf8;font-size:.78rem">→ Lihat versi Real 3D (Three.js)</a>
+  </p>
+</div>
+
+<script>
+// =================== DATABASE ===================
+const VEHICLES = {
+  0: { name:"Toyota Avanza 1.5 G (2020)", tipe:"Mobil Bensin", diesel:false,
+    engine:{displacement:"1496 cc", cyl:4, type:"DOHC 16V, PFI", power:"105 PS @ 6000 rpm", torque:"140 Nm @ 4800 rpm", fuel:"Bensin", eco:"Euro 4 (2018+)", trans:"5MT / 4AT"},
+    electrical:{battery:"12V 55Ah", alt:"90A", charging:"13.8-14.4V", glow:"—"},
+    sensors:["O2 (Bank 1)","Coolant Temp","MAF","TPS","Battery Volt"],
+    normal:{rpm:750, temp:88, volt:13.9, load:28, stft:2},
+    idle:750, max:6500, vin:"MLGCV5F…SIM",
+  },
+  1: { name:"Honda Brio RS 1.2 (2021)", tipe:"Mobil Bensin", diesel:false,
+    engine:{displacement:"1199 cc", cyl:4, type:"SOHC, PGM-FI", power:"118 PS @ 6000 rpm", torque:"145 Nm @ 4800 rpm", fuel:"Bensin", eco:"Euro 4", trans:"5MT / CVT"},
+    electrical:{battery:"12V 45Ah", alt:"80A", charging:"13.8-14.2V", glow:"—"},
+    sensors:["O2 (Bank 1)","Coolant Temp","MAF","TPS","Battery Volt"],
+    normal:{rpm:800, temp:88, volt:13.9, load:28, stft:2},
+    idle:800, max:6500, vin:"MHKAY6R…SIM",
+  },
+  2: { name:"Toyota Innova 2.4 Diesel (2019)", tipe:"Mobil Diesel", diesel:true,
+    engine:{displacement:"2393 cc", cyl:4, type:"Turbo Diesel, Common Rail", power:"~110 PS @ 3400 rpm", torque:"~300 Nm @ 4000-4200 rpm", fuel:"Solar/Diesel", eco:"Euro 4", trans:"5AT"},
+    electrical:{battery:"12V 70Ah", alt:"110A", charging:"13.8-14.4V", glow:"8-12A (cold start)"},
+    sensors:["Rail Pressure","Boost","Coolant Temp","MAF","TPS","O2 (Bank 1)"],
+    normal:{rpm:700, temp:90, volt:13.9, load:32, stft:3, boost:1.6, egr:14, rail:1000},
+    idle:700, max:4000, vin:"MAZRT1F…SIM",
+    diesel:true,
+  },
+  3: { name:"Hino Deutro Euro4", tipe:"Mobil Diesel - Truk Ringan", diesel:true,
+    engine:{displacement:"4.009 cc", cyl:4, type:"Common Rail, Turbo VNT + Intercooler", power:"115 PS @ 2500 rpm (WV) / 136 PS (WY)", torque:"353-392 Nm (WV: 1200-2200rpm / WY: 1400-2500rpm)", fuel:"Solar/Diesel", eco:"Euro 4 (EGR + DOC)", trans:"RE50 5MT / RE61 6MT"},
+    electrical:{battery:"12V 100Ah", alt:"120A", charging:"13.8-14.6V", glow:"8-12A (cold start)"},
+    sensors:["Rail Pressure","Boost","EGR Pos","Coolant Temp","Glow Plug","MAF"],
+    normal:{rpm:700, temp:90, volt:14.0, load:30, stft:3, boost:2.2, egr:18, rail:1200},
+    idle:700, max:3300, vin:"MHY42K…SIM",
+    diesel:true,
+  },
+  4: { name:"Yamaha NMAX 155 (2022)", tipe:"Motor Injeksi", diesel:false,
+    engine:{displacement:"155 cc", cyl:1, type:"VVA single cylinder", power:"~15 PS @ 9000 rpm", torque:"~14 Nm @ 7000 rpm", fuel:"Bensin", eco:"Euro 4 (motor)", trans:"CVT"},
+    electrical:{battery:"12V 12Ah", alt:"25A", charging:"13.5-14.2V", glow:"—"},
+    sensors:["O2","Coolant Temp","TPS","MAF"],
+    normal:{rpm:1500, temp:85, volt:13.9, load:25, stft:4},
+    idle:1500, max:10000, vin:"M10H…SIM",
+  },
+  5: { name:"Honda Beat 110 (2021)", tipe:"Motor Injeksi", diesel:false,
+    engine:{displacement:"109 cc", cyl:1, type:"PGM-FI single cylinder", power:"~8.5 PS @ 8000 rpm", torque:"~9.5 Nm @ 6000 rpm", fuel:"Bensin", eco:"Euro 4 (motor)", trans:"CVT"},
+    electrical:{battery:"12V 9Ah", alt:"20A", charging:"13.5-14.2V", glow:"—"},
+    sensors:["O2","Coolant Temp","TPS","MAF"],
+    normal:{rpm:1600, temp:85, volt:13.9, load:25, stft:4},
+    idle:1600, max:9000, vin:"MVK11…SIM",
+  },
+  6: { name:"Suzuki Ertiga 1.5 (2020)", tipe:"Mobil Bensin", diesel:false,
+    engine:{displacement:"1462 cc", cyl:4, type:"DOHC, PFI", power:"114 PS @ 6500 rpm", torque:"138 Nm @ 4500 rpm", fuel:"Bensin", eco:"Euro 4", trans:"5MT / 4AT"},
+    electrical:{battery:"12V 55Ah", alt:"90A", charging:"13.8-14.4V", glow:"—"},
+    sensors:["O2 (Bank 1)","Coolant Temp","MAF","TPS","Battery Volt"],
+    normal:{rpm:750, temp:88, volt:13.9, load:28, stft:2},
+    idle:750, max:6000, vin:"MJTOP4E…SIM",
+  },
+};
+
+// =================== SCENARIOS ===================
+const SCEN = {
+  0: {name:"Normal / Sehat", severity:"ok", failIds:[], failFlows:[],
+      repair:["—"], diag:"Semua sistem dalam batas normal. Lakukan servis berkala.",
+      dtc:[], extra:{}},
+  1: {name:"Overheat (Coolant Habis)", severity:"danger", failIds:["radiator"], failFlows:["coolant"],
+      repair:["Isi coolant sesuai level","Perbaiki kebocoran selang/radiator","Cek thermostat & water pump"],
+      diag:"Radiator/pendingin mengalami overheat — suhu naik ke 112°C. Air rad. bocor atau thermostat macet.",
+      dtc:["P0117","P0118"], extra:{temp:112}},
+  2: {name:"Misfire (Busi Mati)", severity:"danger", failIds:["engine"], failFlows:["air"],
+      repair:["Ganti busi silinder 2","Cek koil & kabel","Cek kompresi"],
+      diag:"Engine: misfiring pada silinder 2 — kayak busi mati/koil lemah. RPM tak stabil.",
+      dtc:["P0300","P0302"], extra:{rpm:520, temp:88}},
+  3: {name:"Sensor O2 Rusak", severity:"warn", failIds:["sensors"], failFlows:["air"],
+      repair:["Ganti sensor O2 Bank 1","Cek pemanas O2"],
+      diag:"O2 stuck di 0.10V — sirkuit sensor terganggu. Fuel trim naik ke +20%.",
+      dtc:["P0130","P0171"], extra:{temp:88, stft:20}},
+  4: {name:"Aki Lemah (Soak)", severity:"danger", failIds:["battery"], failFlows:["electric","charging"],
+      repair:["Isi/ganti aki","Bersihkan terminal & cek korosif","Uji beban aki"],
+      diag:"Aki lemah — tegangan 11.2V saat diam (normal 12.4-12.6V). Starter berat, lampu redup.",
+      dtc:["P0562"], extra:{volt:11.2}},
+  5: {name:"Alternator Rusak", severity:"danger", failIds:["alternator"], failFlows:["charging"],
+      repair:["Ganti belt alternator","Cek regulator / dioda","Ganti alternator"],
+      diag:"Alternator gagal mengisi — tegangan turun ke 11.8V saat mesin hidup. Lampu aki menyala.",
+      dtc:["P0563","P0620"], extra:{volt:11.8}},
+  6: {name:"Injektor Kotor / Fuel Pump Lemah", severity:"warn", failIds:["injector","fuelpump"], failFlows:["fuel"],
+      repair:["Bersihkan injektor","Ganti filter bensin","Cek & ganti fuel pump"],
+      diag:"Fuel injector kotor / pump lemah — Fuel trim +22%, tarikan berat.",
+      dtc:["P0171"], extra:{stft:22}},
+  7: {name:"Parasitic Drain", severity:"danger", failIds:["fusebox","ecu"], failFlows:["electric"],
+      repair:["Cabut fuse satu-satu","Cek aksesoris tambahan (alarm, audio)","Perbaiki short circuit"],
+      diag:"Arus diam 450 mA (normal <50 mA) — parasitic drain di sistem kelistrikan.",
+      dtc:["—"], extra:{volt:11.8, parasite:450}},
+  8: {name:"EGR Macet / Tersumbat (Euro 4)", severity:"danger", failIds:["egr"], failFlows:["egr"], diesel:true,
+      repair:["Bersihkan katup EGR","Cek solenoid & sensor posisi EGR","Test aliran EGR"],
+      diag:"Katup EGR macet — aliran turun dari 18% ke 3%. NOx tinggi, asap hitam.",
+      dtc:["P0401","P0400"], extra:{egr:3}},
+  9: {name:"Turbo VNT Macet / Leak (Euro 4)", severity:"danger", failIds:["turbo"], failFlows:["air"], diesel:true,
+      repair:["Cek selang boost & intercooler","Cek nozzle VNT / wastegate","Cek MAP / boost sensor"],
+      diag:"Boost turun ke 1.3 bar (target 2.2 bar). Tarikan berat.",
+      dtc:["P0299"], extra:{boost:1.3}},
+  10: {name:"Glow Plug Lemah (Euro 4)", severity:"warn", failIds:["glow"], failFlows:["glow"], diesel:true,
+      repair:["Ukur resistansi glow plug","Cek relay glow plug","Ganti glow plug"],
+      diag:"Glow plug current 11.5A saat dingin — abnormal. Starter berat.",
+      dtc:["P0671"], extra:{glow:11.5}},
+  11: {name:"Common Rail Pressure Drop (Euro 4)", severity:"danger", failIds:["injector","fuelpump"], failFlows:["fuel"], diesel:true,
+      repair:["Cek sensor rail pressure","Cek fuel pump & injektor","Cek filter solar 3 tahap"],
+      diag:"Rail pressure turun ke 420 bar (target 800+). Tarikan berat, RPM tidak stabil.",
+      dtc:["P0087"], extra:{rail:420}},
+};
+
+// =================== STATE ===================
+let kendaraanIdx = 3;   // default Deutro
+let scenIdx = 0;
+let repaired = false;
+
+const selKend = document.getElementById('selKend');
+const selScen = document.getElementById('selScen');
+const diagBox = document.getElementById('diagBox');
+const dtcBox = document.getElementById('dtcBox');
+const repairList = document.getElementById('repairList');
+const resultBox = document.getElementById('resultBox');
+const chips = document.getElementById('chips');
+const badge = document.getElementById('badgeStatus');
+const scenName = document.getElementById('scenName');
+const dbBody = document.getElementById('dbBody');
+
+// Render kendaraan select
+Object.keys(VEHICLES).forEach(key=>{
+  const v = VEHICLES[key];
+  const o = document.createElement('option');
+  o.value = key; o.textContent = v.name;
+  if (parseInt(key) === kendaraanIdx) o.selected = true;
+  selKend.appendChild(o);
+});
+function renderScenarioList(){
+  selScen.innerHTML = '';
+  Object.keys(SCEN).forEach(k=>{
+    const s = SCEN[k];
+    const v = VEHICLES[kendaraanIdx];
+    if (s.diesel && !v.diesel) return;
+    const o = document.createElement('option');
+    o.value = k; o.textContent = s.name + (s.diesel ? " (DIESEL)" : "");
+    selScen.appendChild(o);
+  });
+  if (!SCEN[scenIdx] || (SCEN[scenIdx].diesel && !VEHICLES[kendaraanIdx].diesel)) scenIdx = 0;
+  selScen.value = scenIdx;
+}
+selKend.addEventListener('change', ()=>{ kendaraanIdx = parseInt(selKend.value); repaired = false; renderScenarioList(); apply(); });
+selScen.addEventListener('change', ()=>{ scenIdx = parseInt(selScen.value); repaired = false; apply(); });
+
+// Render DB table
+Object.keys(VEHICLES).forEach(key=>{
+  const v = VEHICLES[key];
+  const tr = document.createElement('tr');
+  tr.dataset.idx = key;
+  tr.innerHTML = `<td><strong>${v.name}</strong></td>
+    <td>${v.engine.type}</td><td>${v.engine.power}</td><td>${v.engine.fuel}</td>
+    <td>${v.engine.trans}</td><td>${v.electrical.battery} / ${v.electrical.alt}</td><td>${v.engine.eco.includes('Euro')?'Euro 4':'—'}</td>`;
+  tr.addEventListener('click', ()=>{
+    kendaraanIdx = parseInt(key); selKend.value = key;
+    scenIdx = 0; renderScenarioList(); apply();
+    updateDetail();
+  });
+  dbBody.appendChild(tr);
+});
+function updateDetail(){
+  const v = VEHICLES[kendaraanIdx];
+  document.getElementById('detailContent').innerHTML =
+    `<h3 style="color:#38bdf8;margin:8px 0 6px">${v.name}</h3>
+     <table><tr><th>Mesin</th><th>Elektrikal</th><th>Sensor</th></tr>
+     <tr><td><b>${v.engine.displacement}</b><br>${v.engine.cyl} silinder<br>${v.engine.power}<br>${v.engine.torque}<br>${v.engine.eco}</td>
+         <td><b>${v.electrical.battery}</b><br>Alternator: ${v.electrical.alt}<br>Charging: ${v.electrical.charging}<br>Glow plug: ${v.electrical.glow}</td>
+         <td>${v.sensors.join('<br>')}</td></tr></table>
+     <p style="color:#94a3b8;font-size:.82rem;margin-top:8px">Nilai normal: RPM ${v.normal.rpm} | Suhu ${v.normal.temp}°C | Aki ${v.normal.volt}V | Load ${v.normal.load}% | STFT ${v.normal.stft>=0?'+':''}${v.normal.stft}%</p>`;
+}
+
+// =================== APPLY SCENARIO ===================
+function apply(){
+  const v = VEHICLES[kendaraanIdx], s = SCEN[scenIdx];
+  const isDiesel = v.diesel;
+  document.getElementById('engineSub').textContent = v.engine.displacement + " · " + v.engine.cyl + "cyl";
+  document.getElementById('ecuSub').textContent = isDiesel ? "ISO 15765-4 CAN + EDU" : "ISO 15765-4 CAN";
+  document.getElementById('sensorSub').textContent = v.sensors.slice(0,3).join(" · ");
+  document.getElementById('sensorSub2').textContent = v.sensors.slice(3,6).join(" · ");
+  document.getElementById('fuelSub').textContent = isDiesel ? "3-stage filter" : "2-stage filter";
+
+  // Diesel-only components visibility
+  document.querySelectorAll('[data-diesel="true"]').forEach(el=>{
+    el.classList.toggle('hidden', !isDiesel);
+  });
+  // Non-diesel: hide diesel flows (glow, egr, doc, turbo, belt)
+  document.querySelectorAll('.flow.egr, #flow-exhaust-1, #flow-exhaust-2, #flow-belt, #flow-air-2, #flow-air-3').forEach(el=>{
+    el.style.display = isDiesel ? '' : 'none';
+  });
+  if (!isDiesel){
+    // non-diesel: air flows to engine directly; pyro air flow 3 ok for bensin
+  }
+
+  // Pistons speed
+  document.querySelectorAll('.piston').forEach(p=>{ p.classList.toggle('slow', scenIdx===1 || scenIdx===11); });
+
+  // Reset all components
+  document.querySelectorAll('.comp').forEach(el=>el.classList.remove('fail','fixing','healed'));
+  document.querySelectorAll('.flow').forEach(el=>el.classList.remove('dead','dead-red'));
+  document.getElementById('glowRow').innerHTML='';
+
+  // Apply failures
+  const failIds = s.failIds;
+  failIds.forEach(id=>{
+    const el = document.getElementById('comp-'+id);
+    if (el) el.classList.add('fail');
+  });
+  // Flows: air dead if engine/turbo fail, fuel dead if inject/pump fail, etc.
+  s.failFlows.forEach(f=>{
+    document.querySelectorAll('.flow.'+f).forEach(el=>el.classList.add('dead-red'));
+  });
+  // Glow flow
+  if (s.failIds.includes('glow')) document.querySelectorAll('.flow.glow').forEach(el=>el.classList.add('dead-red'));
+  // Radiator flow: overheat
+  if (failIds.includes('radiator')) document.querySelectorAll('.flow.coolant').forEach(el=>el.classList.add('dead-red'));
+
+  // Glow plug row rendering (diesel only)
+  const glowRow = document.getElementById('glowRow');
+  if (isDiesel){
+    glowRow.style.display = '';
+    const gFail = s.failIds.includes('glow');
+    let xml = '';
+    [80,154,228,302].forEach(x=>{
+      xml += `<rect x="${x+9}" y="256" width="20" height="14" rx="3" fill="${gFail?'#ef4444':'#f97316'}" stroke="${gFail?'#ef4444':'#f97316'}" stroke-width="1.5"/>`;
+    });
+    glowRow.innerHTML = xml;
+  } else {
+    glowRow.style.display = 'none';
+    glowRow.innerHTML = '';
+  }
+
+  // Badge + diagnosis + DTC
+  const sev = s.severity;
+  badge.className = 'badge ' + (sev==='danger'?'danger':(sev==='warn'?'warn':'ok'));
+  badge.textContent = sev==='danger' ? '🔴 Sistem bermasalah — perbaikan diperlukan' : (sev==='warn' ? '🟡 Sistem perlu perhatian' : '✅ Sistem Normal');
+  scenName.textContent = `Skenario: ${s.name}`;
+
+  diagBox.innerHTML = `<strong>Skenario:</strong> ${s.name}<br><strong>Diagnosis:</strong> ${s.diag}<br><strong>Komponen bermasalah:</strong> ${failIds.length ? failIds.join(', ') : '—'}<br><strong>Penyebab:</strong> ${s.diag.split('.')[0]}`;
+  dtcBox.innerHTML = s.dtc.length ? `<strong>DTC tersimpan:</strong> ${s.dtc.join('  ·  ')} — hanya clear setelah perbaikan!` : '<strong>DTC:</strong> tidak ada';
+
+  // Repair list
+  repairList.innerHTML = '';
+  s.repair.forEach((r,i)=>{
+    const li = document.createElement('li');
+    li.innerHTML = `<input type="checkbox" id="rp-${i}"><label for="rp-${i}">${r}</label>`;
+    if (r === "—"){ li.classList.add('done'); li.style.opacity=.5; li.querySelector('input').checked = true; li.querySelector('label').style.textDecoration='line-through'; }
+    else { li.querySelector('input').addEventListener('change', e=>{ li.classList.toggle('done', e.target.checked); }); }
+    repairList.appendChild(li);
+  });
+  resultBox.innerHTML = '';
+  repaired = false;
+
+  // Chips (live values)
+  const extra = s.extra || {};
+  const rpm = extra.rpm || v.normal.rpm;
+  const temp = extra.temp || v.normal.temp;
+  const volt = extra.volt || v.normal.volt;
+  const stft = extra.stft !== undefined ? extra.stft : v.normal.stft;
+  const boost = extra.boost !== undefined ? extra.boost : (isDiesel? v.normal.boost : null);
+  const egr = extra.egr !== undefined ? extra.egr : (isDiesel? v.normal.egr : null);
+  const rail = extra.rail !== undefined ? extra.rail : (isDiesel? v.normal.rail : null);
+  chips.innerHTML = `
+    <div class="chip"><div class="l">RPM</div><div class="v">${rpm}</div><div class="u">rpm</div></div>
+    <div class="chip ${temp>105?'danger':temp>95?'warn':'good'}"><div class="l">Suhu Mesin</div><div class="v">${temp}°C</div><div class="u">coolant</div></div>
+    <div class="chip ${volt<12?'danger':volt<13.5?'warn':'good'}"><div class="l">Tegangan Aki</div><div class="v">${volt.toFixed(1)}V</div><div class="u">volt</div></div>
+    <div class="chip"><div class="l">Fuel Trim</div><div class="v">${stft>=0?'+':''}${stft}%</div><div class="u">STFT</div></div>
+    ${isDiesel?`
+      <div class="chip ${boost<1.8?'danger':'good'}"><div class="l">Boost VNT</div><div class="v">${boost !== null ? boost.toFixed(1) : '-'}</div><div class="u">bar</div></div>
+      <div class="chip ${egr<8?'danger':'good'}"><div class="l">Aliran EGR</div><div class="v">${egr !== null ? egr.toFixed(1) : '-'}</div><div class="u">%</div></div>
+      <div class="chip ${rail<600?'danger':'good'}"><div class="l">Rail Pressure</div><div class="v">${rail !== null ? rail : '-'}</div><div class="u">bar</div></div>
+    `:''}
+    <div class="chip"><div class="l">Engine Load</div><div class="v">${v.normal.load}%</div><div class="u">%</div></div>
+  `;
+}
+
+// =================== REPAIR ===================
+function perbaiki(){
+  const s = SCEN[scenIdx];
+  if (s.repair.length === 0 || s.repair[0] === "—"){
+    resultBox.innerHTML = `<strong>✅ Sistem sudah normal</strong> — tidak ada perbaikan yang diperlukan.<br><br>Jadwal servis berikutnya: ganti oli 10.000 km, cek filter bensin/udara, kuras coolant 60.000 km, periksa kelistrikan.`;
+    return;
+  }
+  // check all repairs checked
+  const boxes = [...document.querySelectorAll('#repairList input[type=checkbox]')];
+  const unChecked = boxes.filter(b=>!b.checked);
+  if (unChecked.length > 0){
+    resultBox.innerHTML = `<span class="warn-box">⚠️ Masih ada ${unChecked.length} langkah perbaikan yang belum dicentang. Centang semua langkah dulu.</span>`;
+    return;
+  }
+  const failIds = s.failIds;
+  // healing sequence
+  let delay = 0;
+  failIds.forEach((id,i)=>{
+    setTimeout(()=>{
+      document.querySelectorAll('.comp').forEach(el=>el.classList.remove('fixing'));
+      const el = document.getElementById('comp-'+id);
+      if (el){ el.classList.remove('fail'); el.classList.add('fixing'); }
+    }, delay);
+    delay += 450;
+  });
+  setTimeout(()=>{
+    failIds.forEach(id=>{
+      const el = document.getElementById('comp-'+id);
+      if (el){ el.classList.remove('fixing'); el.classList.add('healed'); }
+    });
+    // remove dead flows
+    document.querySelectorAll('.flow').forEach(el=>el.classList.remove('dead','dead-red'));
+    // restore glow row visual
+    if (VEHICLES[kendaraanIdx].diesel){
+      let xml = ''; [80,154,228,302].forEach(x=>{
+        xml += `<rect x="${x+9}" y="256" width="20" height="14" rx="3" fill="#f97316" stroke="#f97316" stroke-width="1.5"/>`;
+      });
+      const glowRow = document.getElementById('glowRow');
+      glowRow.style.display = '';
+      glowRow.innerHTML = xml;
+    }
+    // chips back to normal (direct rewrite, no full re-render)
+    renderChipsAfterHeal(VEHICLES[kendaraanIdx]);
+    // final green badge
+    badge.className = 'badge ok';
+    badge.textContent = '✅ Perbaikan selesai — sistem kembali normal';
+    resultBox.innerHTML = `
+      <strong>🛠️ PEMERIKSAAN &amp; PERBAIKAN DIPERCAHKAN</strong><br><br>
+      <b>Skenario:</b> ${s.name}<br>
+      <b>Komponen diperiksa:</b> ${failIds.length ? failIds.join(', ') : '—'}<br>
+      <b>Komponen diperbaiki:</b> ${failIds.length ? failIds.join(', ') : '—'}<br>
+      <b>DTC tersimpan:</b> ${s.dtc.length ? s.dtc.join(' · ') : 'tidak ada'} — <b>harus dihapus via Mode 04</b> jika perbaikan sudah selesai.<br>
+      <b>Waktu perbaikan:</b> ${new Date().toLocaleString('id-ID')}<br><br>
+      <span style="color:#4ade80">✔ Hasil: Sistem kembali normal — aliran sistem (air, fuel, listrik, coolant) kembali normal.</span>
+    `;
+    repaired = true;
+  }, delay + 1000);
+}
+
+function resetSystem(){
+  repaired = false;
+  apply();
+}
+
+function renderChipsAfterHeal(v){
+  const isDiesel = v.diesel;
+  const n = v.normal;
+  document.getElementById('chips').innerHTML = `
+    <div class="chip good"><div class="l">RPM</div><div class="v">${n.rpm}</div><div class="u">rpm</div></div>
+    <div class="chip good"><div class="l">Suhu Mesin</div><div class="v">${n.temp}°C</div><div class="u">coolant</div></div>
+    <div class="chip good"><div class="l">Tegangan Aki</div><div class="v">${n.volt.toFixed(1)}V</div><div class="u">volt</div></div>
+    <div class="chip good"><div class="l">Fuel Trim</div><div class="v">${n.stft>=0?'+':''}${n.stft}%</div><div class="u">STFT</div></div>
+    ${isDiesel?`
+      <div class="chip good"><div class="l">Boost VNT</div><div class="v">${(n.boost||0).toFixed(1)}</div><div class="u">bar</div></div>
+      <div class="chip good"><div class="l">Aliran EGR</div><div class="v">${(n.egr||0).toFixed(1)}</div><div class="u">%</div></div>
+      <div class="chip good"><div class="l">Rail Pressure</div><div class="v">${n.rail||0}</div><div class="u">bar</div></div>
+    `:''}
+    <div class="chip good"><div class="l">Engine Load</div><div class="v">${n.load}%</div><div class="u">%</div></div>
+  `;
+}
+
+// =================== component detail navigation ===================
+function goToComponent(id){
+  const k = document.getElementById('selKend').value;
+  const sc = document.getElementById('selScen').value;
+  window.location.href = 'component.html?c=' + id + '&k=' + k + '&s=' + sc;
+}
+document.getElementById('diagram').addEventListener('click', (e)=>{
+  const g = e.target.closest('[data-comp]');
+  if (g) goToComponent(g.dataset.comp);
+});
+
+// =================== init ===================
+renderScenarioList();
+apply();
+updateDetail();
+document.getElementById('detailBox').addEventListener('toggle', ()=> updateDetail());
+
+// =================== 2D mode ===================
+// Diagram dirender sebagai bagan flat 2D — tidak ada transform/tilt.
+</script>
+</body>
+</html>

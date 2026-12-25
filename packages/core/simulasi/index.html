@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulator Kendaraan + Multi-Agent AI — Mesin, Electrical, Euro 4</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#0f172a;color:#e2e8f0;padding:16px}
+  h1{text-align:center;color:#38bdf8;font-size:1.5rem}
+  .sub{text-align:center;color:#94a3b8;font-size:.9rem;margin:6px 0 18px}
+  .wrap{max-width:1080px;margin:0 auto}
+  .panel{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px;margin-bottom:16px}
+  .panel h2{color:#38bdf8;font-size:1.05rem;margin-bottom:12px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .card{background:#0f172a;border:2px solid #334155;border-radius:10px;padding:12px;cursor:pointer;text-align:center}
+  .card:hover{border-color:#38bdf8}
+  .card.active{border-color:#38bdf8;background:#082f49}
+  .card .nama{font-weight:bold;font-size:.92rem}
+  .card .tipe{color:#94a3b8;font-size:.8rem;margin-top:4px}
+  .card .mesin{color:#f59e0b;font-size:.78rem;margin-top:4px}
+  .scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+  .scen button{background:#334155;color:#e2e8f0;border:1px solid #475569;padding:10px;border-radius:8px;cursor:pointer;text-align:left;font-size:.88rem}
+  .scen button:hover{background:#475569}
+  .scen button.active{background:#0284c7;border-color:#38bdf8}
+  .scen button small{display:block;color:#94a3b8;font-size:.75rem;margin-top:2px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{background:#0284c7;color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;font-size:.95rem}
+  .btn:hover{background:#0369a1}
+  .btn.off{background:#dc2626}
+  .btn.green{background:#16a34a}
+  input[type=range]{flex:1;min-width:140px}
+  .gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  .gauge{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;text-align:center}
+  .gauge .label{font-size:.72rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px}
+  .gauge .value{font-size:1.6rem;font-weight:bold;color:#38bdf8;margin:4px 0}
+  .gauge .unit{font-size:.8rem;color:#94a3b8}
+  .gauge.warn .value{color:#f59e0b}
+  .gauge.danger .value{color:#ef4444}
+  .gauge.good .value{color:#22c55e}
+  .diesel{display:none;margin-top:12px}
+  .diesel.show{display:block}
+  .diesel h3{color:#a5f3fc;font-size:.95rem;margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{padding:8px;text-align:left;border-bottom:1px solid #334155}
+  th{color:#94a3b8}
+  canvas{width:100%;height:110px;background:#0f172a;border-radius:8px}
+  .info{background:#082f49;border:1px solid #0284c7;border-radius:10px;padding:12px;font-size:.9rem;line-height:1.6}
+  .info strong{color:#38bdf8}
+  .status{text-align:center;color:#94a3b8;font-size:.9rem;margin-bottom:10px}
+  /* AGENTS */
+  .agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}
+  .agent{background:#0f172a;border:2px solid #334155;border-radius:10px;padding:12px;text-align:center;transition:all .3s}
+  .agent .icon{font-size:1.9rem}
+  .agent .nama{font-weight:bold;font-size:.88rem;margin:6px 0 2px}
+  .agent .desc{font-size:.72rem;color:#94a3b8;line-height:1.3}
+  .agent .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#475569;margin-top:8px}
+  .agent.working{border-color:#38bdf8;animation:pulse 1s infinite}
+  .agent.working .dot{background:#38bdf8}
+  .agent.done-ok .dot{background:#22c55e}
+  .agent.done-warn .dot{background:#f59e0b}
+  .agent.done-danger .dot{background:#ef4444}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .tasks{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+  .tasks select{background:#334155;color:#e2e8f0;border:1px solid #475569;padding:9px;border-radius:8px;font-size:.9rem}
+  .tasks input{flex:1;min-width:220px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;padding:9px 12px;border-radius:8px;font-size:.9rem}
+  #console{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;height:200px;overflow-y:auto;font-family:Consolas,monospace;font-size:.82rem;line-height:1.7}
+  #console .line{border-bottom:1px dashed #1e293b;padding:3px 0}
+  #console .line .ts{color:#64748b;margin-right:6px}
+  #console .line .agent-tag{color:#38bdf8;font-weight:bold;margin-right:6px}
+  #console .line.ok{color:#22c55e}
+  #console .line.warn{color:#f59e0b}
+  #console .line.danger{color:#ef4444}
+  #console .line.info{color:#94a3b8}
+  .llm{margin-top:12px;background:#082f49;border:1px solid #0ea5e9;border-radius:10px;padding:12px}
+  .llm h3{color:#38bdf8;font-size:.9rem;margin-bottom:8px}
+  .llm .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .llm label{font-size:.82rem;color:#94a3b8}
+  .llm input{background:#0f172a;color:#e2e8f0;border:1px solid #475569;padding:7px 9px;border-radius:6px;font-size:.82rem;min-width:160px}
+  .llm .note{font-size:.75rem;color:#94a3b8;line-height:1.5}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;justify-content:center;align-items:center;padding:20px}
+  .modal-bg.open{display:flex}
+  .modal{background:#1e293b;border:1px solid #38bdf8;border-radius:12px;max-width:680px;width:100%;max-height:85vh;display:flex;flex-direction:column}
+  .modal header{padding:14px 16px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center}
+  .modal header h3{color:#38bdf8}
+  .modal pre{padding:16px;overflow-y:auto;font-size:.82rem;line-height:1.6;white-space:pre-wrap;font-family:Consolas,monospace;color:#cbd5e1}
+  .modal footer{padding:12px 16px;border-top:1px solid #334155;display:flex;gap:8px;justify-content:flex-end}
+  .badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.75rem;font-weight:bold;margin-left:8px;vertical-align:middle}
+  .badge.ok{background:#14532d;color:#22c55e}
+  .badge.warn{background:#422006;color:#f59e0b}
+  .badge.danger{background:#450a0a;color:#ef4444}
+  @media print{body *{visibility:hidden} .modal, .modal pre, .modal header{visibility:visible} .modal{position:absolute;top:0;left:0;width:100%;max-height:none;border-radius:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚗 Simulator Kendaraan + Multi-Agent AI</h1>
+  <p class="sub">Mesin • Electrical • Euro 4 / Emission — termasuk <strong>Hino Deutro Euro4</strong> — untuk latihan diagnosis</p>
+
+  <!-- PILIH KENDARAAN -->
+  <div class="panel">
+    <h2>1. Pilih Kendaraan</h2>
+    <div class="cards" id="kendaraanCards"></div>
+    <p id="infoKendaraan" style="margin-top:10px;color:#94a3b8;font-size:.88rem"></p>
+  </div>
+
+  <!-- PILIH SKENARIO -->
+  <div class="panel">
+    <h2>2. Pilih Skenario (Mesin / Electrical / Emission)</h2>
+    <div class="scen" id="skenarioBtns"></div>
+  </div>
+
+  <!-- KONTROL -->
+  <div class="panel">
+    <h2>3. Kontrol Mesin</h2>
+    <div class="status" id="statusMesin">Mesin: MATI — tekan tombol untuk menyalakan</div>
+    <div class="controls">
+      <button class="btn green" id="btnMesin" onclick="toggleMesin()">🔑 Nyalakan Mesin</button>
+      <label style="font-size:.9rem">Gas: <span id="throttleVal">0</span>%</label>
+      <input type="range" id="throttle" min="0" max="100" value="0" oninput="setThrottle(this.value)">
+      <button class="btn" onclick="bacaDTC()">🔍 Baca DTC</button>
+      <button class="btn off" onclick="hapusDTC()">🗑️ Hapus DTC</button>
+    </div>
+  </div>
+
+  <!-- LIVE DATA MESIN -->
+  <div class="panel">
+    <h2>📊 Live Data — Mesin</h2>
+    <div class="gauges">
+      <div class="gauge"><div class="label">RPM</div><div class="value" id="rpm">0</div><div class="unit">rpm</div></div>
+      <div class="gauge"><div class="label">Kecepatan</div><div class="value" id="speed">0</div><div class="unit">km/jam</div></div>
+      <div class="gauge" id="gTemp"><div class="label">Suhu Mesin</div><div class="value" id="temp">30</div><div class="unit">°C</div></div>
+      <div class="gauge"><div class="label">Throttle</div><div class="value" id="tps">0</div><div class="unit">%</div></div>
+      <div class="gauge" id="gO2"><div class="label">Sensor O2</div><div class="value" id="o2">0</div><div class="unit">Volt</div></div>
+      <div class="gauge" id="gTrim"><div class="label">Fuel Trim</div><div class="value" id="trim">0</div><div class="unit">%</div></div>
+    </div>
+
+    <!-- DIESEL / EURO 4 extra -->
+    <div class="diesel" id="dieselPanel">
+      <h3>⛽ Sistem Diesel Euro 4 — Hino Deutro</h3>
+      <div class="gauges">
+        <div class="gauge" id="gBoost"><div class="label">Boost VNT</div><div class="value" id="boost">0</div><div class="unit">bar</div></div>
+        <div class="gauge" id="gEgr"><div class="label">Aliran EGR</div><div class="value" id="egr">0</div><div class="unit">%</div></div>
+        <div class="gauge" id="gRail"><div class="label">Rail Pressure</div><div class="value" id="rail">0</div><div class="unit">bar</div></div>
+        <div class="gauge" id="gGlow"><div class="label">Glow Plug</div><div class="value" id="glow">0</div><div class="unit">Ampere</div></div>
+      </div>
+      <p style="font-size:.82rem;color:#94a3b8;margin-top:8px">Normal: Boost 2.0–2.4 bar (115PS) • Aliran EGR 10–25% • Rail 800–1600 bar • Glow plug saat dingin 8–12 A, off setelah start.</p>
+    </div>
+
+    <h2 style="margin-top:16px">📈 Grafik RPM & Suhu</h2>
+    <canvas id="chart" width="960" height="110"></canvas>
+  </div>
+
+  <!-- ELECTRICAL -->
+  <div class="panel">
+    <h2>⚡ Sistem Electrical</h2>
+    <div class="gauges">
+      <div class="gauge" id="gVolt"><div class="label">Tegangan Aki</div><div class="value" id="volt">12.4</div><div class="unit">Volt</div></div>
+      <div class="gauge"><div class="label">Pengisian (Alternator)</div><div class="value" id="alt">-</div><div class="unit">Volt</div></div>
+      <div class="gauge" id="gArus"><div class="label">Arus Diam (Parasitic)</div><div class="value" id="arus">25</div><div class="unit">mA</div></div>
+      <div class="gauge"><div class="label">Starter</div><div class="value" id="starter">-</div><div class="unit">status</div></div>
+    </div>
+  </div>
+
+  <!-- DTC -->
+  <div class="panel">
+    <h2>⚠️ Kode Error (DTC)</h2>
+    <table>
+      <thead><tr><th>Kode</th><th>Arti</th><th>Status</th></tr></thead>
+      <tbody id="dtcBody"><tr><td colspan="3" style="color:#22c55e">Tidak ada DTC — sistem sehat ✅</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- DIAGNOSIS -->
+  <div class="panel">
+    <h2>🩺 Diagnosis & Langkah Perbaikan</h2>
+    <div class="info" id="diagnosisBox">Pilih skenario untuk melihat gejala & langkah diagnosis seperti mekanik profesional.</div>
+  </div>
+
+  <!-- MULTI-AGENT AI -->
+  <div class="panel manager">
+    <h2>🤖 Multi-Agent AI <span id="overallBadge" class="badge ok">SIAP</span></h2>
+    <p style="color:#94a3b8;font-size:.85rem;margin-bottom:12px">Hati kendaraan dibaca oleh <strong>5 agent</strong> yang bekerja berurutan. Pilih tugas dari daftar — atau ketik tugas sendiri.<br>Agent berjalan dalam mode <strong>offline simulasi</strong> (rule-based, tanpa LLM). Lihat opsi LLM opsional di bawah.</p>
+
+    <div class="agents" id="agentRow"></div>
+
+    <div class="tasks">
+      <select id="taskSelect">
+        <option value="hari_ini">🌅 Cek Kondisi Hari Ini (Mesin + Electrical + Emission)</option>
+        <option value="diagnosis">🔬 Diagnosis Kerusakan Aktif (semua agent + laporan)</option>
+        <option value="emission">💨 Cek Emission Euro 4 (EGR / DOC / NOx) para diesel</option>
+        <option value="electrical">⚡ Cek Electrical & Aki</option>
+        <option value="service">📋 Laporan Servis Berkala (semua agent)</option>
+      </select>
+      <input type="text" id="customTask" placeholder="Atau ketik tugas sendiri... (mis. 'Cek EGR dan boost')">
+      <button class="btn green" onclick="jalankanTugas()">🚀 Jalankan Tugas</button>
+      <button class="btn" onclick="tampilkanLaporan()">📄 Lihat Laporan Terakhir</button>
+    </div>
+
+    <div id="console"></div>
+
+    <div class="llm">
+      <h3>⚙️ Mode LLM (opsional — ntk wajib)</h3>
+      <div class="row">
+        <label>Endpoint (Ollama default):</label>
+        <input type="text" id="llmEndpoint" placeholder="http://localhost:11434">
+        <label>Model:</label>
+        <input type="text" id="llmModel" placeholder="llama3.1">
+        <button class="btn" onclick="testLLM()">🔌 Test LLM</button>
+      </div>
+      <p class="note">Ketik endpoint Ollama lokal (atau LLM kompatibel OpenAI) + nama model, lalu <em>Test LLM</em>. Jika berhasil, agent <strong>Laporan</strong> akan memakai model AI sungguhan (bukan rule-based). Tanpa endpoint, semua berjalan offline simulasi — tetap penuh fungsional.</p>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal-bg" id="reportModal" onclick="if(event.target===this)closeReport()">
+  <div class="modal">
+    <header><h3>📄 Laporan Multi-Agent AI</h3><button class="btn off" onclick="closeReport()">✕ Tutup</button></header>
+    <pre id="reportText"></pre>
+    <footer>
+      <button class="btn" onclick="copyReport()">📋 Salin</button>
+      <button class="btn green" onclick="window.print()">🖨️ Print</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+// =================== DATABASE ===================
+const KENDARAAN = [
+  {id:0, nama:"Toyota Avanza 1.5", tipe:"Mobil Bensin", mesin:"1496cc, 4 silinder", idle:750, max:6500, obd2:"Ya, standar CAN", diesel:false,
+   info:"Toyota Avanza 1.5 G (2020) — Bensin 4 silinder DOHC, ECU standar CAN."},
+  {id:1, nama:"Honda Brio 1.2", tipe:"Mobil Bensin", mesin:"1199cc, 4 silinder", idle:800, max:6500, obd2:"Ya, standar CAN", diesel:false,
+   info:"Honda Brio RS 1.2 (2021) — Bensin, ECU standar CAN."},
+  {id:2, nama:"Toyota Innova Diesel", tipe:"Mobil Diesel", mesin:"2393cc, Turbo Diesel", idle:700, max:4000, obd2:"Ya, standar CAN", diesel:true,
+   info:"Toyota Innova 2.4 Diesel (2019) — Turbo diesel 4 silinder, ECU standar CAN."},
+  {id:3, nama:"Hino Deutro Euro4", tipe:"Mobil Diesel (Truk Ringan)", mesin:"4.009cc, 4 cyl Common Rail + VNT + Intercooler, DOC + EGR", idle:700, max:3300, obd2:"Ya, standar CAN + EDU (Engine Data Unit)", diesel:true,
+   info:"Hino Deutro Euro4 — 4.009cc (N04C-WV/WY), 115–136 PS @ 2.500 rpm, torsi 353–392 Nm @ 1.200–2.500 rpm, EGR + DOC, Euro IV, ECU terbaru + EDU. Cocok untuk angkut-angkutan "},
+  {id:4, nama:"Yamaha NMAX 155", tipe:"Motor Injeksi", mesin:"155cc, 1 silinder VVA", idle:1500, max:10000, obd2:"Terbatas, butuh adapter 4-pin", diesel:false,
+   info:"Yamaha NMAX 155 (2022) — motor injeksi, perlu adapter motor."},
+  {id:5, nama:"Honda Beat 110", tipe:"Motor Injeksi", mesin:"109cc, 1 silinder", idle:1600, max:9000, obd2:"Terbatas, butuh adapter 5-pin", diesel:false,
+   info:"Honda Beat 110 (2021) — motor injeksi, perlu adapter motor."},
+  {id:6, nama:"Suzuki Ertiga 1.5", tipe:"Mobil Bensin", mesin:"1462cc, 4 silinder", idle:750, max:6000, obd2:"Ya, standar CAN", diesel:false,
+   info:"Suzuki Ertiga 1.5 (2020) — bensin DOHC, ECU standar CAN."},
+];
+
+const SKENARIO = [
+  {id:0, nama:"Normal / Sehat", sistem:"Semua", dtc:[], gejala:"Mesin halus, suhu stabil, aki normal.", diagnosis:"Tidak ada tindakan. Lakukan servis berkala."},
+  {id:1, nama:"Overheat", sistem:"Mesin - Pendinginan", dtc:[["P0117","Suhu coolant terlalu tinggi"],["P0118","Sirkuit suhu tinggi"]], gejala:"Suhu naik >110°C, kipas menyala terus, bau coolant.", diagnosis:"1) Matikan mesin, tunggu dingin. 2) Cek level coolant. 3) Cek kebocoran selang/radiator. 4) Cek thermostat & water pump."},
+  {id:2, nama:"Misfire (Busi Mati)", sistem:"Mesin - Pengapian", dtc:[["P0300","Misfire acak"],["P0302","Misfire silinder 2"]], gejala:"Mesin getar, RPM tidak stabil, brebet.", diagnosis:"1) Cek busi silinder 2. 2) Cek koil & kabel. 3) Cek kompresi. 4) Cek injektor."},
+  {id:3, nama:"Sensor O2 Rusak", sistem:"Mesin - Sensor", dtc:[["P0130","Sirkuit O2 Bank 1"],["P0171","Sistem terlalu miskin"]], gejala:"Boros BBM, O2 stuck 0.1V, Fuel Trim tinggi.", diagnosis:"1) Lihat Live Data O2 (harus 0.1-0.9V naik-turun). 2) Cek pemanas O2. 3) Ganti sensor bila stuck."},
+  {id:4, nama:"Aki Lemah", sistem:"Electrical - Aki", dtc:[["P0562","Tegangan sistem rendah"]], gejala:"Starter berat, lampu redup, volt <12V.", diagnosis:"1) Ukur aki diam (12.4-12.6V). 2) Cek terminal. 3) Uji beban. 4) Ganti bila <11.5V."},
+  {id:5, nama:"Alternator Rusak", sistem:"Electrical - Pengisian", dtc:[["P0563","Tegangan sistem abnormal"],["P0620","Sirkuit pengisian"]], gejala:"Volt turun saat jalan, lampu aki menyala.", diagnosis:"1) Ukur volt mesin hidup (13.8-14.4V). 2) Cek belt. 3) Cek regulator & dioda."},
+  {id:6, nama:"Injektor Kotor", sistem:"Mesin - Bahan Bakar", dtc:[["P0171","Sistem terlalu miskin"]], gejala:"Mesin mati saat idle, Fuel Trim +22%, tarikan berat.", diagnosis:"1) Cek Fuel Trim. 2) Cek tekanan fuel pump. 3) Bersihkan injektor. 4) Ganti filter bensin."},
+  {id:7, nama:"Parasitic Drain", sistem:"Electrical - Kelistrikan", dtc:[["-","Aki tekor saat parkir (tanpa DTC)"]], gejala:"Aki habis setelah parkir semalam, arus diam 450mA.", diagnosis:"1) Ukur arus diam (<50mA). 2) Cabut fuse satu-satu. 3) Cek aksesoris tambahan."},
+  // ---- DIESEL / EURO 4 ----
+  {id:8, nama:"EGR Macet / Tersumbat", sistem:"Euro 4 - Emission (EGR)", diesel:true, dtc:[["P0401","EGR insufficient flow"],["P0400","Sistem EGR malfunction"]], gejala:"NOx tinggi, warna asap hitam, tenaga turun, torque drop.", diagnosis:"1) Cek katup EGR & solenoid. 2) Bersihkan saluran EGR. 3) Cek sensor posisi EGR. 4) Test aliran EGR di live data."},
+  {id:9, nama:"Turbo VNT Macet / Leak", sistem:"Euro 4 - Mesin (Turbo)", diesel:true, dtc:[["P0299","Turbo underboost"],["P0234","Turbo overboost"]], gejala:"Tarikan berat, boost turun (1.3 bar vs target 2.2 bar), mesin brebet.", diagnosis:"1) Cek selang boost & intercooler leak. 2) Cek nozzle VNT stuck. 3) Cek sensor MAP/boost. 4) Cek wastegate."},
+  {id:10, nama:"Glow Plug Lemah", sistem:"Electrical - Starter Dingin", diesel:true, dtc:[["P0671","Glow plug control circuit"],["P0672","Glow plug circuit Bank 1"]], gejala:"Starter berat saat dingin, mesin langsam mulai, butuh starter berulang.", diagnosis:"1) Ukur resistansi glow plug (normal ~0.5-2 ohms per glow plug). 2) Cek relay glow plug. 3) Test current (8-12A saat cold cranking). 4) Ganti glow plug."},
+  {id:11, nama:"Common Rail Pressure Drop", sistem:"Mesin - Bahan Bakar (Euro 4)", diesel:true, dtc:[["P0087","Rail pressure too low"],["P0086","Rail pressure too high"]], gejala:"Tenaga turun, mesin brebet, RPM tidak stabil.", diagnosis:"1) Cek sensor pressure rail. 2) Cek pump fuel & injektor. 3) Cek filter bensin (3x penyaringan Deutro). 4) Cek wasted injector."},
+];
+
+// =================== STATE ===================
+let kend = KENDARAAN[0];
+let scen = SKENARIO[0];
+let mesinOn = false, throttle = 0, rpm = 0, suhu = 30, volt = 12.4, speed = 0;
+let boost = 0, egrFlow = 0, railPressure = 0, glowCurrent = 0;
+let riwayat = [];
+
+// =================== RENDER PILIHAN ===================
+const kc = document.getElementById('kendaraanCards');
+KENDARAAN.forEach(k=>{
+  const d=document.createElement('div'); d.className='card'+(k.id===0?' active':'');
+  d.innerHTML=`<div class="nama">${k.nama}</div><div class="tipe">${k.tipe}</div><div class="mesin">${k.mesin}</div>`;
+  d.onclick=()=>{ kend=k; document.querySelectorAll('#kendaraanCards .card').forEach(c=>c.classList.remove('active')); d.classList.add('active'); renderSkenario(); updateInfoKend(); bacaDTC(); };
+  kc.appendChild(d);
+});
+function updateInfoKend(){
+  document.getElementById('infoKendaraan').textContent = `${kend.nama} — Idle: ${kend.idle} rpm | OBD2: ${kend.obd2} | ${kend.info}`;
+  document.getElementById('dieselPanel').className = 'diesel' + (kend.diesel ? ' show' : '');
+}
+
+function renderSkenario(){
+  const list = SKENARIO.filter(s => !s.diesel || kend.diesel);
+  // cari skenario yang sama indexnya; kalau tidak ada (misal ganti kendaraan), pakai Normal
+  if(!list.some(s=>s.id===scen.id)) scen = SKENARIO[0];
+  const sb = document.getElementById('skenarioBtns');
+  sb.innerHTML = '';
+  list.forEach(s=>{
+    const b=document.createElement('button');
+    if(s.id===scen.id) b.className='active';
+    b.innerHTML=`${s.nama}<small>${s.sistem}${s.diesel?' • DIESEL':''}</small>`;
+    b.onclick=()=>{
+      scen=s;
+      document.querySelectorAll('#skenarioBtns button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      updateDiagnosis(); bacaDTC();
+    };
+    sb.appendChild(b);
+  });
+}
+
+// =================== KONTROL ===================
+function toggleMesin(){
+  mesinOn=!mesinOn;
+  const btn=document.getElementById('btnMesin');
+  btn.textContent = mesinOn ? '⏹️ Matikan Mesin' : '🔑 Nyalakan Mesin';
+  btn.className = mesinOn ? 'btn off' : 'btn green';
+  document.getElementById('statusMesin').textContent = mesinOn ? 'Mesin: HIDUP — atur gas untuk lihat RPM naik' : 'Mesin: MATI';
+  document.getElementById('starter').textContent = mesinOn ? 'Cranking ✓' : '-';
+}
+function setThrottle(v){ throttle=+v; document.getElementById('throttleVal').textContent=v; }
+function bacaDTC(){
+  const tb=document.getElementById('dtcBody');
+  if(scen.dtc.length===0){ tb.innerHTML='<tr><td colspan="3" style="color:#22c55e">Tidak ada DTC — sistem sehat ✅</td></tr>'; }
+  else { tb.innerHTML=scen.dtc.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td><td style="color:#f59e0b">Aktif</td></tr>`).join(''); }
+}
+function hapusDTC(){
+  document.getElementById('dtcBody').innerHTML='<tr><td colspan="3" style="color:#22c55e">DTC dihapus ✅ (perbaiki dulu penyebabnya!)</td></tr>';
+}
+function updateDiagnosis(){
+  document.getElementById('diagnosisBox').innerHTML =
+    `<strong>Skenario: ${scen.nama}</strong> (${scen.sistem})<br><strong>Gejala:</strong> ${scen.gejala}<br><strong>Langkah diagnosis:</strong> ${scen.diagnosis}`;
+}
+
+// =================== SIMULASI LOOP ===================
+function rand(a,b){ return Math.random()*(b-a)+a; }
+function step(){
+  const n=scen.nama;
+  if(!mesinOn){
+    rpm=0; speed=0; suhu=Math.max(30,suhu-1);
+    boost=0; egrFlow=0; glowCurrent=0; railPressure=0;
+    volt = n.includes('Aki Lemah')?11.2 : n.includes('Parasitic')?11.8 : 12.4;
+  } else {
+    let target = kend.idle + (throttle/100)*(kend.max*0.6);
+    if(n.includes('Misfire') || n.includes('Common Rail')) target += rand(-150,150);
+    rpm += (target-rpm)*0.4;
+    speed = Math.round((rpm/kend.max)*120);
+    if(n.includes('Overheat')) suhu=Math.min(118,suhu+2);
+    else suhu += ((88+throttle*0.05)-suhu)*0.05;
+    volt = n.includes('Alternator')?11.8 : n.includes('Aki Lemah')?13.2 : 14.2;
+    // Diesel-spesifik
+    if(kend.diesel){
+      boost = n.includes('Turbo VNT')? 1.3 : (0.5 + throttle*0.017 + rand(0,0.1));
+      egrFlow = n.includes('EGR') ? 3 : (12 + throttle*0.12 + rand(0,2));
+      railPressure = n.includes('Common Rail') ? 420 : (800 + throttle*8 + rand(0,40));
+      glowCurrent = n.includes('Glow') ? 11.5+rand(-1,2) : (mesinOn ? 0 : 10.5);
+    }
+  }
+  // Tampilan
+  document.getElementById('rpm').textContent=Math.round(rpm);
+  document.getElementById('speed').textContent=speed;
+  document.getElementById('temp').textContent=Math.round(suhu);
+  document.getElementById('tps').textContent=throttle;
+  document.getElementById('volt').textContent=volt.toFixed(1);
+  document.getElementById('alt').textContent=mesinOn?volt.toFixed(1):'-';
+  document.getElementById('arus').textContent = n.includes('Parasitic') && !mesinOn ? 450 : 25;
+
+  let o2 = mesinOn? rand(0.2,0.8):0; if(n.includes('O2')) o2=0.10;
+  document.getElementById('o2').textContent=o2.toFixed(2);
+  let trim = rand(-3,3); if(n.includes('Injektor')) trim=22.5; if(n.includes('O2')) trim=18.0;
+  document.getElementById('trim').textContent=trim.toFixed(1);
+
+  document.getElementById('gTemp').className='gauge'+(suhu>105?' danger':suhu>98?' warn':' good');
+  document.getElementById('gVolt').className='gauge'+(volt<12?' danger':volt<13.5&&mesinOn?' warn':' good');
+  document.getElementById('gO2').className='gauge'+(n.includes('O2')&&mesinOn?' danger':'');
+  document.getElementById('gTrim').className='gauge'+(Math.abs(trim)>10?' warn':'');
+  document.getElementById('gArus').className='gauge'+(n.includes('Parasitic')&&!mesinOn?' danger':' good');
+
+  // Diesel (Euro 4)
+  if(kend.diesel){
+    document.getElementById('boost').textContent=boost.toFixed(1);
+    document.getElementById('egr').textContent=egrFlow.toFixed(1);
+    document.getElementById('rail').textContent=Math.round(railPressure);
+    document.getElementById('glow').textContent=glowCurrent.toFixed(1);
+    document.getElementById('gBoost').className='gauge'+(boost<1.8?' danger':(boost>2.5?'warn':'good'));
+    document.getElementById('gEgr').className='gauge'+(egrFlow<8?' danger':(egrFlow<12?'warn':'good'));
+    document.getElementById('gRail').className='gauge'+(railPressure<600?' danger':(railPressure>1600?'warn':'good'));
+    document.getElementById('gGlow').className='gauge'+(glowCurrent>0&&!mesinOn?' warn':(glowCurrent>0&&mesinOn?' danger':' good'));
+  }
+
+  riwayat.push({rpm:Math.round(rpm), suhu:Math.round(suhu)});
+  if(riwayat.length>40) riwayat.shift();
+  gambar();
+}
+function gambar(){
+  const c=document.getElementById('chart'), ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2; ctx.beginPath();
+  riwayat.forEach((d,i)=>{ const x=(i/39)*c.width, y=c.height-(d.rpm/kend.max)*(c.height-10)-5; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.stroke();
+  ctx.strokeStyle='#f59e0b'; ctx.beginPath();
+  riwayat.forEach((d,i)=>{ const x=(i/39)*c.width, y=c.height-(d.suhu/130)*(c.height-10)-5; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.stroke();
+  ctx.fillStyle='#94a3b8'; ctx.font='11px Arial';
+  ctx.fillText('— RPM (biru)   — Suhu (oranye)', 10, 14);
+}
+
+// =================== MULTI-AGENT AI ===================
+const AGENTS = [
+  {id:'mesin', icon:'⚙️', nama:'Agent Mesin', desc:'RPM, suhu, boost VNT, glow plug'},
+  {id:'emisi', icon:'💨', nama:'Agent Emission', desc:'EGR, DOC, NOx, rail pressure (Euro 4)'},
+  {id:'elec', icon:'⚡', nama:'Agent Electrical', desc:'Aki, alternator, parasitic, starter'},
+  {id:'rekom', icon:'🩺', nama:'Agent Rekomendasi', desc:'Sintesis temuan → prioritas tindakan'},
+  {id:'laporan', icon:'📋', nama:'Agent Laporan', desc:'Laporan perbaikan (print/copy)'},
+];
+const SEV = {ok:'AMAN', warn:'PERHATIAN', danger:'BAHAYA'};
+function sevToColor(s){ return s==='BAHAYA'?'danger':(s==='PERHATIAN'?'warn':'ok'); }
+
+// ---- Agent logic ----
+function agentMesin(){
+  const lines=[]; let sev='AMAN';
+  if(!mesinOn){ lines.push('Mesin mati — idle 0 rpm, suhu '+Math.round(suhu)+'°C (dingin normal).'); }
+  else {
+    lines.push('RPM stabil: '+Math.round(rpm)+' rpm (idle '+kend.idle+')');
+    if(suhu>110){ lines.push('⚠️ Suhu '+Math.round(suhu)+'°C — OVERHEAT! Matikan mesin segera.'); sev='BAHAYA'; }
+    else if(suhu>98){ lines.push('⚠️ Suhu '+Math.round(suhu)+'°C — mendekati batas (normal 85–95°C).'); sev='PERHATIAN'; }
+    else if(suhu>=80){ lines.push('✅ Suhu '+Math.round(suhu)+'°C — dalam batas normal.'); }
+    if(scen.nama.includes('Misfire')){ lines.push('⚠️ RPM tidak stabil ±150 rpm — tanda MISFIRE / busi / injektor kotor.'); sev=sev==='BAHAYA'?'BAHAYA':'PERHATIAN'; }
+    if(scen.nama.includes('Common Rail')){ lines.push('⚠️ Rail pressure '+Math.round(railPressure)+' bar — di bawah target; cek pump fuel / injektor.'); sev='BAHAYA'; }
+  }
+  // Diesel-spesifik
+  if(kend.diesel){
+    if(scen.nama.includes('Turbo VNT')){ lines.push('⚠️ Boost VNT turun menjadi '+boost.toFixed(1)+' bar (normal 2.0–2.4 bar). Cek selang boost, nozzle VNT, MAP sensor.'); sev='BAHAYA'; }
+    else if(mesinOn){ lines.push('Boost VNT normal: '+boost.toFixed(1)+' bar.'); }
+    if(scen.nama.includes('Glow')){ lines.push('⚠️ Glow plug current '+glowCurrent.toFixed(1)+' A, starter berat saat cold cranking. Cek resistansi glow plug & relay.'); sev=sev==='BAHAYA'?'BAHAYA':'PERHATIAN'; }
+  }
+  return {nama:'Agent Mesin', icon:'⚙️', lines, severity:sev};
+}
+function agentEmission(){
+  const lines=[]; let sev='AMAN';
+  if(!kend.diesel){
+    lines.push('Kendaraan bensin — sistem Euro 4 (EGR/DOC) tidak berlaku. Fokus ke O2 dan Fuel Trim.');
+    if(scen.nama.includes('O2')){ lines.push('⚠️ O2 stuck di 0.10V — cek sirkuit sensor & pemanas.'); sev='PERHATIAN'; }
+    if(scen.nama.includes('Injektor')){ lines.push('⚠️ Fuel Trim +22% — sistem terlalu miskin, bersihkan injektor.'); sev=sev==='BAHAYA'?'BAHAYA':'PERHATIAN'; }
+    return {nama:'Agent Emission', icon:'💨', lines, severity:sev};
+  }
+  lines.push('Kendaraan diesel Euro 4 — Sistem: EGR + DOC, VNT Turbo, Common Rail.');
+  if(scen.nama.includes('EGR')){
+    lines.push('⚠️ Aliran EGR '+egrFlow.toFixed(1)+'% (normal 10–25%) — katup EGR macet atau tersumbat. NOx tinggi, asap hitam.');
+    sev='BAHAYA';
+    lines.push('Tindakan: 1) bersihkan saluran EGR, 2) cek solenoid & sensor posisi EGR, 3) test aliran di live data.');
+  } else { lines.push('✅ Aliran EGR normal: '+egrFlow.toFixed(1)+'%.'); }
+  lines.push('DOC/EGR: monitor emisi saat beroperasi. NOx dan CO harus dalam batas Euro 4 (≤1.0 g/kWh NOx, ≤0.65 g/kWh CO).');
+  if(scen.nama.includes('Turbo VNT')){ lines.push('⚠️ VNT macet → boost turun → efisiensi emisi menurun.'); sev='BAHAYA'; }
+  if(scen.nama.includes('Common Rail')){ lines.push('⚠️ Rail pressure drop → pembakaran tidak lengkap → CO/HC tinggi.'); sev='BAHAYA'; }
+  return {nama:'Agent Emission', icon:'💨', lines, severity:sev};
+}
+function agentElectrical(){
+  const lines=[]; let sev='AMAN';
+  if(!mesinOn){
+    lines.push('Aki diam: '+volt.toFixed(1)+' V');
+    if(volt<12.0){ lines.push('⚠️ Aki lemah — <12.0V saat diam (normal 12.4–12.6V). Uji beban & ganti bila <11.5V.'); sev='BAHAYA'; }
+    else if(volt<12.4){ lines.push('Aki kurang — '+volt.toFixed(1)+'V, borderline. Isi ulang & cek terminal.'); sev='PERHATIAN'; }
+    else { lines.push('✅ Aki dalam batas normal.'); }
+    if(scen.nama.includes('Parasitic')){ lines.push('⚠️ Arus diam '+(450)+' mA (normal <50 mA) — parasitic drain! Cabut fuse satu-satu.'); sev='BAHAYA'; }
+    if(kend.diesel && scen.nama.includes('Glow')){ lines.push('⚠️ Glow plug pull: '+glowCurrent.toFixed(1)+' A saat cold start — abnormal.'); sev=sev==='BAHAYA'?'BAHAYA':'PERHATIAN'; }
+  } else {
+    lines.push('Mesin hidup: tegangan '+volt.toFixed(1)+' V');
+    if(volt<13.5){ lines.push('⚠️ Alternator gagal mengisi — target 13.8–14.4V. Cek belt, regulator, dioda.'); sev='BAHAYA'; }
+    else { lines.push('✅ Alternator mengisi normal.'); }
+    if(scen.nama.includes('Aki Lemah')){ lines.push('Aki lemah tapi alternator membantu ('+volt.toFixed(1)+'V) — tapi starter tetap berat. Ganti aki.'); sev='BAHAYA'; }
+  }
+  lines.push('Status starter: '+(mesinOn?'Cranking ✓':'-'));
+  return {nama:'Agent Electrical', icon:'⚡', lines, severity:sev};
+}
+function agentRekom(findings){
+  const lines=[]; let sev='AMAN';
+  const arr=[findings.mesin,findings.emisi,findings.elec].filter(Boolean);
+  const dangers=arr.filter(f=>f.severity==='BAHAYA'), warns=arr.filter(f=>f.severity==='PERHATIAN');
+  if(dangers.length>0){ sev='BAHAYA'; lines.push('BAHAYA: '+dangers.map(d=>d.nama).join(', ')+' menemukan masalah kritis.'); }
+  else if(warns.length>0){ sev='PERHATIAN'; lines.push('PERHATIAN: '+warns.map(d=>d.nama).join(', ')+' menemukan masalah signifikan.'); }
+  else lines.push('✅ Semua agent melaporkan kondisi sehat.');
+  lines.push('Prioritas tindakan (urut):');
+  let n=1;
+  for(const f of [...dangers,...warns]){ const last=f.lines[f.lines.length-1]; lines.push(`#${n++} [${f.nama}] ${last}`); }
+  if(!dangers.length && !warns.length) lines.push('1. Lakukan servis berkala: ganti oli, cek filter, periksa selang & kabel.');
+  return {nama:'Agent Rekomendasi', icon:'🩺', lines, severity:sev};
+}
+function agentLaporan(findings){
+  const lines=[]; let sev='AMAN';
+  const overall=[findings.mesin,findings.emisi,findings.elec].filter(Boolean).map(f=>f.severity);
+  if(overall.includes('BAHAYA')) sev='BAHAYA'; else if(overall.includes('PERHATIAN')) sev='PERHATIAN';
+  const d=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  lines.push(`LAPORAN MULTII-AGENT AI — ${kend.nama}`);
+  lines.push(`Tanggal: ${d} | Skenario: ${scen.nama} | Kondisi: ${mesinOn?'Mesin HIDUP':'Mesin MATI'}`);
+  lines.push(`Data: RPM ${Math.round(rpm)} | Suhu ${Math.round(suhu)}°C | Aki ${volt.toFixed(1)}V | Speed ${speed} km/j`);
+  if(kend.diesel) lines.push(`Diesel Euro 4: Boost ${boost.toFixed(1)} bar | EGR ${egrFlow.toFixed(1)}% | Rail ${Math.round(railPressure)} bar | Glow ${glowCurrent.toFixed(1)} A`);
+  lines.push('');
+  lines.push('FINDINGS AGENT:');
+  for(const f of [findings.mesin,findings.emisi,findings.elec]){ lines.push(`[${f.icon} ${f.nama}] — ${f.severity}`); }
+  lines.push('');
+  lines.push('PRIORITAS TINDAKAN:');
+  findings.rekom.lines.slice(1).forEach(l=>lines.push('• '+l));
+  lines.push('');
+  lines.push('⚠️ Simulasi offline — verifikasi di kendaraan nyata sebelum tindakan.');
+  return {nama:'Agent Laporan', icon:'📋', lines, severity:sev};
+}
+function collectFindings(){
+  const f={};
+  f.mesin=agentMesin();
+  f.emisi=agentEmission();
+  f.elec=agentElectrical();
+  f.rekom=agentRekom(f);
+  f.laporan=agentLaporan(f);
+  return f;
+}
+
+// ---- Tugas ----
+const TASKS = {
+  'hari_ini':{label:'Cek Kondisi Hari Ini', agents:['mesin','elec','emisi','rekom']},
+  'diagnosis':{label:'Diagnosis Kerusakan Aktif', agents:['mesin','emisi','elec','rekom','laporan']},
+  'emission':{label:'Cek Emission Euro 4', agents:['emisi','rekom','laporan']},
+  'electrical':{label:'Cek Electrical & Aki', agents:['elec','rekom','laporan']},
+  'service':{label:'Laporan Servis Berkala', agents:['mesin','emisi','elec','rekom','laporan']},
+};
+function routeTask(text){
+  const t=text.toLowerCase();
+  if(/(egr|dpf|emisi|emis|doc|nox|diesel|euro4|euro4|emission)/.test(t)) return ['emisi','rekom','laporan'];
+  if(/(aki|baterai|electrical|listrik|starter|arus|parasit|alternator|glow)/.test(t)) return ['elec','rekom','laporan'];
+  if(/(turbo|boost|injektor|bensin|fuel|rail|common rail|mesin|rpm|suhu|ngorok)/.test(t)) return ['mesin','rekom'];
+  if(/(laporan|report|summary|serri|servis)/.test(t)) return ['mesin','emisi','elec','rekom','laporan'];
+  return ['mesin','emisi','elec','rekom','laporan'];
+}
+
+const console_ = document.getElementById('console');
+function log(msg, cls='info'){
+  const line=document.createElement('div'); line.className='line '+cls;
+  const ts=new Date().toLocaleTimeString('id-ID');
+  line.innerHTML=`<span class="ts">[${ts}]</span>${msg}`;
+  console_.appendChild(line); console_.scrollTop=console_.scrollHeight;
+}
+function agentCardState(id, state){
+  const card=document.getElementById('agent-'+id); if(!card) return;
+  card.classList.remove('working','done-ok','done-warn','done-danger');
+  if(state) card.classList.add(state);
+}
+function badgeOverall(sev){
+  const el=document.getElementById('overallBadge');
+  el.className='badge '+sevToColor(sev);
+  el.textContent = sev==='BAHAYA'?'BAHAYA':(sev==='PERHATIAN'?'PERHATIAN':'AMAN');
+}
+
+async function jalankanTaskAgents(agentIds){
+  const findings={};
+  for(const id of agentIds){
+    const meta=AGENTS.find(a=>a.id===id);
+    agentCardState(id,'working');
+    log(`<span class="agent-tag">[${meta.icon} ${meta.nama}]</span> bekerja...`,'info');
+    await new Promise(r=>setTimeout(r, 650));
+    if(id==='mesin') findings.mesin=agentMesin();
+    if(id==='emisi') findings.emisi=agentEmission();
+    if(id==='elec') findings.elec=agentElectrical();
+    if(id==='rekom') findings.rekom=agentRekom(findings);
+    if(id==='laporan') findings.laporan=agentLaporan(findings);
+    const f=findings[id];
+    agentCardState(id, f.severity==='BAHAYA'?'done-danger':(f.severity==='PERHATIAN'?'done-warn':'done-ok'));
+    log(`<span class="agent-tag">[${meta.icon} ${meta.nama}]</span> <span class="ok-${sevToColor(f.severity)}">${f.lines[0]}</span>`, sevToColor(f.severity));
+    f.lines.slice(1,4).forEach(l=>log(`&nbsp;&nbsp;&nbsp;↳ ${l}`, f.severity==='BAHAYA'?'danger':(f.severity==='PERHATIAN'?'warn':'ok')));
+  }
+  const overall=['mesin','emisi','elec'].filter(id=>findings[id]).map(id=>findings[id].severity);
+  const worst=overall.includes('BAHAYA')?'BAHAYA':(overall.includes('PERHATIAN')?'PERHATIAN':'AMAN');
+  badgeOverall(worst);
+  log(`<span class="agent-tag">🏁 TASK SELESAI</span> — kondisi keseluruhan: <strong>${worst}</strong>`, worst==='BAHAYA'?'danger':(worst==='PERHATIAN'?'warn':'ok'));
+  return findings;
+}
+
+async function jalankanTugas(){
+  const custom=document.getElementById('customTask').value.trim();
+  const taskId=document.getElementById('taskSelect').value;
+  const agentIds = custom ? routeTask(custom) : TASKS[taskId].agents;
+  log(`<span class="agent-tag">🎯 TUGAS</span> ${custom ? `"${custom}"` : TASKS[taskId].label}`,'info');
+  const findings=await jalankanTaskAgents(agentIds);
+  window._laporan=findings;
+}
+function tampilkanLaporan(){
+  const findings=window._laporan;
+  const txt=document.getElementById('reportText');
+  if(!findings){ txt.textContent='Belum ada laporan. Jalankan tugas dulu.'; }
+  else { txt.textContent=findings.laporan?findings.laporan.lines.join('\n'):'Laporan belum tersedia — jalankan tugas "Diagnosis Kerusakan Aktif" atau "Laporan Servis Berkala".'; }
+  document.getElementById('reportModal').classList.add('open');
+}
+function closeReport(){ document.getElementById('reportModal').classList.remove('open'); }
+function copyReport(){
+  const t=document.getElementById('reportText').textContent;
+  navigator.clipboard.writeText(t).then(()=>log('<span class="agent-tag">📋</span> Laporan disalin ke clipboard.','ok')).catch(()=>log('Clipboard gagal — salin manual dari modal.','warn'));
+}
+
+// ---- LLM (opsional) ----
+async function testLLM(){
+  const ep=document.getElementById('llmEndpoint').value.trim()||'http://localhost:11434';
+  const model=document.getElementById('llmModel').value.trim()||'llama3.1';
+  log(`<span class="agent-tag">🔌</span> Test LLM ke ${ep} (model: ${model})...`,'info');
+  try{
+    const res=await fetch(`${ep}/api/generate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,prompt:'Jelaskan dalam 1 kalimat kondisi kendaraan diesel Euro 4 ini, dan sebutkan prioritas servis.',stream:false})});
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data=await res.json();
+    log(`<span class="agent-tag">🤖 LLM</span> OK! Model merespons: "${(data.response||'').slice(0,200)}..."`,'ok');
+    window._llmOK=true;
+  }catch(e){
+    log(`<span class="agent-tag">🔌</span> LLM tidak tersedia (${e.message}) — fallback ke offline simulasi (tetap berfungsi).`,'warn');
+    window._llmOK=false;
+  }
+}
+
+// ---- Render agent cards ----
+const agentRow=document.getElementById('agentRow');
+AGENTS.forEach(a=>{
+  const d=document.createElement('div'); d.className='agent'; d.id='agent-'+a.id;
+  d.innerHTML=`<div class="icon">${a.icon}</div><div class="nama">${a.nama}</div><div class="desc">${a.desc}</div><span class="dot"></span>`;
+  agentRow.appendChild(d);
+});
+
+// init
+updateInfoKend();
+renderSkenario();
+updateDiagnosis();
+setInterval(step, 1000);
+step();
+</script>
+</body>
+</html>

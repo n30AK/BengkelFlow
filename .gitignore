@@ -1,0 +1,39 @@
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+captures/
+
+# Node (dashboard)
+node_modules/
+dist/
+.npm/
+
+# Python
+__pycache__/
+.venv/
+*.pyc
+.pytest_cache/
+
+# Supabase local
+.supabase/
+.branches/
+
+# Android SDK inside repo (large, reinstall via sdkmanager)
+apps/android/.android/
+apps/android/.android.zip
+apps/android/cmdline-tools-linux.zip
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Secrets
+.env
+.env.local

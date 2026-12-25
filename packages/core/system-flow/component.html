@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detail Komponen — Simulasi Sistem Kendaraan</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#0b1220;color:#e2e8f0;padding:16px}
+  .wrap{max-width:980px;margin:0 auto}
+  a.back{display:inline-block;color:#38bdf8;text-decoration:underline;font-size:.9rem;margin-bottom:12px}
+  h1{color:#38bdf8;font-size:1.4rem;margin:10px 0 4px}
+  .sub{color:#94a3b8;font-size:.85rem;margin-bottom:10px}
+  .panel{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:14px}
+  .panel h2{color:#38bdf8;font-size:.95rem;margin-bottom:10px}
+  .hdr-ico{font-size:2.6rem;line-height:1}
+  .hdr-flex{display:flex;gap:14px;align-items:center}
+  .badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:.82rem;font-weight:bold;margin-left:8px;vertical-align:middle}
+  .badge.ok{background:#14532d;color:#22c55e}
+  .badge.warn{background:#422006;color:#f59e0b}
+  .badge.danger{background:#450a0a;color:#ef4444}
+  .badge.diesel{background:#312e81;color:#c7d2fe;font-size:.75rem}
+  .flow-box{background:#0f172a;border-radius:10px;padding:12px;overflow-x:auto}
+  .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+  .spec{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:9px;text-align:center}
+  .spec .l{font-size:.7rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px}
+  .spec .v{font-size:1.05rem;font-weight:bold;color:#38bdf8;margin:4px 0}
+  .steps{list-style:none;counter-reset:step}
+  .steps li{counter-increment:step;position:relative;padding:12px 12px 12px 44px;border-bottom:1px dashed #334155;font-size:.9rem;line-height:1.55}
+  .steps li::before{content:counter(step);position:absolute;left:10px;top:10px;width:24px;height:24px;background:#0284c7;color:#fff;border-radius:50%;font-size:.8rem;font-weight:bold;display:flex;align-items:center;justify-content:center}
+  .steps li strong{color:#a5f3fc}
+  .info{background:#082f49;border:1px solid #0284c7;border-radius:10px;padding:12px;font-size:.88rem;line-height:1.6}
+  .warn-box{background:#422006;border:1px solid #f59e0b;border-radius:10px;padding:12px;font-size:.88rem;color:#fde68a;line-height:1.6}
+  .heel{background:#052e16;border:1px solid #22c55e;border-radius:10px;padding:12px;font-size:.88rem;color:#bbf7d0;line-height:1.6;margin-top:10px}
+  .flow-stage.ok rect,.flow-stage.ok circle{fill:#14532d;stroke:#22c55e;stroke-width:2}
+  .flow-stage.fail rect,.flow-stage.fail circle{fill:#450a0a;stroke:#ef4444;stroke-width:2;animation:blink 1.1s infinite}
+  .flow-stage.warn rect,.flow-stage.warn circle{fill:#422006;stroke:#f59e0b;stroke-width:2}
+  .flow-stage text{fill:#e2e8f0;font-size:10.5px;text-anchor:middle;font-family:'Segoe UI',Arial,sans-serif}
+  .flow-stage .small{font-size:8px;fill:#94a3b8}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+  .arrow{fill:none;stroke:#64748b;stroke-width:2;stroke-dasharray:5 6;animation:ar 0.9s linear infinite}
+  .arrow.fail{stroke:#ef4444;stroke-width:2.5;animation:ar 0.5s linear infinite}
+  @keyframes ar{to{stroke-dashoffset:-11}}
+
+  .checklist{list-style:none;counter-reset:chk}
+  .checklist li{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid #334155;font-size:.88rem;line-height:1.5}
+  .checklist li:last-child{border-bottom:none}
+  .checklist li.done label{color:#64748b;text-decoration:line-through}
+  .checklist input[type=checkbox]{width:20px;height:20px;margin-top:1px;accent-color:#22c55e;cursor:pointer;flex-shrink:0}
+  .checklist label{cursor:pointer}
+  .progress{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+  .progress .label{font-size:.8rem;color:#94a3b8;min-width:88px;font-weight:bold}
+  .progress .bar{flex:1;height:10px;background:#0f172a;border-radius:6px;overflow:hidden;border:1px solid #334155}
+  .progress .fill{height:100%;background:#22c55e;width:0%;transition:width .3s}
+  .done-banner{background:#052e16;border:1px solid #22c55e;border-radius:10px;padding:10px;margin-top:10px;color:#bbf7d0;font-size:.9rem;text-align:center;display:none}
+
+  svg#flowSvg .flow-stage{cursor:pointer}
+  svg#flowSvg .flow-stage rect,svg#flowSvg .flow-stage circle{transition:all .18s}
+  svg#flowSvg .flow-stage:hover rect{filter:drop-shadow(0 0 6px rgba(56,189,248,.9))}
+  .flow-stage.sel rect,.flow-stage.sel circle{stroke:#fbbf24;stroke-width:3.5;filter:drop-shadow(0 0 10px rgba(251,191,36,.85))}
+  .flow-stage.sel text{fill:#fff;font-weight:bold}
+  .flow-stage.flash rect{animation:flashAnim .5s ease-in-out infinite}
+  @keyframes flashAnim{0%,100%{opacity:1}50%{opacity:.35}}
+  .stage-detail{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:13px;margin-bottom:10px}
+  .sd-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .sd-ico{font-size:2.2rem}
+  .sd-title{font-size:1.02rem;font-weight:bold;color:#e2e8f0;margin-bottom:6px}
+  .sd-note{color:#cbd5e1;font-size:.88rem;line-height:1.55;padding:6px 0 10px;border-bottom:1px dashed #334155}
+  .sd-live{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 8px;font-size:.85rem;color:#94a3b8;font-weight:bold}
+  .pill{padding:4px 12px;border-radius:8px;font-size:.82rem;font-weight:bold;background:#082f49;border:1px solid #0284c7;color:#38bdf8}
+  .pill.ok{background:#052e16;border-color:#22c55e;color:#86efac}
+  .pill.fail{background:#450a0a;border-color:#ef4444;color:#f87171}
+  .pill.warn{background:#422006;border-color:#f59e0b;color:#fbbf24}
+  .sd-steps{list-style:none;counter-reset:sdchk;margin:0}
+  .sd-steps li{counter-increment:sdchk;position:relative;padding:8px 4px 8px 38px;border-bottom:1px dashed #334155;font-size:.86rem;line-height:1.5;color:#e2e8f0}
+  .sd-steps li:last-child{border-bottom:none}
+  .sd-steps li::before{content:counter(sdchk);position:absolute;left:0;top:8px;width:24px;height:24px;background:#0284c7;color:#fff;border-radius:50%;font-size:.75rem;font-weight:bold;display:flex;align-items:center;justify-content:center}
+  .trace-log{background:#020617;border:1px solid #334155;border-radius:10px;padding:10px 12px;font-family:Consolas,ui-monospace,monospace;font-size:.8rem;line-height:1.65;max-height:170px;overflow-y:auto;color:#a5f3fc;margin-top:10px;min-height:64px}
+  .trace-log .ok{color:#4ade80}
+  .trace-log .fail{color:#f87171}
+  .trace-log .info{color:#94a3b8}
+  .trace-log .head{color:#fbbf24;font-weight:bold}
+
+  .ck-img{width:74px;height:52px;object-fit:cover;border-radius:6px;flex-shrink:0;border:1px solid #334155}
+  .ck-body{flex:1;min-width:0}
+  .ck-det{margin-top:6px;font-size:.8rem}
+  .ck-det summary{cursor:pointer;color:#38bdf8;font-size:.8rem;padding:3px 0}
+  .ck-det div{background:#0f172a;border-radius:8px;padding:9px 11px;margin-top:6px;color:#cbd5e1;line-height:1.6;font-size:.8rem}
+  .report-sep{border:none;border-top:1px dashed #334155;margin:16px 0 12px}
+  .report-title{font-size:.95rem;color:#fbbf24;margin-bottom:4px}
+  .report-hint{font-size:.8rem;color:#94a3b8;margin-bottom:10px;line-height:1.5}
+  .report-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .report-actions-overlay{justify-content:center;margin-top:14px;max-width:800px}
+  .report-overlay{position:fixed;inset:0;background:rgba(2,6,23,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;padding:18px;overflow-y:auto}
+  .report-sheet{background:#ffffff;color:#0f172a;border-radius:12px;max-width:820px;width:100%;padding:36px 40px;box-shadow:0 30px 80px rgba(0,0,0,.55);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .report-sheet h1{color:#0f172a;font-size:1.5rem;line-height:1.3;margin-bottom:6px}
+  .report-sheet h2{color:#0f172a;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;border-bottom:3px solid #f59e0b;padding-bottom:5px;margin:22px 0 10px}
+  .report-sheet .rep-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+  .report-sheet .rep-meta div{background:#f1f5f9;border-radius:8px;padding:9px 12px;font-size:.82rem}
+  .report-sheet .rep-meta .k{color:#64748b;font-size:.7rem;text-transform:uppercase;letter-spacing:1px}
+  .report-sheet .rep-meta .v{font-weight:bold;color:#0f172a;margin-top:2px;font-size:.92rem}
+  .report-sheet table{width:100%;border-collapse:collapse;font-size:.82rem;margin:10px 0}
+  .report-sheet th{background:#0f172a;color:#fff;text-align:left;padding:7px 10px;font-size:.74rem;text-transform:uppercase;letter-spacing:1px}
+  .report-sheet td{border-bottom:1px solid #e2e8f0;padding:7px 10px;vertical-align:top}
+  .report-sheet tr:nth-child(even) td{background:#f8fafc}
+  .report-sheet .badge-mini{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.7rem;font-weight:bold;text-transform:uppercase}
+  .report-sheet .badge-mini.done{background:#d1fae5;color:#065f46}
+  .report-sheet .badge-mini.pend{background:#fee2e2;color:#991b1b}
+  .report-sheet img.rep-cover{width:100%;border-radius:10px;margin-bottom:16px}
+  .report-sheet .rep-note{font-size:.72rem;color:#64748b;line-height:1.55;margin-top:18px;border-top:1px dashed #cbd5e1;padding-top:12px}
+  .report-sheet .rep-step{margin:14px 0;padding:12px;border:1px solid #e2e8f0;border-radius:10px}
+  .report-sheet .rep-step h3{font-size:.95rem;color:#0f172a;margin-bottom:6px}
+  .report-sheet .rep-step p{font-size:.82rem;color:#334155;line-height:1.65;margin:6px 0}
+  .report-sheet .rep-step img{width:100%;border-radius:8px;margin:8px 0}
+  .report-sheet .rep-status-ok{color:#047857;font-weight:bold}
+  .report-sheet .rep-status-fail{color:#b91c1c;font-weight:bold}
+  .report-sheet .rep-status-warn{color:#b45309;font-weight:bold}
+  @media print{
+    body>.wrap, .report-actions-overlay{display:none!important}
+    .report-overlay{position:static!important;background:transparent!important;display:block!important;padding:0!important}
+    .report-sheet{box-shadow:none!important;max-width:100%!important;padding:0!important;border-radius:0!important}
+    .report-sheet .rep-cover img{max-height:45mm}
+    @page{margin:12mm}
+  }
+  .note{color:#64748b;font-size:.78rem;text-align:center;margin:12px 0}
+  .btn{display:inline-block;background:#0284c7;color:#fff;border:none;padding:9px 16px;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:bold;text-decoration:none;margin-right:8px}
+  .btn.green{background:#16a34a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Kembali ke bagan komponen</a>
+
+  <div class="panel hdr">
+    <div class="hdr-flex">
+      <div class="hdr-ico" id="hIcon">🔧</div>
+      <div>
+        <h1 id="hName">Komponen</h1>
+        <div class="sub" id="hVehicle"></div>
+      </div>
+    </div>
+    <div style="margin-top:10px"><span class="badge ok" id="hBadge">✅ NORMAL</span><span class="badge diesel" id="hDiesel">★ DIESEL</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>💰 Status Live &amp; Nilai Kendaraan</h2>
+    <div class="specs" id="specs"></div>
+  </div>
+
+  <div class="panel">
+    <h2>⚙️ Simulasi Alur Perunutan — <span style="color:#fbbf24;font-size:.85rem">klik stage untuk detail</span></h2>
+    <div class="flow-box"><svg id="flowSvg" width="100%" height="120" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <p style="color:#94a3b8;font-size:.78rem;margin-top:8px">Tiap stage berubah WARNA sesuai status. <strong>Klik stage</strong> untuk buka detail perstage. Merah = stage bermasalah · Amber = belum di-check · Hijau = sehat.</p>
+  </div>
+
+  <div class="panel">
+    <h2>🔍 Detail Tahap — Perunutan Real-Time</h2>
+    <div id="stageDetail" class="stage-detail"></div>
+    <button class="btn" id="traceBtn" type="button">▶ Jalankan Perunutan (Auto-Trace)</button>
+    <div class="trace-log" id="traceLog"><div class="info">[READY] — Klik stage di mini-flow, atau tekan "▶ Jalankan Perunutan".</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>📋 Tracing Permasalahan — langkah demi langkah</h2>
+    <ol class="steps" id="traceList"></ol>
+  </div>
+
+  <div class="panel">
+    <h2>🛠️ Repair &amp; Rekomendasi — Checklist Interaktif</h2>
+    <div class="info" id="repairNote"></div>
+    <div class="progress"><span class="label" id="ckLabel">0/0 selesai</span><div class="bar"><div class="fill" id="ckFill"></div></div></div>
+    <ul class="checklist" id="checklist"></ul>
+    <div class="done-banner" id="doneBanner">✅ Semua langkah selesai — jalankan pemeriksaan ulang (lampu check engine, nilai live, dll.). Lanjutkan servis berkala.</div>
+    <button class="btn" id="resetChecklist" type="button" style="font-size:.8rem;margin-top:10px">↺ Reset checklist</button>
+    <p class="note" style="text-align:left;margin-top:12px">💡 Checklist &amp; rekomendasi di atas diambil dari <strong>panduan teknis bengkel (generik)</strong> + nilai spesifikasi kendaraan — BUKAN output sistem AI multi-agen. Sistem Multi-Agent AI 5-agent tersedia di <a href="../04-simulasi/index.html" style="color:#38bdf8">04-simulasi/index.html</a>.</p>
+
+    <hr class="report-sep">
+    <h3 class="report-title">🧾 Laporan Pekerjaan — Ekspor Otomatis</h3>
+    <p class="report-hint">Laporan pekerjaan dipakai berdasarkan ceklist Anda (langkah yang sudah Anda centang). Dipakai untuk catatan servis / asuransi / laporan ke owner.</p>
+    <div class="report-actions">
+      <button class="btn" id="btnReport" type="button">📄 Ekspor Laporan Pekerjaan</button>
+      <button class="btn green" id="btnCsv" type="button">⬇️ Unduh CSV (Excel)</button>
+      <button class="btn" id="btnJson" type="button">⬇️ Unduh Data JSON</button>
+    </div>
+  </div>
+
+  <p class="note">⚠️ SIMULASI — bukan laporan ECU asli. Verifikasi dengan alat ukur di kendaraan nyata.</p>
+</div>
+
+<script>
+// ============================================================
+//  SEED DATA (samakan dengan 06-system-flow/index.html)
+// ============================================================
+const VEHICLES = {
+  0:{name:"Toyota Avanza 1.5 G",tipe:"Mobil Bensin",diesel:false,idle:750,max:6500,normal:{rpm:750,temp:88,volt:13.9,load:28,stft:2}},
+  1:{name:"Honda Brio RS 1.2",tipe:"Mobil Bensin",diesel:false,idle:800,max:6500,normal:{rpm:800,temp:88,volt:13.9,load:28,stft:2}},
+  2:{name:"Toyota Innova 2.4 Diesel",tipe:"Mobil Diesel",diesel:true,idle:700,max:4000,normal:{rpm:700,temp:90,volt:13.9,load:32,stft:3,boost:1.6,egr:14,rail:1000}},
+  3:{name:"Hino Deutro Euro4",tipe:"Mobil Diesel - Truk Ringan",diesel:true,idle:700,max:3300,normal:{rpm:700,temp:90,volt:14.0,load:30,stft:3,boost:2.2,egr:18,rail:1200}},
+  4:{name:"Yamaha NMAX 155",tipe:"Motor Injeksi",diesel:false,idle:1500,max:10000,normal:{rpm:1500,temp:85,volt:13.9,load:25,stft:4}},
+  5:{name:"Honda Beat 110",tipe:"Motor Injeksi",diesel:false,idle:1600,max:9000,normal:{rpm:1600,temp:85,volt:13.9,load:25,stft:4}},
+  6:{name:"Suzuki Ertiga 1.5",tipe:"Mobil Bensin",diesel:false,idle:750,max:6000,normal:{rpm:750,temp:88,volt:13.9,load:28,stft:2}},
+};
+const SCEN = {
+  0:{name:"Normal / Sehat",severity:"ok",failIds:[],failFlows:[],diag:"Semua sistem dalam batas normal.",dtc:[],extra:{}},
+  1:{name:"Overheat",severity:"danger",failIds:["radiator"],failFlows:["coolant"],diag:"Radiator/pendingin overheat — suhu naik ke 112°C.",dtc:["P0117","P0118"],extra:{temp:112}},
+  2:{name:"Misfire",severity:"danger",failIds:["engine"],failFlows:["air"],diag:"Engine misfire — busi/koil lemah. RPM tak stabil.",dtc:["P0300","P0302"],extra:{rpm:520,temp:88}},
+  3:{name:"Sensor O2 Rusak",severity:"warn",failIds:["sensors"],failFlows:["air"],diag:"O2 stuck di 0.10V — sirkuit sensor terganggu.",dtc:["P0130","P0171"],extra:{temp:88,stft:20}},
+  4:{name:"Aki Lemah",severity:"danger",failIds:["battery"],failFlows:["electric"],diag:"Aki lemah — 11.2V saat diam. Starter berat.",dtc:["P0562"],extra:{volt:11.2}},
+  5:{name:"Alternator Rusak",severity:"danger",failIds:["alternator"],failFlows:["charging"],diag:"Alternator gagal mengisi — 11.8V saat jalan.",dtc:["P0563","P0620"],extra:{volt:11.8}},
+  6:{name:"Injektor Kotor / Fuel Pump",severity:"warn",failIds:["injector","fuelpump"],failFlows:["fuel"],diag:"Injektor kotor / pump lemah.",dtc:["P0171"],extra:{stft:22}},
+  7:{name:"Parasitic Drain",severity:"danger",failIds:["fusebox","ecu"],failFlows:["electric"],diag:"Arus diam 450 mA — parasitic drain.",dtc:["—"],extra:{volt:11.8,parasite:450}},
+  8:{name:"EGR Macet",severity:"danger",failIds:["egr"],failFlows:["egr"],diag:"Katup EGR macet — aliran turun.",dtc:["P0401","P0400"],extra:{egr:3},diesel:true},
+  9:{name:"Turbo VNT Macet",severity:"danger",failIds:["turbo"],failFlows:["air"],diag:"Boost turun ke 1.3 bar.",dtc:["P0299"],extra:{boost:1.3},diesel:true},
+  10:{name:"Glow Plug Lemah",severity:"warn",failIds:["glow"],failFlows:["glow"],diag:"Glow plug 11.5A saat dingin.",dtc:["P0671"],extra:{glow:11.5},diesel:true},
+  11:{name:"Common Rail Pressure Drop",severity:"danger",failIds:["injector","fuelpump"],failFlows:["fuel"],diag:"Rail pressure turun ke 420 bar.",dtc:["P0087"],extra:{rail:420},diesel:true},
+};
+
+// ============================================================
+//  COMPONENT DATA — spesifik & flow per-komponen
+// ============================================================
+const COMP = {
+  engine: {
+    name:"Engine Block / Mesin", icon:"🔧", dieselOnly:false,
+    specs:["4 silinder","Piston 4x","DOHC/SOHC","Injeksi"],
+    stages:[
+      {label:"Air / Intake", desc:"Suplai udara ke ruang bakar"},
+      {label:"Fuel Injection", desc:"Solar/bensin disuntikkan"},
+      {label:"Ignition", desc:"Busi/pengapian (bensin)"},
+      {label:"Compression", desc:"Piston naik — tekanan"},
+      {label:"Exhaust", desc:"Gas buang keluar"}
+    ],
+    tracing:[
+      "1. Nyalakan mesin — periksa RPM normal (ideal 750/1500 motor).",
+      "2. Dengarkan putaran — bergetar/brebet = MISFIRE → check busi/koil.",
+      "3. Lihat warna asap — hitam = fuel terlalu kaya; putih = coolant.",
+      "4. Ukur suhu — >100°C = overheat, <60°C = kurang panas.",
+      "5. Cek kompresi — kompresi terlalu rendah = piston/valve bermasalah."
+    ],
+    repair:"Ganti busi/filter udara → cek koil → check kompresi → ganti piston/mekanik jika piston rusak.",
+    live:(v,s,d)=> ({value:`${Math.round(d.rpm)} rpm | ${Math.round(d.temp)}°C`, status: s.severity==='danger'?'danger':(s.severity==='warn'?'warn':'ok'), desc:`Mesin ${s.name}`})
+  },
+  intake: {
+    name:"Intake / Air Filter", icon:"🫁", dieselOnly:false,
+    specs:["Filter udara","Intake pipe","Throttle/MAF"],
+    stages:[
+      {label:"Air Filter", desc:"Menyaring debu dari udara"},
+      {label:"Throttle / MAF", desc:"Ukur udara masuka"},
+      {label:"Intake Pipe", desc:"Distributor udara ke turbo"},
+      {label:"Engine", desc:"Memasuki ruang bakar"}
+    ],
+    tracing:[
+      "1. Buka penutup filter — cek apakah saringan tersumbat debu.",
+      "2. Cek intake pipe — kebocoran/kotor?",
+      "3. Periksa throttle body — karbon kotor = trim tinggi.",
+      "4. Cek MAF sensor — malfungsi?"
+    ],
+    repair:"Bersihkan/ganti filter udara → bersihkan throttle body → ganti MAF sensor.",
+    live:(v,s)=>({value:s.dtc.length?"Perhatian":"NORMAL", status:s.dtc.length?"warn":"ok", desc:"Intake duct flow"})
+  },
+  throttle: {
+    name:"Throttle / MAF Sensor", icon:"⚙️", dieselOnly:false,
+    specs:["Throttle body","MAF sensor","Sensor position"],
+    stages:[
+      {label:"Throttle Valve", desc:"Mengatur aliran udara"},
+      {label:"MAF", desc:"Ukur massa udara"},
+      {label:"ECU", desc:"Menghitung fuel trim"},
+      {label:"Injector", desc:"Menyesuaikan injeksi"}
+    ],
+    tracing:[
+      "1. Test posisi throttle (TPS voltage) — 0.5-4.5V.",
+      "2. Cukup longgar/kotor? Bersihkan karbon.",
+      "3. Cek MAF — grafik 0.5-4.5V naik-turun.",
+      "4. Cek DTC — P0100/P0101 = MAF bermasalah."
+    ],
+    repair:"Bersihkan throttle body → ganti MAF sensor → bersihkan intake.",
+    live:(v,s)=>({value:Math.abs(s.extra.stft||0)>10?"STFT tinggi":"NORMAL",status:Math.abs(s.extra.stft||0)>10?"warn":"ok",desc:"Throttle response & air flow"})
+  },
+  turbo: {
+    name:"VNT Turbo + Intercooler", icon:"🌀", dieselOnly:true,
+    specs:["Variable Nozzle Turbo","Pressure: 2.0-2.4 bar","Intercooler","Wastegate"],
+    stages:[
+      {label:"Exhaust", desc:"Gas buang menggerakkan turbine"},
+      {label:"Turbine Wheel", desc:"Turbine spin"},
+      {label:"Compressor", desc:"Udara dikompress"},
+      {label:"Intercooler", desc:"Pendingin udara"},
+      {label:"Engine", desc:"Memasuki ruang bakar"}
+    ],
+    tracing:[
+      "1. Ukur boost pressure — normal 2.0-2.4 bar (Deutro).",
+      "2. Cek selang boost — longgar/patah?",
+      "3. Cek nozzle VNT — macet? (DTC P0299)",
+      "4. Cek MAP sensor — readout berubah-ubah?",
+      "5. Cek wastegate — tertutup penuh?"
+    ],
+    repair:"Ganti selang boost → check VNT nozzle → ganti MAP sensor → servis intercooler.",
+    live:(v,s)=>({value:`${(s.extra.boost||v.normal.boost||1.6).toFixed(1)} bar`,status:(s.extra.boost||2.2)<1.9?"danger":"ok",desc:"Boost pressure"})
+  },
+  injector: {
+    name:"Injector Rail (Common Rail)", icon:"💉", dieselOnly:false,
+    specs:["4 injector","Rail pressure 800-1600 bar","Injeksi presisi"],
+    stages:[
+      {label:"Pump", desc:"Menjaga rail pressure"},
+      {label:"Rail Pressure", desc:"Simpan & distribusi solar"},
+      {label:"Injectors", desc:"Semprot ke ruang bakar"},
+      {label:"ECU", desc:"Menghitung timing"}
+    ],
+    tracing:[
+      "1. Ukur rail pressure — 800+ bar normal (Deutro).",
+      "2. Cek rail pressure sensor — readout akurat?",
+      "3. Bersihkan injector — karbon/kotor?",
+      "4. Cek 3-stage filter solar."
+    ],
+    repair:"Bersihkan injector → ganti rail sensor → servis fuel pump → ganti filter.",
+    live:(v,s)=>({value:`Rail ${s.extra.rail||v.normal.rail||1200} bar | STFT ${s.extra.stft||v.normal.stft||0}%`,status:(s.extra.rail||1200)<600?"danger":(s.extra.stft||0)>10?"warn":"ok",desc:"Rail pressure & fuel trim"})
+  },
+  fuelpump: {
+    name:"Fuel Pump / Filter", icon:"⛽", dieselOnly:false,
+    specs:["3-stage (Deutro)","Pressure: 800-1600 bar","Flow: 1.2-1.5 L/min"],
+    stages:[
+      {label:"Fuel Tank", desc:"Simpan solar/bensin"},
+      {label:"Pump", desc:"Mendorong fluida"},
+      {label:"Filter", desc:"Filter 3 stage"},
+      {label:"Injector Rail", desc:"Distribusi ke injector"}
+    ],
+    tracing:[
+      "1. Cek aliran fuel — macet di salah satu?",
+      "2. Cek pressure — 0 bar = pump lemah/mati.",
+      "3. Cek filter — 3-stage kotor? (Deutro)",
+      "4. Start test — mesin mati saat idle?"
+    ],
+    repair:"Ganti filter → ganti pump → cek fuel line → cek wiring.",
+    live:(v,s)=>({value:(s.extra.rail||v.normal.rail||1200)+" bar",status:(s.extra.rail||1200)<600?"danger":"ok",desc:"Fuel pressure"})
+  },
+  radiator: {
+    name:"Radiator / Cooling System", icon:"💧", dieselOnly:false,
+    specs:["Coolant","Thermostat","Water Pump","Fan"],
+    stages:[
+      {label:"Engine", desc:"Melepaskan panas"},
+      {label:"Coolant", desc:"Membawa panas ke radiator"},
+      {label:"Radiator", desc:"Pendingin (dissipates heat)"},
+      {label:"Fan", desc:"Dorong udara"}
+    ],
+    tracing:[
+      "1. Buka radiator cap — coolant level rendah?",
+      "2. Cek selang — kendur/bocor?",
+      "3. Cek thermostat — terbuka saat dipanaskan?",
+      "4. Cek water pump — berbunyi bergeser?",
+      "5. Cek fan — menyala saat 88°C?"
+    ],
+    repair:"Isi coolant → ganti selang → ganti thermostat → ganti water pump → ganti fan.",
+    live:(v,s)=>({value:`${Math.round(s.extra.temp||v.normal.temp)}°C`,status:(s.extra.temp||90)>105?"danger":(s.extra.temp||90)>95?"warn":"ok",desc:"Coolant temp"})
+  },
+  fan: {
+    name:"Cooling Fan", icon:"🌀", dieselOnly:false,
+    specs:["Electric fan","~100W","10-15A"],
+    stages:[
+      {label:"Engine Temp", desc:"Monitor suhu"},
+      {label:"Thermostat", desc:"Detektor panas"},
+      {label:"Fan Motor", desc:"Dorong udara"},
+      {label:"Radiator", desc:"Pendinginan aktif"}
+    ],
+    tracing:[
+      "1. Test: fan hidup saat mesin panas?",
+      "2. Cek saklar fan — stocked?",
+      "3. Cek kabel fan — putus?",
+      "4. Cek motor — berbunyi?"
+    ],
+    repair:"Ganti saklar → ganti kabel → ganti fan motor.",
+    live:(v,s)=>({value:"Fan Active",status:"ok",desc:"Fan status"})
+  },
+  battery: {
+    name:"Battery / Aki 12V", icon:"🔋", dieselOnly:false,
+    specs:["12V 45-100Ah","Standing: 12.4-12.6V","Charging: 13.8-14.4V"],
+    stages:[
+      {label:"Cell", desc:"Aki menampung charge"},
+      {label:"Terminal", desc:"Hubungan positif/negatif"},
+      {label:"Circuit", desc:"Pass current ke ECU/starter"}
+    ],
+    tracing:[
+      "1. Ukur tegangan diam — 12.4-12.6V NORMAL.",
+      "2. Cek terminal — korosi/longgar?",
+      "3. Ukur tegangan saat starter — <10.5V = fail.",
+      "4. Cek charge drain — volt turun tanpa mesin?"
+    ],
+    repair:"Bersihkan/ganti terminal → isi/ganti aki → cek circuit charging.",
+    live:(v,s)=>({value:`${(s.extra.volt||v.normal.volt).toFixed(1)}V`,status:(s.extra.volt||13.9)<12?"danger":(s.extra.volt||13.9)<13.5&&s.severity!=="ok"?"warn":"ok",desc:"Aki standing/running voltage"})
+  },
+  alternator: {
+    name:"Alternator / Pengisian Aki", icon:"⚡", dieselOnly:false,
+    specs:["80-120A","Output: 13.8-14.4V","Belt driven"],
+    stages:[
+      {label:"Belt", desc:"Menggerakkan rotor"},
+      {label:"Rotor", desc:"Spin dengan engine"},
+      {label:"Stator", desc:"Mengubah energi → medan AC"},
+      {label:"Rectifier", desc:"AC → DC"},
+      {label:"Output", desc:"13.8-14.4V ke battery"}
+    ],
+    tracing:[
+      "1. Cek belt — longgar/putus?",
+      "2. Ukur output — <13.5V = FAIL.",
+      "3. Cek diodes — short?",
+      "4. Cek regulator — over/under charge?"
+    ],
+    repair:"Ganti belt → check regulator → ganti diodes → ganti alternator.",
+    live:(v,s)=>({value:`${(s.extra.volt||v.normal.volt).toFixed(1)}V`,status:(s.extra.volt||13.9)<13.5?"danger":"ok",desc:"Alternator output voltage"})
+  },
+  starter: {
+    name:"Starter Motor", icon:"🔌", dieselOnly:false,
+    specs:["12V DC motor","~150-200A","Cable heavy gauge"],
+    stages:[
+      {label:"Solenoid", desc:"Switch relay"},
+      {label:"Motor", desc:"Spin"},
+      {label:"Engine", desc:"Turn over"}
+    ],
+    tracing:[
+      "1. Cek bunyi starter — 'ngek ngek' = lemah/relay.",
+      "2. Ukur arus saat cranking — <10A = lemah.",
+      "3. Cek relay/solenoid — short?",
+      "4. Cek kabel — longgar/korosi?"
+    ],
+    repair:"Bersihkan terminal → ganti relay/solenoid → ganti starter.",
+    live:(v,s)=>({value:s.severity==='ok'?"Cranking OK":"Starter berat",status:s.severity==='ok'?"ok":"danger",desc:"Starter status"})
+  },
+  fusebox: {
+    name:"Fuse Box / Wiring", icon:"🔌", dieselOnly:false,
+    specs:["Fuse rating","Distribution","Parasitic: <50 mA"],
+    stages:[
+      {label:"Battery", desc:"Source energy"},
+      {label:"Fuse Box", desc:"Proteksi circuit"},
+      {label:"ECU", desc:"Kontrol"},
+      {label:"Sensors", desc:"Input"}
+    ],
+    tracing:[
+      "1. Ukur arus diam — <50mA NORMAL.",
+      "2. Cabut fuse satu-satu — arus turun?",
+      "3. Cek aksesoris tambahan — alarm/audio?",
+      "4. Cek short circuit."
+    ],
+    repair:"Ganti fuse → bersihkan terminal → ganti aksesoris → isolasi short.",
+    live:(v,s)=>({value:(s.extra.parasite?s.extra.parasite+" mA":"25 mA"),status:s.extra.parasite&&s.extra.parasite>50?"danger":"ok",desc:"Arus diam (parasitic)"})
+  },
+  ecu: {
+    name:"ECU / EDU (Controller)", icon:"💻", dieselOnly:false,
+    specs:["ISO 15765-4 CAN","EDU","DTC storage"],
+    stages:[
+      {label:"Sensors", desc:"Input data"},
+      {label:"ECU", desc:"CPU & memory"},
+      {label:"Output", desc:"Command ke actuators"},
+      {label:"CAN Bus", desc:"Komunikasi ECU"}
+    ],
+    tracing:[
+      "1. Cek DTC via scanner (Mode 03) — lihat error.",
+      "2. Cek CAN bus — garbled? (ISO 15765-4)",
+      "3. Cek sensor input — range normal?",
+      "4. Cek POST flash — ECU hidup?"
+    ],
+    repair:"Clear DTC (Mode 04) → ganti ECU (mahal) → cek wiring harnes -> flash software.",
+    live:(v,s)=>({value:`${s.dtc?.length||0} DTC | ${v.normal.volt.toFixed(1)}V`,status:s.dtc?.length?"warn":"ok",desc:"ECU status & DTC"})
+  },
+  sensors: {
+    name:"Sensors (O2/Coolant/MAF)", icon:"🧭", dieselOnly:false,
+    specs:["O2: 0.1-0.9V","Coolant: 0-140°C","MAF: 0-4.5V"],
+    stages:[
+      {label:"Sensor", desc:"Read environmental value"},
+      {label:"Wiring", desc:"Transmission data"},
+      {label:"ECU", desc:"Decode & compare"},
+      {label:"Actuation", desc:"Command to valves/injectors"}
+    ],
+    tracing:[
+      "1. Cek O2 sensor — 0.1-0.9V naik-turun?",
+      "2. Cek coolant temp sensor — read < 140°C?",
+      "3. Cek MAF sensor — smooth readout?",
+      "4. Cek wiring — putus/short?"
+    ],
+    repair:"Ganti sensor yang rusak → cek wiring → bersihkan sensor.",
+    live:(v,s)=>({value:`STFT ${s.extra.stft||v.normal.stft||0}%`,status:s.dtc?.length?"warn":"ok",desc:"Sensor values & trim"})
+  },
+  doc: {
+    name:"DOC (Diesel Oxidation Catalyst)", icon:"💨", dieselOnly:true,
+    specs:["Euro 4","Mengurangi CO & HC","Reco: Cat converter"],
+    stages:[
+      {label:"Exhaust", desc:"Gas masuk"},
+      {label:"DOC", desc:"Reduce CO & HC"},
+      {label:"EGR", desc:"Return air ke intake"},
+      {label:"Exhaust", desc:"Gas buang ke outside"}
+    ],
+    tracing:[
+      "1. Cek warna asap — putih/hitam/biru?",
+      "2. Cek NOx — via scanner (mode 1A/Alphanumerics)",
+      "3. Cek DOC — rekat/overheat?",
+      "4. Cek EGR — flow abnormal?"
+    ],
+    repair:"Ganti DOC → cleaning/repair EGR → cek cat converter.",
+    live:(v,s)=>({value:"Emission OK",status:"ok",desc:"CO/HC levels"})
+  },
+  exhaust: {
+    name:"Exhaust Pipe & Cat", icon:"💨", dieselOnly:false,
+    specs:["Pipe","Cat/DOC","Pressure"],
+    stages:[
+      {label:"Exhaust", desc:"Gas dari engine"},
+      {label:"Pipe", desc:"Saluran"},
+      {label:"DOC/Cat", desc:"Neutralize"},
+      {label:"Tailpipe", desc:"Buang ke luar"}
+    ],
+    tracing:[
+      "1. Cek suara — gemuruh/melemah?",
+      "2. Cek asap — warna abnormal?",
+      "3. Cek kebocoran — fluid/noise?",
+      "4. Cek terminal — isolasi?"
+    ],
+    repair:"Ganti pipe → ganti DOC → bersihkan cat.",
+    live:(v,s)=>({value:"Flow OK",status:"ok",desc:"Exhaust flow"})
+  },
+  egr: {
+    name:"EGR Valve", icon:"♻️", dieselOnly:true,
+    specs:["EGR flow 10-25%","Carburetor","Deturbine"],
+    stages:[
+      {label:"Exhaust", desc:"Gas masuk"},
+      {label:"EGR Valve", desc:"Mengatur aliran"},
+      {label:"Intake", desc:"Gas balik ke air intake"},
+      {label:"Engine", desc:"NOx reduction"}
+    ],
+    tracing:[
+      "1. Test aliran EGR — 10-25% NORMAL.",
+      "2. Cek katup — stuck/macet?",
+      "3. Cek solenoid — short?",
+      "4. Cek sensor posisi EGR."
+    ],
+    repair:"Bersihkan katup → ganti solenoid → ganti sensor posisi.",
+    live:(v,s)=>({value:`${(s.extra.egr||v.normal.egr||18).toFixed(1)}%`,status:(s.extra.egr||18)<8?"danger":"ok",desc:"EGR flow %"})
+  },
+  glow: {
+    name:"Glow Plugs", icon:"🔥", dieselOnly:true,
+    specs:["Current: 8-12A saat dingin","Resistance: 0.5-2 Ω"],
+    stages:[
+      {label:"Relay", desc:"Switch glow plug circuit"},
+      {label:"Glow Plug", desc:"Panaskan ruang bakar"},
+      {label:"Engine", desc:"Startup easier"}
+    ],
+    tracing:[
+      "1. Test glow plug — cold start sulit?",
+      "2. Ukur resistansi — 0.5-2Ω NORMAL.",
+      "3. Ukur current — 8-12A saat cold cranking.",
+      "4. Cek relay glow plug — short?"
+    ],
+    repair:"Ganti glow plug → ganti relay → check harness.",
+    live:(v,s)=>({value:`${(s.extra.glow||10).toFixed(1)}A`,status:(s.extra.glow||10)>10?"danger":"ok",desc:"Glow plug current"})
+  },
+  intercooler: {
+    name:"Intercooler", icon:"🌀", dieselOnly:true,
+    specs:["Pendingin udara charge","Boost 2.0-2.4 bar"],
+    stages:[
+      {label:"Compressor", desc:"Udara dikompres"},
+      {label:"Intercooler", desc:"Pendingin"},
+      {label:"Throttle", desc:"Distribusi udara"}
+    ],
+    tracing:[
+      "1. Cek selang — leak?",
+      "2. Cek pressure — downstream boost 2.0-2.4 bar?",
+      "3. Cek fins — tersumbat?"
+    ],
+    repair:"Ganti selang → bersihkan fins → cek boost sensor.",
+    live:(v,s)=>({value:`${(s.extra.boost||v.normal.boost||2.2).toFixed(1)} bar`,status:(s.extra.boost||2.2)<1.9?"danger":"ok",desc:"Post-intercooler pressure"})
+  }
+};
+
+// ===================== STAGE DETAIL DATA (deep-dive per stage) =====================
+// Values are arrays aligned with COMP[comp].stages order.
+// Each entry: { note, steps:[...], live:(v,s)=>"..." }
+const STAGE_DETAIL = {
+  engine: [
+    { note: "Udara segar masuk ke ruang bakar — aliran udara menentukan performa unjuk kerja. Jika hambatan naik, mesin terasa berat saat gas dinaikkan.", steps: ["Cek filter udara — tersumbat?","Periksa pipa intake — bocor/kendur?","Ukur load / RPM di dashboard"], live:(v,s)=>`Load ${Math.round(s.extra.load||v.normal.load||28)}% · Load engine` },
+    { note: "Bahan bakar disuntikkan ke ruang bakar pada waktu presisi. Jika injektor kotor atau rail rendah, pengapian jadi tak stabil.", steps: ["Cek rail pressure / pompa","Ukur STFT trim — >10% = terlalu lean","Cek DTC fuel trim (P0171)"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` },
+    { note: "Busi / glow plug memicu pembakaran — bensin butuh busi, diesel butuh glow plug.", steps: ["Cek busi/koil — spark kuat?","Cek DTC misfire (P0300/P0302)","Test glow plug 8-12A saat dingin"], live:(v,s)=>`RPM ${Math.round(s.extra.rpm||v.normal.rpm)}` },
+    { note: "Piston naik — tekanan dalam ruang bakar. Jika kompresi turun, mesin brebet dan boros.", steps: ["Ukur kompresi tiap silinder","Cek valve — aus/bentur?","Cek head gasket — bocor?"], live:(v,s)=>`${Math.round(s.extra.temp||v.normal.temp)}°C · LOAD ${Math.round(s.extra.load||v.normal.load||28)}%` },
+    { note: "Gas buang keluar — warna asap dan suara diagnosa apa yang terjadi.", steps: ["Cek warna asap — hitam/putih/biru?","Cek suara — brebet/melemah?","Cek DOC — overheat?"], live:(v,s)=>`Temp exhaust ${Math.round(s.extra.temp||v.normal.temp)}°C` }
+  ],
+  intake: [
+    { note: "Filter udara menyaring debu; tersumbat → RPM tak stabil dan tenaga turun.", steps: ["Cek filter tersumbat debu","Cek gasket — kendur/retak?","Ganti filter jika >3.000 KM"], live:(v,s)=>`Load ${Math.round(s.extra.load||v.normal.load||28)}%` },
+    { note: "Throttle & sensor MAF mengukur udara masuk — ECU hitung fuel trim berdasarkan ini.", steps: ["Cek MAF 0-4.5V — smooth readout","Bersihkan karbon di throttle body","Periksa TPS 0.5-4.5V"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` },
+    { note: "Pipa mengalirkan udara ke turbo/engine — bocor = boost turun.", steps: ["Cek kebocoran pipa","Cek clamp pengikat — kendur/retak?","Dengarkan suara hembusan"], live:(v,s)=>`Load ${Math.round(s.extra.load||v.normal.load||28)}%` },
+    { note: "Udara memasuki ruang bakar — pantau RPM dan suhu setelah aliran udara bersih.", steps: ["Cek RPM (harus idle 750-1500)","Cek suhu 88°C","Cek load engine"], live:(v,s)=>`RPM ${Math.round(s.extra.rpm||v.normal.rpm)}` }
+  ],
+  throttle: [
+    { note: "Katup mengatur aliran udara — kotor/tidak berfungsi = respons gas buruk.", steps: ["Bersihkan throttle body — karbon kotor","Cek TPS voltage 0.5-4.5V","Test respons gas secara visual"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` },
+    { note: "Sensor massa udara — ECU hitung fuel berdasarkan MAF.", steps: ["Cek MAF range 0-4.5V","Cek kernel bersih (clean mafs)","Periksa DTC P0100/P0101"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` },
+    { note: "ECU menerima sinyal MAF/TPS dan menghitung fuel trim + timing.", steps: ["Cek DTC terkait MAF/TPS","Cek CAN bus — garbled?","Cek kode TC"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` },
+    { note: "Injector menyesuaikan injeksi sesuai timing ECU.", steps: ["Cek rail pressure sebelum injector","Ukur STFT — >10% = bermasalah","Cek nosel injector — kotor?"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` }
+  ],
+  turbo: [
+    { note: "Gas buang menggerakkan turbine wheel — backpressure normal 1.2-1.6 bar.", steps: ["Cek backpressure","Cek EGR — flow normal","Cek sensor exhaust"], live:(v,s)=>`Boost ${(s.extra.boost||v.normal.boost||2.2).toFixed(1)} bar` },
+    { note: "Turbine spin — energi gas buang diubah menjadi rotasi. VNT nozzle yang macet = boost turun.", steps: ["Cek freewheel — bocor/kotor?","Cek nosel VNT — macet?","Cek DTC P0299 (boost low)"], live:(v,s)=>`Boost ${(s.extra.boost||v.normal.boost||2.2).toFixed(1)} bar` },
+    { note: "Compressor memompa udara — normal 2.0-2.4 bar. Jika turun = compressor/impeller aus.", steps: ["Cek pressure ratio","Cek impeller — aus/bentur?","Cek selang boost — bocor?"], live:(v,s)=>`Boost ${(s.extra.boost||v.normal.boost||2.2).toFixed(1)} bar` },
+    { note: "Intercooler mendinginkan udara charge — udara lebih padat = tenaga lebih besar.", steps: ["Cek selang — bocor?","Cek fins — tersumbat?","Cek boost sebelum/setelah intercooler"], live:(v,s)=>`Boost ${(s.extra.boost||v.normal.boost||2.2).toFixed(1)} bar` },
+    { note: "Udara hasil turbo masuk ruang bakar — aliran udara yang bersih = mesin stabil.", steps: ["Cek RPM setelah turbo stabil","Cek temp engine","Cek load"], live:(v,s)=>`RPM ${Math.round(s.extra.rpm||v.normal.rpm)}` }
+  ],
+  injector: [
+    { note: "Pompa bensin menjaga rail pressure — 0 bar = pump lemah/rusak.", steps: ["Ukur rail pressure output","Cek pressure sensor — akurat?","Cek filter 3-stage — kotor?"], live:(v,s)=>`Rail ${(s.extra.rail||v.normal.rail||1200)} bar` },
+    { note: "Rail menyimpan & mendistribusi solar — bocor = tekanan turun.", steps: ["Cek rail sensor — readout akurat?","Cek flow rail — macet?","Cek DTC P0087"], live:(v,s)=>`Rail ${(s.extra.rail||v.normal.rail||1200)} bar` },
+    { note: "Injector menyemprot ke ruang bakar — kotor/berkarat = RPM tak stabil.", steps: ["Cek nozzle injector — kotor/tersumbat?","Cek DTC P0171 (lean)","Bersihkan/ganti injector"], live:(v,s)=>`Rail ${(s.extra.rail||v.normal.rail||1200)} bar` },
+    { note: "ECU menghitung timing injeksi — malfungsi = injector menyala salah waktu.", steps: ["Cek DTC terkait injector","Cek CAN bus — garbled?","Cek ACC faults"], live:(v,s)=>`Rail ${(s.extra.rail||v.normal.rail||1200)} bar · STFT ${(s.extra.stft||v.normal.stft||2)}%` }
+  ],
+  fuelpump: [
+    { note: "Tangki menyimpan solar — level rendah = pump kering & aus.", steps: ["Cek level solar","Cek tank — bocor/tersumbat?","Cek filter di tank"], live:(v,s)=>`Rail ${(s.extra.rail||v.normal.rail||1200)} bar` },
+    { note: "Pompa mendorong fluida ke rail — pump lemah = rail rendah.", steps: ["Ukur output pompa","Cek flow rate","Cek wiring pompa — putus?"], live:(v,s)=>`Rail ${(s.extra.rail||v.normal.rail||1200)} bar` },
+    { note: "Filter 3-stage menyaring kotoran — kotor = pump kerja ekstra.", steps: ["Cek visual filter — kotor?","Ganti filter jika >12 KM","Cek bypass — bocor?"], live:(v,s)=>`Rail ${(s.extra.rail||v.normal.rail||1200)} bar` },
+    { note: "Rail mendistribusi ke injector — tekanan turun = pump/filter bermasalah.", steps: ["Cek rail sensor — output akurat?","Cek rail line — bocor?","Ukur rail pressure"], live:(v,s)=>`Rail ${(s.extra.rail||v.normal.rail||1200)} bar` }
+  ],
+  radiator: [
+    { note: "Engine melepaskan panas — overheat = fan/thermostat/radiator bermasalah.", steps: ["Cek temp saat idle (88°C normal)","Cek temp saat load berat","Cek DTC P0117/P0118"], live:(v,s)=>`Temp ${Math.round(s.extra.temp||v.normal.temp)}°C` },
+    { note: "Coolant membawa panas ke radiator — terlalu dingin/panas atau kurang = overheat.", steps: ["Cek coolant level — cukup?","Cek warna coolant — kotor/warnanya?","Cek thermostat — terbuka?"], live:(v,s)=>`Temp ${Math.round(s.extra.temp||v.normal.temp)}°C` },
+    { note: "Radiator jadi main cooler — tersumbat atau bocor = overheat.", steps: ["Cek selang — kendur/bocor?","Cek fins — tertutup debu?","Cek radiator cap — tekanan normal?"], live:(v,s)=>`Temp ${Math.round(s.extra.temp||v.normal.temp)}°C` },
+    { note: "Fan dorong udara — fan mati = engine panas cepat. Normal menyala 88°C.", steps: ["Cek fan menyala 88°C","Cek saklar fan — berfungsi?","Cek kabel fan — putus?"], live:(v,s)=>`Temp ${Math.round(s.extra.temp||v.normal.temp)}°C` }
+  ],
+  fan: [
+    { note: "Engine temp dipantau — sensor yang salah read = fan salah nyala.", steps: ["Cek sensor suhu — readout benar?","Cek nilai normal 88°C","Cek kabel sensor"], live:(v,s)=>`Temp ${Math.round(s.extra.temp||v.normal.temp)}°C` },
+    { note: "Thermostat buka di 85-90°C — macet = radiator tidak panas.", steps: ["Cek thermostat terbuka 88°C","Ganti thermostat jika macet","Cek bypass — bocor?"], live:(v,s)=>`Temp ${Math.round(s.extra.temp||v.normal.temp)}°C` },
+    { note: "Fan motor mendorong udara — mati = overheat cepat.", steps: ["Cek motor fan — spinning?","Cek kabel fan — putus?","Cek relay fan — berfungsi?"], live:(v,s)=>`Temp ${Math.round(s.extra.temp||v.normal.temp)}°C` },
+    { note: "Radiator jadi main cooler — jadi pendingin aktif saat fan menyala.", steps: ["Cek temp radiator","Cek fins — sumbat?","Cek selang — bocor?"], live:(v,s)=>`Temp ${Math.round(s.extra.temp||v.normal.temp)}°C` }
+  ],
+  battery: [
+    { note: "Aki menyimpan charge — 12.4-12.6V diam. <12V = cell lemah.", steps: ["Ukur volt standing","Cek case — retak/bocor?","Cek tingkat charge"], live:(v,s)=>`${(s.extra.volt||v.normal.volt).toFixed(1)}V` },
+    { note: "Terminal menghubungkan aki ke circuit — korosi = voltage turun.", steps: ["Cek terminal — korosi/longgar?","Bersihkan terminal jika kotor","Cek clamp — kencangkan"], live:(v,s)=>`${(s.extra.volt||v.normal.volt).toFixed(1)}V` },
+    { note: "Circuit mengalirkan ke ECU/starter — kabel putus = starter gagal.", steps: ["Cek kabel — putus/kendur?","Cek fuse utama — putus?","Cek ground — bersih?"], live:(v,s)=>`${(s.extra.volt||v.normal.volt).toFixed(1)}V` }
+  ],
+  alternator: [
+    { note: "Belt menggerakkan rotor — putus/longgar = output turun, aki tak terisi.", steps: ["Periksa ketegangan belt","Cek pegas/tensioner — elastis?","Ganti belt jika retak/lewat umur"], live:(v,s)=>`Belt tension OK · 13-14V charging` },
+    { note: "Rotor spin dengan engine — medan magnet dibuat rotor.", steps: ["Cek freewheel — bocor/kotor?","Cek bearing rotor — berbunyi?","Ganti rotor jika ketidakstabilan"], live:(v,s)=>`RPM ${Math.round(s.extra.rpm||v.normal.rpm)} · Belt driven` },
+    { note: "Stator mengubah energi mekanik → medan AC (3-phase).", steps: ["Cek AC output stator","Cek harness stator — putus?","Cek ground stator"], live:(v,s)=>`${(s.extra.volt||v.normal.volt).toFixed(1)}V output` },
+    { note: "Rectifier mengubah AC → DC — diode SHORT = charging gagal.", steps: ["Cek diode load — short?","Ganti rectifier jika rusak","Cek ripple AC di output"], live:(v,s)=>`${(s.extra.volt||v.normal.volt).toFixed(1)}V · Diode check` },
+    { note: "Output 13.8-14.4V ke battery — <13.5V = FAIL.", steps: ["Ukur output — 13.8-14.4V normal","Cek regulator — over/under charge?","Cek battery charging"], live:(v,s)=>`${(s.extra.volt||v.normal.volt).toFixed(1)}V` }
+  ],
+  starter: [
+    { note: "Solenoid relay menghantar power ke starter motor.", steps: ["Cek relay — berfungsi?","Cek terminal — longgar?","Cek fuse starter"], live:(v,s)=>`${(s.extra.volt||v.normal.volt).toFixed(1)}V · relay` },
+    { note: "Motor starter — spin dan putar engine.", steps: ["Cek current saat cranking","Cek bearing motor — berbunyi?","Cek commutator — aus?"], live:(v,s)=>(s.severity==='ok'?"Cranking OK":"Starter berat") },
+    { note: "Engine turn over — starter gagal = engine tidak hidup.", steps: ["Cek RPM saat cranking","Cek engine start","Cek idle — stabil?"], live:(v,s)=>`RPM ${Math.round(s.extra.rpm||v.normal.rpm)}` }
+  ],
+  fusebox: [
+    { note: "Battery source energy — <12V = aki lemah.", steps: ["Cek volt battery","Cek terminal","Cek charging circuit"], live:(v,s)=>`${(s.extra.volt||v.normal.volt).toFixed(1)}V` },
+    { note: "Fuse box proteksi circuit — fuse putus/tidak stabil = arus turun.", steps: ["Cek fuse utama — putus?","Cek parasitic current <50mA","Cek kawat — korosi/putus?"], live:(v,s)=>`${(s.extra.parasite||0)} mA parasitic` },
+    { note: "ECU membaca semua sensor — parasitic drain sering dari ECU.", steps: ["Cek DTC (Mode 04)","Cek parasitic drain ECU","Cek CAN bus"], live:(v,s)=>`${s.dtc?.length||0} DTC` },
+    { note: "Sensors input ke ECU — parasitic drain sering dari sensor rusak.", steps: ["Cek sensor values","Cek STFT","Cek wiring"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` }
+  ],
+  ecu: [
+    { note: "Sensors input ke ECU — salah = ECU salah hitung fuel/timing.", steps: ["Cek O2/coolant/MAF values","Cek wiring — putus?","Cek connector"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` },
+    { note: "ECU = otak kendaraan — CPU & memory, DTC storage.", steps: ["Cek DTC (Mode 03)","Cek POST flash — ECU hidup?","Cek CAN bus"], live:(v,s)=>`${s.dtc?.length||0} DTC` },
+    { note: "ECU command ke actuators (injector, igniter, fan, dll.).", steps: ["Cek control outputs","Cek DTC terkait actuator","Cek connector actuator"], live:(v,s)=>`${s.dtc?.length||0} DTC` },
+    { note: "CAN bus ISO 15765-4 — komunikasi antar ECU.", steps: ["Cek CAN bus — garbled?","Cek voltage bus — normal?","Cek DTC CAN"], live:(v,s)=>`CAN OK · ${v.normal.volt.toFixed(1)}V` }
+  ],
+  sensors: [
+    { note: "Sensor membaca nilai lingkungan — O2/coolant/MAF.", steps: ["Cek O2 0.1-0.9V","Cek coolant 0-140°C","Cek MAF 0-4.5V"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` },
+    { note: "Wiring transmit data — putus/short = sensor gagal.", steps: ["Cek putus kabel","Cek short — korslet?","Cek connector — kendur?"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` },
+    { note: "ECU decode & compare — salah wiring = salah trim.", steps: ["Cek DTC terkait sensor","Cek CAN bus","Cek input ECU"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` },
+    { note: "ECU command ke valves/injectors — salah = actuator rusak.", steps: ["Cek valves — berfungsi?","Cek injectors — menyala?","Cek actuator DTC"], live:(v,s)=>`STFT ${(s.extra.stft||v.normal.stft||2)}%` }
+  ],
+  doc: [
+    { note: "Gas buang masuk — warna dan suara asap jadi petunjuk awal.", steps: ["Cek warna asap — white/black/blue?","Cek flow gas","Cek DOC — overheat?"], live:(v,s)=>`Temp ${Math.round(s.extra.temp||v.normal.temp)}°C` },
+    { note: "DOC mengurangi CO & HC — overheat = rekat/tersumbat.", steps: ["Cek DOC — rekat/overheat?","Cek NOx — via scanner","Cek exhaust back pressure"], live:(v,s)=>`Emission OK · Euro 4` },
+    { note: "EGR return air ke intake — flow 10-25% normal.", steps: ["Cek aliran EGR","Cek valve — stuck?","Cek solenoid — short?"], live:(v,s)=>`EGR ${(s.extra.egr||v.normal.egr||18).toFixed(1)}%` },
+    { note: "Gas buang ke luar — sisa setelah treatment.", steps: ["Cek kebocoran pipe","Cek suaranya","Cek backpressure"], live:(v,s)=>`Emission OK` }
+  ],
+  exhaust: [
+    { note: "Gas dari engine — warna dan suara asap.", steps: ["Cek warna asap","Cek suara — brebet?","Cek DOC — overheat?"], live:(v,s)=>`Emission OK` },
+    { note: "Pipe menyalurkan gas — bocor = suara dan stagnasi.", steps: ["Cek pipe — bocor?","Cek suara — gemuruh?","Cek clamp — kendur?"], live:(v,s)=>`Emission OK` },
+    { note: "DOC/Cat neutralize gas — overheat = berantakan.", steps: ["Cek DOC — overheat?","Cek cat — rekat/rusak?","Cek NOx"], live:(v,s)=>`Emission OK` },
+    { note: "Tailpipe mengalirkan ke luar — asap tidak keluar = pipe tersumbat.", steps: ["Cek tailpipe — sumbat?","Cek asap keluar","Cek isolasi — bocor?"], live:(v,s)=>`Emission OK` }
+  ],
+  egr: [
+    { note: "Gas masuk — backpressure normal 1.2-1.6 bar.", steps: ["Cek backpressure","Cek pressure sensor","Cek DTC P0401"], live:(v,s)=>`EGR ${(s.extra.egr||v.normal.egr||18).toFixed(1)}%` },
+    { note: "EGR valve mengatur aliran — stuck = EGR tidak berfungsi.", steps: ["Cek valve stuck — 10-25% normal","Cek solenoid — short?","Cek sensor posisi EGR"], live:(v,s)=>`EGR ${(s.extra.egr||v.normal.egr||18).toFixed(1)}%` },
+    { note: "Gas balik ke intake — normal 10-25% recirculated.", steps: ["Cek intake — seal?","Cek flow sensor","Cek DTC terkait EGR"], live:(v,s)=>`EGR ${(s.extra.egr||v.normal.egr||18).toFixed(1)}%` },
+    { note: "EGR mengurangi NOx — flow abnormal = mesin brebet.", steps: ["Cek NOx — via scanner","Cek RPM — stabil?","Cek DTC terkait"], live:(v,s)=>`EGR ${(s.extra.egr||v.normal.egr||18).toFixed(1)}%` }
+  ],
+  glow: [
+    { note: "Relay switch glow plug circuit — short = glow plug mati.", steps: ["Cek relay — berfungsi?","Cek fuse glow plug","Cek DTC terkait glow"], live:(v,s)=>`${(s.extra.glow||10).toFixed(1)} A` },
+    { note: "Glow plug memanaskan ruang bakar — 8-12A cold cranking, 0.5-2Ω resistance.", steps: ["Cek resistance 0.5-2Ω","Cek current 8-12A cold","Cek DTC P0671"], live:(v,s)=>`${(s.extra.glow||10).toFixed(1)} A` },
+    { note: "Startup easier jika glow plug bekerja — engine tidak hidup = glow plug rusak.", steps: ["Cek cold start — sulit?","Cek temp setelah start","Cek DTC terkait"], live:(v,s)=>`${(s.extra.glow||10).toFixed(1)} A` }
+  ],
+  intercooler: [
+    { note: "Compressor menyediakan udara terkompres — normal 2.0-2.4 bar.", steps: ["Cek pressure ratio","Cek impeller — aus?","Cek DTC boost"], live:(v,s)=>`Boost ${(s.extra.boost||v.normal.boost||2.2).toFixed(1)} bar` },
+    { note: "Intercooler mendinginkan udara — lebih dingin = lebih padat = tenaga lebih besar.", steps: ["Cek fins — tersumbat?","Cek selang — bocor?","Cek temp after cooler"], live:(v,s)=>`Boost ${(s.extra.boost||v.normal.boost||2.2).toFixed(1)} bar` },
+    { note: "Throttle mengalirkan udara ke engine.", steps: ["Cek throttle body — kotor?","Cek TPS","Cek DTC related"], live:(v,s)=>`Boost ${(s.extra.boost||v.normal.boost||2.2).toFixed(1)} bar` }
+  ]
+};
+
+// Which stage of a component fails when the scenario targets that component.
+const COMP_FAIL_STAGE = {
+  engine: "Ignition", intake: "Throttle / MAF", throttle: "MAF", turbo: "Turbine Wheel",
+  injector: "Injectors", fuelpump: "Pump", radiator: "Radiator", fan: "Fan Motor",
+  battery: "Cell", alternator: "Rectifier", starter: "Motor", fusebox: "Fuse Box",
+  ecu: "ECU", sensors: "Sensor", doc: "DOC", exhaust: "Exhaust", egr: "EGR Valve",
+  glow: "Glow Plug", intercooler: "Intercooler"
+};
+
+// =================== RENDER PAGE ===================
+const q = new URLSearchParams(window.location.search);
+const compId = q.get('c') || 'alternator';
+const scenId = parseInt(q.get('s') ?? '0');
+const vehId = parseInt(q.get('k') ?? '3');
+const vehicle = VEHICLES[vehId] || VEHICLES[3];
+const scen = SCEN[scenId] || SCEN[0];
+const comp = COMP[compId] || COMP.engine;
+const isDiesel = vehicle.diesel;
+const fail = scen.failIds.includes(compId);
+
+document.getElementById('hIcon').textContent = comp.icon || '🔧';
+document.getElementById('hName').textContent = comp.name;
+document.getElementById('hVehicle').textContent = `${vehicle.name} · ${vehicle.tipe} · Skenario: ${scen.name}`;
+const badge = document.getElementById('hBadge');
+badge.className = 'badge ' + (fail ? 'danger' : 'ok');
+badge.textContent = fail ? '🔴 KOMPONEN BERMASALAH' : '✅ KOMPONEN NORMAL';
+document.getElementById('hDiesel').style.display = comp.dieselOnly ? '' : 'none';
+
+// Live status + specs
+const live = comp.live(vehicle, scen, {rpm: scen.extra?.rpm || vehicle.normal.rpm, temp: scen.extra?.temp || vehicle.normal.temp});
+document.getElementById('specs').innerHTML = `
+  <div class="spec"><div class="l">Live Status</div><div class="v" style="color:${live.status==='danger'?'#ef4444':live.status==='warn'?'#f59e0b':'#22c55e'}">${live.value}</div><div class="u">${live.desc}</div></div>
+  <div class="spec"><div class="l">Kendaraan</div><div class="v" style="font-size:.85rem;color:#38bdf8">${vehicle.name}</div><div class="u">${vehicle.tipe}</div></div>
+  <div class="spec"><div class="l">Skenario</div><div class="v" style="font-size:.85rem;color:#38bdf8">${scen.name}</div><div class="u">${isDiesel?'DIESEL':'BENGIN'}</div></div>
+  ${(comp.specs||[]).slice(0,4).map(s=>`<div class="spec"><div class="l">Spec</div><div class="v" style="font-size:.85rem;color:#38bdf8">${s}</div></div>`).join('')}
+`;
+
+// Mini flow diagram (SVG) — clickable per stage + auto-trace
+const flowStages = comp.stages || [];
+const flowFailIdx = fail ? flowStages.findIndex(st => st.label === COMP_FAIL_STAGE[compId]) : -1;
+let stageLayoutData = [];
+let selIdx = flowFailIdx >= 0 ? flowFailIdx : 0;
+let tracing = false;
+
+function stageStatus(i){
+  if (!fail) return 'ok';
+  if (i === flowFailIdx) return 'fail';
+  if (i < flowFailIdx) return 'ok';
+  return 'warn';
+}
+
+function getStageInfo(i){
+  const st = flowStages[i];
+  if (!st) return null;
+  const detail = (STAGE_DETAIL[compId] || [])[i] || null;
+  const fallback = {
+    note: st.desc + ' — verifikasi visual, nilai live, dan cek batas normal.',
+    steps: ['Cek visual & suara stage ini','Ukur nilai live','Bandingkan dengan batas normal'],
+    live: (v, s) => `Stage ${i + 1}`
+  };
+  return Object.assign({}, fallback, detail);
+}
+
+function renderFlow(comp, fail, selIdxParam){
+  const svg = document.getElementById('flowSvg');
+  const w = 130, h = 50, gap = 40, margin = 20, y = 22;
+  const totalW = flowStages.length * w + (flowStages.length - 1) * gap + margin * 2;
+  svg.setAttribute('viewBox', `0 0 ${totalW} 130`);
+  svg.setAttribute('height', '140');
+  stageLayoutData = [];
+  let html = '';
+  flowStages.forEach((st, i) => {
+    const x = margin + i * (w + gap);
+    const cls = stageStatus(i);
+    stageLayoutData.push({x, y, w, h, cx: x + w / 2, cy: y + h / 2});
+    html += `<g class="flow-stage ${cls}${i === selIdxParam ? ' sel' : ''}" data-stage="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/><text x="${x+w/2}" y="${y+22}">${st.label}</text><text class="small" x="${x+w/2}" y="${y+38}">${st.desc.substring(0,26)}</text></g>`;
+    if (i < flowStages.length - 1){
+      const ax = x + w + 6, ay = y + h / 2;
+      html += `<path class="arrow ${cls === 'fail' ? 'fail' : ''}" d="M ${ax} ${ay} L ${x + w + gap - 6} ${ay}"/><polygon fill="${cls === 'fail' ? '#ef4444' : '#64748b'}" points="${x+w+gap-6},${ay} ${x+w+gap-12},${ay-4} ${x+w+gap-12},${ay+4}"/>`;
+    }
+  });
+  html += `<circle id="traceDot" r="9" cx="-50" cy="-50" fill="#fbbf24" stroke="#1e293b" stroke-width="2" style="filter:drop-shadow(0 0 12px #fbbf24)"/>`;
+  svg.innerHTML = html;
+}
+
+function renderDetailPanel(i){
+  const st = getStageInfo(i);
+  if (!st) return;
+  const status = stageStatus(i);
+  const statusName = status === 'fail' ? '⛔ BERMASALAH' : status === 'warn' ? '⚠️ BELUM DI-CHECK' : '✅ NORMAL';
+  const badgeCls = status === 'fail' ? 'danger' : status === 'warn' ? 'warn' : 'ok';
+  const liveVal = st.live(vehicle, scen);
+  selIdx = i;
+  document.getElementById('stageDetail').innerHTML = `
+    <div class="sd-head">
+      <span class="sd-ico">${comp.icon}</span>
+      <div>
+        <div class="sd-title">Stage ${i + 1}/${flowStages.length} · ${stagesLabel(i)}</div>
+        <span class="badge ${badgeCls}">${statusName}</span>
+      </div>
+    </div>
+    <div class="sd-note">${st.note}</div>
+    <div class="sd-live">Stage live: <span class="pill ${status}">${liveVal}</span></div>
+    <ol class="sd-steps">${(st.steps || []).map(s => `<li>${s}</li>`).join('')}</ol>
+  `;
+  try {
+    const gs = document.getElementById('flowSvg').querySelectorAll('[data-stage]');
+    for (let j = 0; j < gs.length; j++) gs[j].classList.toggle('sel', j === i);
+  } catch (e) {}
+}
+
+function stagesLabel(i){ return (flowStages[i] && flowStages[i].label) || ''; }
+
+function showStage(i){ renderDetailPanel(i); }
+
+renderFlow(comp, fail, selIdx);
+showStage(selIdx);
+
+// ---- Stage click (detail drill-down) ----
+document.getElementById('flowSvg').addEventListener('click', e => {
+  if (tracing) return;
+  const g = e.target && e.target.closest ? e.target.closest('[data-stage]') : null;
+  if (!g) return;
+  const i = parseInt(g.getAttribute('data-stage'), 10);
+  if (!isNaN(i)) renderDetailPanel(i);
+});
+
+// ---- Auto-trace animation ----
+function animateDot(toL, durMs, done, flash){
+  try {
+    const svg = document.getElementById('flowSvg');
+    const dot = svg.querySelector('#traceDot');
+    if (!dot) { done(); return; }
+    const fx = (traceDotPrev ? traceDotPrev.cx : -40);
+    const fy = (traceDotPrev ? traceDotPrev.cy : (toL ? toL.cy : 60));
+    const tx = toL ? toL.cx : 0;
+    const ty = toL ? toL.cy : 60;
+    const start = performance.now();
+    function frame(t){
+      const k = Math.min(1, (t - start) / durMs);
+      dot.setAttribute('cx', fx + (tx - fx) * k);
+      dot.setAttribute('cy', fy + (ty - fy) * k);
+      dot.setAttribute('r', flash && k > 0.8 ? 10 + Math.sin(t / 45) * 3 : 9);
+      if (k < 1) requestAnimationFrame(frame); else done();
+    }
+    requestAnimationFrame(frame);
+  } catch (e) { done(); }
+}
+
+let traceDotPrev = null;
+
+function runTrace(){
+  if (tracing) return;
+  tracing = true;
+  const btn = document.getElementById('traceBtn');
+  const logEl = document.getElementById('traceLog');
+  const svg = document.getElementById('flowSvg');
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Trace berjalan...';
+  logEl.innerHTML = '';
+  traceDotPrev = null;
+  try {
+    const dot = svg.querySelector('#traceDot');
+    if (dot) { dot.setAttribute('cx', -50); dot.setAttribute('cy', -50); dot.setAttribute('r', 9); }
+    const gs = svg.querySelectorAll('.flow-stage');
+    for (let j = 0; j < gs.length; j++) gs[j].classList.remove('flash');
+  } catch (e) {}
+
+  function log(html, cls){
+    const div = document.createElement('div');
+    div.className = cls || '';
+    div.innerHTML = html;
+    logEl.appendChild(div);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  log(`<span class="head">▶ Auto-trace — ${comp.name} (${flowStages.length} stage)</span>`, 'head');
+  let i = 0;
+
+  function go(){
+    if (i >= flowStages.length){
+      log('✅ Trace SELESAI — alur NORMAL. Komponen dalam batas aman.', 'head');
+      tracing = false;
+      btn.disabled = false;
+      btn.innerHTML = '▶ Jalankan Perunutan (Auto-Trace)';
+      return;
+    }
+    const isFail = (i === flowFailIdx);
+    renderDetailPanel(i);
+    const layout = stageLayoutData[i];
+    const fromC = i > 0 ? stageLayoutData[i - 1] : null;
+    traceDotPrev = fromC;
+    animateDot(layout, 300, () => {
+      if (isFail){
+        try {
+          const gs = svg.querySelectorAll('[data-stage]');
+          if (gs[i]) gs[i].classList.add('flash');
+        } catch (e) {}
+        traceDotPrev = null;
+        log(`<span class="fail">⛔ Stage ${i + 1}/${flowStages.length} · ${flowStages[i].label} — BERMASALAH</span>`, 'fail');
+        log(`   ↳ ${stagesLabel(i)} — selanjutnya: ✅ checklist repair di bawah`, 'fail');
+        tracing = false;
+        btn.disabled = false;
+        btn.innerHTML = '▶ Jalankan Perunutan (Auto-Trace)';
+        return;
+      }
+      traceDotPrev = layout;
+      log(`✓ Stage ${i + 1}/${flowStages.length} · ${flowStages[i].label} — OK`, 'ok');
+      i++;
+      setTimeout(go, 130);
+    }, isFail);
+  }
+  go();
+}
+
+document.getElementById('traceBtn').addEventListener('click', runTrace);
+
+// Tracing steps
+document.getElementById('traceList').innerHTML = (comp.tracing||[]).map(t => `<li>${t}</li>`).join('');
+
+// =================== INTERACTIVE REPAIR CHECKLIST ===================
+// Per-step instruction data (alternator example — generated images)
+const STEP_INSTRUCTIONS = {
+  alternator: [
+    { img: 'assets/langkah-1-belt.jpg',
+      detail: 'LANGKAH: 1) Matikan mesin — kunci kontak OFF. 2) Lepaskan cover belt / penghalang belt. 3) Longgarkan baut tensioner, putar ratchet/kunci 12mm untuk mereduksi pegas tensioner. 4) Lepaskan belt lama, cek kondisi (retak/putus/gemuk). 5) Pasang belt baru mengikuti layout pulley. 6) Cek tarikan belt — defleksi ±10-15mm saat ditekan di tengah. 7) Kencangkan kembali tensioner & pasang cover.',
+      catatan: 'Ganti belt ideal setiap ±40.000 KM atau saat retak. Belt putus = alternator mati total.' },
+    { img: 'assets/langkah-2-regulator.jpg',
+      detail: 'LANGKAH: 1) Matikan mesin — kunci kontak OFF. 2) Lepaskan konektor B+ (terminal besar) dari alternator. 3) Sambungkan multimeter (mode V) ke terminal B+ dan ground. 4) Start mesin — ukur output. 5) Output normal 13.8-14.4V. 6) Jika <13.5V — regulator/rectifier bermasalah. 7) Pindai ripple AC: diode short → ripple tinggi. 8) Ganti regulator baru jika rusak.',
+      catatan: 'Output rendah meski regulator normal = cek load aki & belt tension. Pastikan alternator tidak over-speed.' },
+    { img: 'assets/langkah-3-diodes.jpg',
+      detail: 'LANGKAH: 1) Matikan mesin — kunci kontak OFF. 2) Lepaskan alternator dari mesin (lepaskan kabel & belt). 3) Buka cover rectifier dan hynes diode basked. 4) Test diode dengan multimeter diode mode — 0.4-0.7V tiap diode; 0V atau reversed = rusak. 5) Ganti rectifier/diode baru. 6) Pasang kembali & rapatkan baut. 7) Jangan menekan — jangan over-tighten.',
+      catatan: 'Diode short = aki tidak terisi + damage aki. Seimbang permukinan diode sebelum ganti.' },
+    { img: 'assets/langkah-4-alternator.jpg',
+      detail: 'LANGKAH: 1) Matikan mesin — kunci kontak OFF. 2) Lepaskan terminal negatif baterai. 3) Lepaskan belt & pulley alternator. 4) Lepaskan baut jangkar alternator — lepas konektor kabel. 5) Angkat alternator lama keluar. 6) Pasang alternator baru — sesuaikan part number kendaraan. 7) Kencangkan baut jangkar & rapatkan. 8) Pasang konektor B+ & belt. 9) Pasang kembali terminal baterai. 10) Start mesin — cek output 13.8-14.4V. 11) Tunggu 30 detik, cek battery charging & fan.',
+      catatan: 'Alternator lama yang rusak berulang kalinya = ganti baru (bukan repair). Periksa part number — salah part = tidak bisa dipakai.' }
+  ]
+};
+
+function getStepDetail(i){
+  const arr = STEP_INSTRUCTIONS[compId];
+  if (!arr) return { img: null, detail: '', catatan: '' };
+  return arr[i] || { img: null, detail: '', catatan: '' };
+}
+
+const ckKey = `ck:${compId}:${vehId}:${scenId}`;
+const ckItems = (comp.repair || '').split('→').map(t => t.trim().replace(/\.$/, '')).filter(Boolean);
+function loadCk(){ try { return JSON.parse(localStorage.getItem(ckKey) || '[]'); } catch (e) { return []; } }
+function saveCk(arr){ try { localStorage.setItem(ckKey, JSON.stringify(arr)); } catch (e) {} }
+const checklist = document.getElementById('checklist');
+const saved = loadCk();
+checklist.innerHTML = ckItems.map((t, i) => {
+  const d = getStepDetail(i);
+  return `<li class="ck-item"><input type="checkbox" id="ck${i}" ${saved.includes(i) ? 'checked' : ''}>` +
+    (d.img ? `<img class="ck-img" src="${d.img}" alt="${t}" loading="lazy">` : '') +
+    `<div class="ck-body"><label for="ck${i}">${i+1}. <strong>${t}</strong></label>` +
+    (d.detail ? `<details class="ck-det"><summary>📋 Instruksi langkah & gambar</summary><div><em>${d.catatan}</em><br>${d.detail.replace(/\n/g,'<br>')}</div></details>` : '') +
+    `</div></li>`;
+}).join('');
+function updateChecklist(){
+  try {
+    const boxes = checklist.querySelectorAll('input[type="checkbox"]');
+    const done = [];
+    for (let i = 0; i < boxes.length; i++){ if (boxes[i].checked) done.push(i); if (boxes[i].closest) boxes[i].closest('li')?.classList.toggle('done', boxes[i].checked); }
+    saveCk(done);
+    const n = boxes.length, c = done.length;
+    document.getElementById('ckLabel').textContent = `${c}/${n} selesai`;
+    document.getElementById('ckFill').style.width = (n ? (c / n * 100) : 0) + '%';
+    document.getElementById('doneBanner').style.display = (n > 0 && c === n) ? 'block' : 'none';
+  } catch (e) { /* harness / edge */ }
+}
+checklist.addEventListener('change', updateChecklist);
+document.getElementById('resetChecklist').addEventListener('click', function(){
+  try {
+    const boxes = checklist.querySelectorAll('input[type="checkbox"]');
+    for (let i = 0; i < boxes.length; i++) boxes[i].checked = false;
+  } catch (e) {}
+  try { localStorage.removeItem(ckKey); } catch (e) {}
+  updateChecklist();
+});
+updateChecklist();
+
+// =================== LAPORAN PEKERJAAN (eksport otomatis) ===================
+function getDoneIndices(){
+  const boxes = checklist.querySelectorAll ? (() => { try { return checklist.querySelectorAll('input[type="checkbox"]'); } catch (e) { return []; } })() : [];
+  const done = [];
+  for (let i = 0; i < boxes.length; i++) if (boxes[i].checked) done.push(i);
+  return done;
+}
+
+function buildReport(){
+  const doneIdx = getDoneIndices();
+  const live = comp.live(vehicle, scen, { rpm: scen.extra?.rpm || vehicle.normal.rpm, temp: scen.extra?.temp || vehicle.normal.temp });
+  const steps = ckItems.map((t, i) => {
+    const d = getStepDetail(i);
+    return { text: t, done: doneIdx.includes(i), detail: d.detail || '', catatan: d.catatan || '', image: d.img || null };
+  });
+  const findings = flowStages.map((st, i) => ({ label: st.label, status: stageStatus(i) }));
+  return {
+    generatedAt: new Date().toLocaleString('id-ID'),
+    component: { id: compId, name: comp.name, icon: comp.icon, status: fail ? 'BERMASALAH' : 'NORMAL', isDiesel: !!comp.dieselOnly, repair: comp.repair || '' },
+    vehicle: { id: vehId, name: vehicle.name, tipe: vehicle.tipe },
+    scenario: { id: scenId, name: scen.name, severity: scen.severity, diag: scen.diag, dtc: scen.dtc, failIds: scen.failIds },
+    checklist: steps,
+    findings: findings,
+    live: { value: live.value, status: live.status, desc: live.desc },
+    note: 'SIMULASI — bukan laporan ECU asli. Verifikasi dengan alat ukur di kendaraan nyata. Nilai berasal dari data skenario, bukan pembacaan ECU langsung.'
+  };
+}
+
+function statusText(st){ return st === 'fail' ? 'BERMASALAH' : st === 'warn' ? 'BELUM DI-CHECK' : 'NORMAL'; }
+
+function renderReportSheet(){
+  const r = buildReport();
+  const sheet = document.getElementById('reportSheet');
+  const done = r.checklist.filter(s => s.done).length;
+  const total = r.checklist.length;
+  const coverSrc = 'assets/laporan-cover.jpg';
+  const badgeCls = r.component.status === 'BERMASALAH' ? 'pend' : 'done';
+  sheet.innerHTML = `
+    <img class="rep-cover" src="${coverSrc}" alt="cover">
+    <div style="font-size:.72rem;letter-spacing:3px;color:#64748b;text-transform:uppercase">LAPORAN PERBAIKAN KOMPONEN</div>
+    <h1>${r.component.name}</h1>
+    <div style="font-size:.85rem;color:#475569;margin-top:2px">${r.vehicle.name} · ${r.vehicle.tipe}</div>
+    <div class="rep-meta">
+      <div><div class="k">Tanggal</div><div class="v">${r.generatedAt}</div></div>
+      <div><div class="k">Skenario</div><div class="v">${r.scenario.name}</div></div>
+      <div><div class="k">Komponen</div><div class="v">${r.component.id.toUpperCase()}</div></div>
+      <div><div class="k">Status</div><div class="v">${r.component.status}</div></div>
+      <div><div class="k">Progress</div><div class="v">${done}/${total} langkah</div></div>
+      <div><div class="k">Live</div><div class="v">${r.live.value}</div></div>
+    </div>
+    <h2>Ringkasan</h2>
+    <p style="font-size:.85rem;line-height:1.6;color:#334155">Skenario <strong>${r.scenario.name}</strong> (${r.scenario.severity}): ${r.scenario.diag} DTC: ${(r.scenario.dtc || []).join(', ') || '—'}.</p>
+    <h2>Checklist Perbaikan</h2>
+    <table>
+      <thead><tr><th>#</th><th>Langkah</th><th>Status</th></tr></thead>
+      <tbody>
+        ${r.checklist.map((s, i) => `<tr><td>${i+1}</td><td>${s.text}</td><td><span class="badge-mini ${s.done ? 'done' : 'pend'}">${s.done ? 'SELESAI' : 'PENDING'}</span></td></tr>`).join('')}
+      </tbody>
+    </table>
+    <h2>Temuan Tahap (Auto-Trace)</h2>
+    <table>
+      <thead><tr><th>Tahap</th><th>Status</th></tr></thead>
+      <tbody>
+        ${r.findings.map(f => `<tr><td>${f.label}</td><td class="rep-status-${f.status === 'fail' ? 'fail' : f.status === 'warn' ? 'warn' : 'ok'}">${statusText(f.status)}</td></tr>`).join('')}
+      </tbody>
+    </table>
+    <h2>Langkah-Langkah Perbaikan</h2>
+    ${r.checklist.map((s, i) => `<div class="rep-step"><h3>${i+1}. ${s.text}</h3>${s.image ? `<img src="${s.image}" alt="${s.text}">` : ''}<p><strong>Catatan:</strong> ${s.catatan || '—'}</p><p><strong>Instruksi:</strong> ${s.detail || 'Tidak ada instruksi terperinci untuk komponen ini — tambahkan di data STEP_INSTRUCTIONS.'}</p></div>`).join('')}
+    <h2>Rekomendasi</h2>
+    <p style="font-size:.85rem;line-height:1.6;color:#334155">${comp.repair}${fail ? ' — ⚠️ <strong>Perbaikan harus dilakukan sebelum check engine light akan mati.</strong>' : ' — tidak ada tindakan mendesak. Lanjutkan servis berkala.'}</p>
+    <div class="rep-note">⚠️ ${r.note}<br>Laporan ini dibuat otomatis oleh sistem simulasi — bukan diagnosa asli. Verifikasi semua nilai dengan alat ukur sebelum perbaikan.</div>
+  `;
+}
+
+function downloadFile(name, content, type){
+  try {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} a.remove(); }, 250);
+  } catch (e) { alert('Download tidak didukung di browser ini.'); }
+}
+
+function csvEscape(s){ return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; }
+
+function buildCsv(r){
+  const rows = [];
+  const add = (...cells) => rows.push(cells.map(csvEscape).join(','));
+  add('LAPORAN PERBAIKAN KOMPONEN');
+  add('Tanggal', r.generatedAt);
+  add('Kendaraan', `${r.vehicle.name} (${r.vehicle.tipe})`);
+  add('Skenario', `${r.scenario.name} (${r.scenario.severity})`);
+  add('Komponen', r.component.name);
+  add('Status', r.component.status);
+  add('Progress', `${r.checklist.filter(s=>s.done).length}/${r.checklist.length} langkah selesai`);
+  add('Live', r.live.value);
+  add('');
+  add('#', 'Langkah', 'Status', 'Catatan');
+  r.checklist.forEach((s, i) => add(i+1, s.text, s.done ? 'SELESAI' : 'BELUM', s.catatan || ''));
+  add('');
+  add('Tahap', 'Status');
+  r.findings.forEach(f => add(f.label, statusText(f.status)));
+  add('');
+  add('Rekomendasi', comp.repair);
+  add('Catatan', r.note);
+  return rows.join('\r\n');
+}
+
+function buildTextReport(r){
+  const line = '═'.repeat(46);
+  const out = [];
+  out.push(line);
+  out.push('LAPORAN PERBAIKAN KOMPONEN');
+  out.push(line);
+  out.push('Tanggal : ' + r.generatedAt);
+  out.push('Kendaraan : ' + r.vehicle.name + ' (' + r.vehicle.tipe + ')');
+  out.push('Skenario : ' + r.scenario.name + ' (' + r.scenario.severity + ')');
+  out.push('Komponen  : ' + r.component.name);
+  out.push('Status    : ' + r.component.status);
+  out.push('Progress  : ' + r.checklist.filter(s=>s.done).length + '/' + r.checklist.length + ' langkah');
+  out.push('Live      : ' + r.live.value);
+  out.push('');
+  out.push('CHECKLIST PERBAIKAN');
+  r.checklist.forEach((s, i) => out.push('  [' + (s.done ? 'X' : ' ') + '] ' + (i+1) + '. ' + s.text));
+  out.push('');
+  out.push('TEMUAN TAHAP');
+  r.findings.forEach(f => out.push('  - ' + f.label + ': ' + statusText(f.status)));
+  out.push('');
+  out.push('REKOMENDASI');
+  out.push('  ' + comp.repair);
+  out.push('');
+  out.push('(' + r.note + ')');
+  return out.join('\n');
+}
+
+function downloadCsv(r){ downloadFile(`laporan-${r.component.id}-${r.vehicle.name.replace(/\s+/g,'-').toLowerCase()}-${r.scenario.name.replace(/\s+/g,'-').toLowerCase()}.csv`, buildCsv(r), 'text/csv;charset=utf-8'); }
+function downloadJson(r){ downloadFile(`laporan-${r.component.id}-${r.vehicle.name.replace(/\s+/g,'-').toLowerCase()}-${r.scenario.name.replace(/\s+/g,'-').toLowerCase()}.json`, JSON.stringify(r, null, 2), 'application/json'); }
+
+function openReport(){ renderReportSheet(); document.getElementById('reportOverlay').style.display = 'flex'; }
+
+document.getElementById('btnReport').addEventListener('click', openReport);
+document.getElementById('btnCsv').addEventListener('click', () => downloadCsv(buildReport()));
+document.getElementById('btnJson').addEventListener('click', () => downloadJson(buildReport()));
+document.getElementById('btnPrint').addEventListener('click', () => window.print());
+document.getElementById('btnCopy').addEventListener('click', () => {
+  const t = buildTextReport(buildReport());
+  try { navigator.clipboard.writeText(t); } catch (e) {}
+  alert('Laporan disalin ke clipboard!');
+});
+document.getElementById('btnCsv2').addEventListener('click', () => downloadCsv(buildReport()));
+document.getElementById('btnJson2').addEventListener('click', () => downloadJson(buildReport()));
+document.getElementById('btnClose').addEventListener('click', () => { document.getElementById('reportOverlay').style.display = 'none'; });
+
+
+// Repair note
+document.getElementById('repairNote').innerHTML = `
+  <strong>${comp.name}</strong><br><br>
+  <strong>Penyebab (berdasarkan skenario):</strong> ${scen.diag}<br><br>
+  <strong>Langkah repair:</strong> ${comp.repair}<br><br>
+  <span style="color:#94a3b8;font-size:.82rem">${fail ? '⚠️ Perbaikan harus dilakukan sebelum check engine/Check Engine light akan mati.' : '✅ Tidak ada tindakan mendesak. Lanjutkan servis berkala.'}</span>
+`;
+</script>
+<div id="reportOverlay" class="report-overlay" style="display:none">
+  <div class="report-sheet" id="reportSheet">
+    <!-- report content fills in -->
+  </div>
+  <div class="report-actions report-actions-overlay">
+    <button class="btn" id="btnPrint" type="button">🖨️ Cetak / Simpan PDF</button>
+    <button class="btn" id="btnCopy" type="button">📋 Salin Teks</button>
+    <button class="btn" id="btnCsv2" type="button">⬇️ Unduh CSV</button>
+    <button class="btn" id="btnJson2" type="button">⬇️ Unduh JSON</button>
+    <button class="btn" id="btnClose" type="button" style="background:#475569">✕ Tutup</button>
+  </div>
+</div>
+
+</body>
+</html>

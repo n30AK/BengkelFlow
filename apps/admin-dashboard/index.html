@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BengkelFlow — Admin Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-ico">🔧</div>
+      <div class="brand-name">BengkelFlow<small>Admin Console</small></div>
+    </div>
+    <nav id="nav">
+      <a class="nav-link active" data-page="overview" href="#"><span class="ico">📊</span> Overview</a>
+      <a class="nav-link" data-page="armada" href="#"><span class="ico">🚗</span> Armada</a>
+      <a class="nav-link" data-page="laporan" href="#"><span class="ico">🛠️</span> Laporan</a>
+      <a class="nav-link" data-page="mekanik" href="#"><span class="ico">👷</span> Mekanik</a>
+      <a class="nav-link" data-page="analitik" href="#"><span class="ico">📈</span> Analitik</a>
+    </nav>
+    <div class="sidebar-foot">
+      Enterprise System Management<br>
+      BengkelFlow · v1.0 (demo)
+    </div>
+  </aside>
+
+  <main class="content" id="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <div class="page-sub" id="pageSub">Ringkasan enterprise sistem BengkelFlow</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="badge-mode"><span class="dot"></span> DEMO — data lokal</span>
+        <button class="btn outline sm" id="btnReset" type="button">↺ Reset data</button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="page-overview" class="page active">
+      <div class="kpi-grid" id="kpiCards"></div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="ico">🆕</span> Laporan Terbaru</div></div>
+        <div id="recentRepairs"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="ico">🔥</span> Komponen paling sering bermasalah</div></div>
+        <div id="compBars"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="ico">🌐</span> Status Armada</div></div>
+        <div id="fleetSummary"></div>
+      </div>
+    </section>
+
+    <!-- ARMADA -->
+    <section id="page-armada" class="page">
+      <div class="panel-head" style="margin-bottom:12px">
+        <div class="panel-title"><span class="ico">🚗</span> Kendaraan · <span id="vehicleCount" style="color:#fbbf24">0</span></div>
+        <div class="panel-note">Klik "Ganti status" untuk ubah status kendaraan</div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Kendaraan</th><th>Tahun</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="vehicleTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LAPORAN -->
+    <section id="page-laporan" class="page">
+      <div class="panel-head" style="margin-bottom:12px">
+        <div>
+          <div class="panel-title"><span class="ico">🛠️</span> Laporan Perbaikan · <span id="reportCount" style="color:#fbbf24">0</span></div>
+          <div class="panel-note">Data tersimpan lokal (offline) — sinkronkan via backend setelah menu Supabase</div>
+        </div>
+        <div class="filters">
+          <input type="search" id="reportSearch" placeholder="Cari kendaraan, mekanik, komponen...">
+          <select id="reportFilter">
+            <option value="all">Semua status</option>
+            <option value="pending">Pending</option>
+            <option value="selesai">Selesai</option>
+            <option value="verifikasi">Verifikasi</option>
+            <option value="ditolak">Ditolak</option>
+          </select>
+          <button class="btn green" id="btnNewReport" type="button">➕ Tambah Laporan</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Tanggal</th><th>Kendaraan</th><th>Komponen &amp; Skenario</th><th>Mekanik</th><th>Status</th><th></th></tr></thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MEKANIK -->
+    <section id="page-mekanik" class="page">
+      <div class="panel-head" style="margin-bottom:12px">
+        <div class="panel-title"><span class="ico">👷</span> Tim Mekanik</div>
+      </div>
+      <div class="mech-grid" id="mechGrid"></div>
+    </section>
+
+    <!-- ANALITIK -->
+    <section id="page-analitik" class="page">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="ico">🔥</span> Kerusakan per komponen</div></div>
+        <div id="compBars2"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="ico">📊</span> Status laporan</div></div>
+        <div id="statusBars"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="ico">👷</span> Performa mekanik</div></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Mekanik</th><th>Peran</th><th>Laporan</th><th>Selesai</th></tr></thead>
+            <tbody id="mechanicStats"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- RESET MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- footer action -->
+<div style="text-align:center;padding:20px;color:#64748b;font-size:.72rem">
+  BengkelFlow v1.0 · Enterprise System Management (demo — offline) · Buka <a href="../packages/core/system-flow/index.html" style="color:#38bdf8">simulasi sistem</a>
+</div>
+
+<!-- Hidden: reset button trigger is in armada/laporan via event binding, plus global click on nav -->
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
