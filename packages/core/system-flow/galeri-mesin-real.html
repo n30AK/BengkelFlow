@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BengkelFlow — Galeri Mesin Real 14 Tipe (Foto Asli)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#020617;color:#e2e8f0}
+.top{position:sticky;top:0;z-index:20;background:rgba(2,6,23,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1e293b;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:1.15rem;color:#fbbf24}
+.top h1 span{color:#38bdf8}
+.top small{color:#94a3b8}
+.filters{padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#0f172a;border-bottom:1px solid #1e293b}
+.filters button{padding:7px 12px;border-radius:999px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;cursor:pointer;font-size:.8rem;font-weight:700}
+.filters button.active{background:#0284c7;border-color:#38bdf8;color:#fff}
+.count{margin-left:auto;color:#94a3b8;font-size:.78rem}
+.grid{max-width:1280px;margin:16px auto;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card:hover{border-color:#38bdf8}
+.card-head{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #1e293b;background:linear-gradient(180deg,rgba(56,189,248,.08),transparent)}
+.card-head .lbl{font-weight:800;font-size:.92rem}
+.badge{padding:3px 8px;border-radius:999px;font-size:.68rem;font-weight:800;border:1px solid}
+.b-mobil-penumpang{background:rgba(56,189,248,.12);color:#38bdf8;border-color:rgba(56,189,248,.35)}
+.b-motor{background:rgba(167,139,250,.12);color:#a78bfa;border-color:rgba(167,139,250,.35)}
+.b-niaga{background:rgba(251,191,36,.12);color:#fbbf24;border-color:rgba(251,191,36,.35)}
+.b-khusus{background:rgba(239,68,68,.12);color:#f87171;border-color:rgba(239,68,68,.35)}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#020617}
+.imgs img{width:100%;height:180px;object-fit:cover;display:block;background:#020617}
+.imgs img:only-child{grid-column:1 / -1;height:220px}
+.meta{padding:12px 14px;font-size:.82rem;line-height:1.6;color:#cbd5e1}
+.meta b{color:#fff}
+.meta .k{color:#94a3b8;font-size:.75rem}
+.links{padding:0 14px 12px;display:flex;gap:8px;flex-wrap:wrap}
+.links a{padding:7px 10px;border-radius:8px;font-size:.78rem;font-weight:800;text-decoration:none}
+.a-3d{background:#0284c7;color:#fff}
+.a-2d{background:#1e293b;color:#e2e8f0;border:1px solid #334155}
+.note{max-width:1280px;margin:14px auto;padding:0 18px;color:#64748b;font-size:.72rem;line-height:1.6}
+.note code{background:#1e293b;padding:2px 6px;border-radius:6px;color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>🔧 <span>BengkelFlow</span> — Galeri Mesin Real 14 Tipe</h1>
+    <small>65 foto asli dari 20+ sumber — mesin + elektrik per tipe · Klik gambar untuk zoom · Klik 3D untuk buka viewer foto-real</small>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="index-3d-v2.html" style="color:#38bdf8;font-size:.85rem;text-decoration:none">🎮 3D Foto-Real →</a>
+    <a href="index-3d-real.html" style="color:#fbbf24;font-size:.85rem;text-decoration:none">🖼️ 3D Billboard →</a>
+    <a href="../../apps/admin-dashboard/index.html" style="color:#94a3b8;font-size:.85rem;text-decoration:none">← Dashboard</a>
+  </div>
+</div>
+
+<div class="filters">
+  <span style="font-size:.78rem;color:#94a3b8;font-weight:700">Filter grup:</span>
+  <button class="active" data-grup="all">Semua (14)</button>
+  <button data-grup="mobil-penumpang">🚗 Mobil Penumpang (6)</button>
+  <button data-grup="motor">🏍️ Motor (2)</button>
+  <button data-grup="niaga">🚚 Niaga (4)</button>
+  <button data-grup="khusus">🚑 Khusus (2)</button>
+  <span class="count" id="count">Menampilkan 14 tipe</span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="note">
+  <b>Sumber & lisensi:</b> Foto diambil dari sumber publik (eBay product, njglobalautoparts, toyota-gib, yamaha-motor, wuling.id, hyundai, futurride, engineden, grabcad, wikipedia CC). Penggunaan fair-use untuk edukasi/internal BengkelFlow. Lihat <code>assets/engines-real/manifest.json</code> untuk daftar lengkap per tipe. Untuk model 3D GLB eksternal CC BY (Sketchfab: Avanza 2005/2015, HiAce, Hino), unduh manual ke <code>assets/engines-real/*.glb</code> dan loader 3D akan auto-detect (fallback tetap foto billboard bila .glb tidak ada).
+  <br>Trace mesin vs elektrik per tipe ada di <code>data.js TRACE_PATH</code> — garis tracer animasi hijau/merah di dashboard & 3D.
+</div>
+
+<script>
+const DATA=[
+  {id:'mobil-bensin',label:'Mobil Bensin',grup:'mobil-penumpang',icon:'🚗',nama:'Toyota Avanza 1.5 2NR-FE / Brio / Civic',head:'160 kendaraan di fleet',engine:'2NR-VE VVT-i 1.5 4-silinder DOHC 106PS',electrical:'ECU Denso 32-bit, harness engine, coil-on-plug ×4, aki 12V 45Ah, alternator 90A',imgs:['assets/engines-real/mobil-bensin.jpg','assets/engines-real/mobil-bensin-2.jpg'],src:'ebay 2NR-VE + njglobalautoparts'},
+  {id:'mobil-diesel',label:'Mobil Diesel',grup:'mobil-penumpang',icon:'🚙',nama:'Innova/Fortuner 2GD-FTV D4-D 2.4',head:'Diesel common-rail',engine:'2GD-FTV 2.4L turbo VNT 147PS/400Nm, intercooler, 4 silinder',electrical:'ECU diesel, solenoid injector, ECT/MAF/MAP, glow plug, alternator 150A 24V',imgs:['assets/engines-real/mobil-diesel.jpg','assets/engines-real/mobil-diesel-cutaway.png'],src:'toyota-gib cutaway + njglobal'},
+  {id:'mobil-hybrid',label:'Mobil Hybrid',grup:'mobil-penumpang',icon:'🔋',nama:'Toyota Prius 2ZR-FXE 1.8',head:'Hybrid THS',engine:'2ZR-FXE Atkinson 98PS + MG1/MG2 72PS, e-CVT',electrical:'HV 201.6V, inverter, BMS, harness oranye HV, 12V aux',imgs:['assets/engines-real/mobil-hybrid.jpg'],src:'JDM Prius spec'},
+  {id:'mobil-listrik',label:'Mobil Listrik',grup:'mobil-penumpang',icon:'⚡',nama:'Wuling Air EV + Ioniq 5 E-GMP',head:'BEV 200-450 km',engine:'Wuling 30-50kW PMSM RWD, Ioniq 5 125-239kW dual 800V',electrical:'LFP 17.3/26.7kWh & 58/77kWh skateboard, BMS, OBC 6.6kW, V2L',imgs:['assets/engines-real/mobil-listrik-wuling.jpg','assets/engines-real/mobil-listrik-egmp.jpg'],src:'wuling.id + hyundai E-GMP'},
+  {id:'suv',label:'SUV',grup:'mobil-penumpang',icon:'🚐',nama:'Honda CR-V 1.5 L15B VTEC Turbo',head:'Turbo SUV',engine:'L15B 1.5 VTEC Turbo 193PS/243Nm DI + CVT',electrical:'ECU turbo, boost sensor, DI driver, coil ×4',imgs:['assets/engines-real/suv.jpg'],src:'Texas JDM L15B'},
+  {id:'mpv',label:'MPV',grup:'mobil-penumpang',icon:'🚐',nama:'Mitsubishi Xpander 4A91 MIVEC',head:'MPV 7-seater',engine:'4A91 1.5 MIVEC 105PS/141Nm',electrical:'ECU MIVEC, injector, sensor O2, aki 12V',imgs:['assets/engines-real/mpv.jpg','assets/engines-real/mpv-2.jpg'],src:'Wikimedia 4A91 CC'},
+  {id:'motor',label:'Motor',grup:'motor',icon:'🏍️',nama:'Yamaha NMAX 155 VVA',head:'Skuter matic',engine:'155cc Blue Core VVA 15.4PS, CVT',electrical:'Y-connect ECU, harness CVT, coil, aki 12V',imgs:['assets/engines-real/motor.jpg','assets/engines-real/motor-2.jpg'],src:'Yamaha Motor JP'},
+  {id:'motor-listrik',label:'Motor Listrik',grup:'motor',icon:'🛵',nama:'Gesits G1',head:'Swap battery',engine:'Mid-drive 5kW 30Nm, belt',electrical:'2×1.5kWh swap, controller, BMS, display',imgs:['assets/engines-real/motor-listrik.jpg'],src:'gesitsmotors.com'},
+  {id:'pickup',label:'Pickup',grup:'niaga',icon:'🛻',nama:'Toyota Hilux 2GD-FTV 2.4',head:'Pickup niaga',engine:'2GD-FTV 150PS same Innova, ladder frame',electrical:'Common-rail, glow, ECU Hilux',imgs:['assets/engines-real/pickup.jpg'],src:'eBay Hilux pallet'},
+  {id:'truk-ringan',label:'Truk Ringan',grup:'niaga',icon:'🚚',nama:'Hino Dutro 300 N04C 4.0',head:'Light duty',engine:'N04C 4.0L turbo 136-150PS Euro5 inline-4',electrical:'ECU Hino, 24V dual aki, chassis harness',imgs:['assets/engines-real/truk-ringan.jpg','assets/engines-real/truk-ringan-2.jpg'],src:'Alibaba N04C'},
+  {id:'truk-berat',label:'Truk Berat',grup:'niaga',icon:'🚛',nama:'Hino 500 J08E 7.7',head:'Heavy 260-350PS',engine:'J08E 7.7L inline-6 turbo IC 7684cc',electrical:'Hino ECU, heavy relay, CAN 24V',imgs:['assets/engines-real/truk-berat.webp','assets/engines-real/truk-berat-2.jpg'],src:'engineden J08E'},
+  {id:'bus',label:'Bus',grup:'niaga',icon:'🚌',nama:'Mercedes OH 1626 OM906LA',head:'Bus 280HP',engine:'OM906LA 6.4L inline-6 280HP turbo IC',electrical:'MR/PLD, 24V, multiplex harness',imgs:['assets/engines-real/bus.jpg'],src:'OM906LA 2006'},
+  {id:'ambulance',label:'Ambulance',grup:'khusus',icon:'🚑',nama:'Toyota HiAce 2TR-FE 2.7',head:'Khusus darurat B1215',engine:'2TR-FE 2.7 Dual VVT-i 160PS',electrical:'ECU 2TR + sirine relay B1215, aki ganda, harness darurat',imgs:['assets/engines-real/ambulance.jpg','assets/engines-real/ambulance-2.jpg'],src:'HiAce 2TR pallet'},
+  {id:'angkot',label:'Angkot',grup:'khusus',icon:'🚐',nama:'Suzuki Carry G15A 1.5',head:'Khusus U0155',engine:'G15A 1.5 73PS RWD',electrical:'Harness pintu geser U0155, IPC, aki 12V, kabel korosi',imgs:['assets/engines-real/angkot.jpg'],src:'Carry Futura'},
+];
+
+const grid=document.getElementById('grid'), count=document.getElementById('count');
+function render(grup='all'){
+  grid.innerHTML='';
+  const list = grup==='all'? DATA : DATA.filter(d=>d.grup===grup);
+  count.textContent=`Menampilkan ${list.length} tipe · ${list.reduce((a,b)=>a+b.imgs.length,0)} foto`;
+  list.forEach(d=>{
+    const card=document.createElement('div');
+    card.className='card';
+    card.dataset.grup=d.grup;
+    card.innerHTML=`
+      <div class="card-head">
+        <div style="display:flex;gap:8px;align-items:center"><span style="font-size:1.2rem">${d.icon}</span><div><div class="lbl">${d.label}</div><div style="font-size:.72rem;color:#94a3b8">${d.nama}</div></div></div>
+        <span class="badge b-${d.grup}">${d.grup}</span>
+      </div>
+      <div class="imgs">${d.imgs.map((p,i)=>`<a href="${p}" target="_blank" title="${d.label} foto ${i+1}"><img src="${p}" alt="${d.label} mesin ${i+1}" loading="lazy" onerror="this.style.display='none'"></a>`).join('')}</div>
+      <div class="meta">
+        <div><b>🔧 Mesin:</b> ${d.engine}</div>
+        <div><b>⚡ Elektrik:</b> ${d.electrical}</div>
+        <div class="k" style="margin-top:6px">Trace: ${d.grup==='motor'?'Sensor CKP/CMP → Koil → Busi → CVT':'Filter → Throttle → Intake → Injektor → Bakar → Turbo → EGR'} · Sumber: ${d.src}</div>
+        <div class="k">File: <code>${d.imgs.join(', ')}</code></div>
+      </div>
+      <div class="links">
+        <a class="a-3d" href="index-3d-v2.html?tipe=${d.id}">🎮 3D PBR</a>
+        <a class="a-3d" href="index-3d-real.html?tipe=${d.id}" style="background:#16a34a">🖼️ 3D Foto-Real</a>
+        <a class="a-2d" href="component.html?tipe=${d.id}">🧩 Diagram 2D</a>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+document.querySelectorAll('.filters button').forEach(b=> b.addEventListener('click', ()=>{
+  document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  render(b.dataset.grup);
+}));
+render('all');
+</script>
+</body>
+</html>

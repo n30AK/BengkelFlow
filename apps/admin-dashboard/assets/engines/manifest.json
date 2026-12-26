@@ -1,0 +1,23 @@
+{
+  "generated": "2026-12-26T03:40:00+07:00",
+  "total_types": 14,
+  "total_groups": 4,
+  "total_images": 65,
+  "assets_dir": "packages/core/system-flow/assets/engines-real",
+  "credits": [
+    {"tipe":"mobil-bensin","nama":"Toyota Avanza 1.5 2NR-FE","files":["mobil-bensin.jpg","mobil-bensin-2.jpg"],"source":"ebay.com/i177419427816 + njglobalautoparts.com/toyota-2nr-fe","license":"product photo fair-use, kredit penjual","engine":"2NR-VE VVT-i 1.5 4-silinder bensin","electrical":"ECU Denso, harness, koil, aki 12V"},
+    {"tipe":"mobil-diesel","nama":"Toyota Innova/Fortuner 2GD-FTV 2.4 D4-D","files":["mobil-diesel.jpg","mobil-diesel-cutaway.png"],"source":"njglobalautoparts.com + toyota-gib.com/engines/2gd-ftv","license":"fair-use technical diagram","engine":"2GD-FTV 2.4L turbo diesel common-rail 147PS, intercooler, turbo VNT","electrical":"ECU diesel, injector solenoid, sensor ECT/MAF, alternator 150A"},
+    {"tipe":"mobil-hybrid","nama":"Toyota Prius 2ZR-FXE 1.8 Hybrid","files":["mobil-hybrid.jpg"],"source":"jspecauto.com / md-jdmmotors.com","license":"JDM engine product photo","engine":"2ZR-FXE 1.8 Atkinson + motor MG1/MG2, inverter","electrical":"HV battery 201.6V, inverter, BMS, harness oranye HV"},
+    {"tipe":"mobil-listrik","nama":"Wuling Air EV + Hyundai Ioniq 5 E-GMP","files":["mobil-listrik-wuling.jpg","mobil-listrik-egmp.jpg","mobil-listrik-motor.jpg"],"source":"wuling.id + hyundai.com/eu + futurride.com + winackbattery.com","license":"press kit fair-use","engine":"Wuling: 30-50kW PMSM RWD, LFP 17.3/26.7kWh; Ioniq 5: 125-239kW E-GMP 58/77kWh 800V, dual motor","electrical":"BMS, HV harness oranye, OBC 6.6kW, inverter, E-GMP skateboard chassis"},
+    {"tipe":"suv","nama":"Honda CR-V 1.5 L15B VTEC Turbo","files":["suv.jpg"],"source":"texasjdmmotors.com Honda CR-V L15B","license":"product photo","engine":"L15B 1.5 VTEC Turbo 193PS, intercooler, direct injection","electrical":"ECU turbo, sensor boost, harness, coil-on-plug"},
+    {"tipe":"mpv","nama":"Mitsubishi Xpander 4A91 MIVEC 1.5","files":["mpv.jpg","mpv-2.jpg"],"source":"wapcar.my + commons.wikimedia.org/File:Mitsubishi_4A91_Engine.jpg","license":"CC BY-SA Wikimedia","engine":"4A91 1.5 MIVEC 105PS 4-silinder DOHC","electrical":"ECU MIVEC, injector, aki, alternator"},
+    {"tipe":"motor","nama":"Yamaha NMAX 155 VVA","files":["motor.jpg","motor-2.jpg"],"source":"yamaha-motor.co.jp + 1000ps.com","license":"press photo fair-use","engine":"155cc 1-silinder VVA CVT, Blue Core","electrical":"ECU Yamaha, Y-connect, harness, koil, aki"},
+    {"tipe":"motor-listrik","nama":"Gesits G1","files":["motor-listrik.jpg"],"source":"gesitsmotors.com","license":"press kit","engine":"Mid-drive 5kW, baterai swap 2×1.5kWh","electrical":"Controller, BMS, harness listrik"},
+    {"tipe":"pickup","nama":"Toyota Hilux 2GD-FTV 2.4","files":["pickup.jpg"],"source":"ebay.com 397213176079","license":"product photo","engine":"2GD-FTV same as Innova, Hilux tune 150PS","electrical":"Sama diesel: common-rail, glow plug, ECU"},
+    {"tipe":"truk-ringan","nama":"Hino Dutro 300 N04C / A04C 4.0L","files":["truk-ringan.jpg","truk-ringan-2.jpg"],"source":"alibaba.com N04C + ebay 397233495150","license":"product photo","engine":"N04C 4.0L turbo diesel 136-150PS Euro5, inline-4","electrical":"ECU Hino, harness chassis, aki 24V dual"},
+    {"tipe":"truk-berat","nama":"Hino 500 J08E 7.7L","files":["truk-berat.webp","truk-berat-2.jpg"],"source":"engineden.co.za + hdengines.com","license":"product photo","engine":"J08E 7.7L inline-6 diesel 260-350PS, turbo intercooler","electrical":"ECU J08E, harness heavy-duty, relay box"},
+    {"tipe":"bus","nama":"Mercedes OH 1626 OM906LA 6.4L","files":["bus.jpg"],"source":"machineryandtruckparts.com OM906LA + adelmans.com","license":"product photo","engine":"OM906LA 6.4L inline-6 280HP, turbo intercooler","electrical":"MR/PLD ECU, 24V system, CAN harness"},
+    {"tipe":"ambulance","nama":"Toyota HiAce 2TR-FE 2.7 bensin","files":["ambulance.jpg","ambulance-2.jpg"],"source":"ebay 274923522666 + autopartswd.com","license":"product photo","engine":"2TR-FE 2.7 Dual VVT-i 160PS, RWD HiAce","electrical":"ECU 2TR, harness + tambahan sirine B1215, relay darurat, aki ganda ambulance"},
+    {"tipe":"angkot","nama":"Suzuki Carry Futura G15A 1.5","files":["angkot.jpg"],"source":"oto.com + wikipedia Carry_1.5_Futura.jpg","license":"CC product photo","engine":"G15A 1.5 karbu/EFI 73PS, RWD pickup/angkot","electrical":"Harness angkot rentan putus U0155, IPC, kabel pintu geser, aki 12V"}
+  ]
+}
