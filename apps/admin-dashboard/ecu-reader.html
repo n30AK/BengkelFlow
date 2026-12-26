@@ -53,7 +53,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#020617;color:#e2e8f0}
 <div class="top">
   <div>
     <h1>🔌 <span>BengkelFlow</span> — ECU Reader Multi-Brand (ELM327 Full UDS)</h1>
-    <small>16 tipe (14 lama + Alphard/Alphard Hybrid) · Baca semua data ECU → Reset/Setting menu ECU · Hybrid/EV HV deepening · ELM327 Bluetooth SPP</small>
+    <small>16 tipe · SEMUA SKENARIO: engine, turbo, EGR, injector, radiator, battery, HV, siren, harness, lampu/AFS + Alphard — ELM327 Full UDS 0x10/0x22/0x2E/0x31/0x14/0x27</small>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <span id="connBadge" class="badge b-warn">● ELM327 Demo (no dongle)</span>
@@ -155,8 +155,9 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#020617;color:#e2e8f0}
   <!-- CUSTOM Alphard lamp -->
   <div class="tab" id="tab-custom">
     <div class="card">
-      <h2>💡 Setting Menu ECU — Contoh: Alphard Ganti Lampu Halogen → LED AFS</h2>
-      <p style="font-size:.78rem;color:#cbd5e1">Kasus nyata: Alphard 2.5 G pasang lampu LED baru tidak nyala karena <b>BCM masih HALOGEN</b> → DTC <code>B1244</code>. Harus tulis BCM via UDS: <code>10 03 → 27 01 → 27 02 → 2E F121 01 → 31 02 02 → 11 01</code>. Tanpa ini AFS leveling juga error <code>B1273</code>.</p>
+      <h2>🔧 Setting & Routine ECU — Semua Skenario (16 tipe, bukan hanya lampu)</h2>
+      <p style="font-size:.78rem;color:#cbd5e1">Pilih skenario sesuai tipe: <b>Alphard lampu</b> (<code>B1244</code> → BCM 750), <b>Turbo (P0299)</b> → ECM, <b>EGR/DPF (P0401)</b> → routine regen, <b>HV (P0A80)</b> → balancing, <b>Siren B1215</b>, <b>Harness U0155</b>, <b>AFS B1273</b>, dll. Alur umum: <code>10 03 → 27 01 → 27 02 → 2E/31 → 11</code>. Contoh lampu Alphard tetap sebagai salah satu skenario di bawah.</p>
+      <div id="scenarioList" style="margin:8px 0"></div>
       <div class="kv" style="margin-top:10px">
         <div class="k">Kendaraan</div><div class="v" id="customVeh">—</div>
         <div class="k">ECU Target</div><div class="v"><code>BCM 750/758</code> + <code>AFS 7A0/7A8</code> (CAN 500k)</div>
@@ -200,20 +201,22 @@ const VIN_MAP={
   'mobil-bensin':'MRHGM2650NP100001','mobil-diesel':'MHFJW8EM3N100002','mobil-hybrid':'MRGAY3GS0P100030','mobil-listrik':'MLAAH81WCPP100010','suv':'MRHFC1F30NP100012','mpv':'MHKW5JA1WPP100013','alphard':'MRGAY3GS0P100030','alphard-hybrid':'MRGAY3GS0H100032','motor':'MH3SG6510NP100014','motor-listrik':'MBYSE11E0PP100018','pickup':'MHFKB8CD3N100019','truk-ringan':'MHFYZ59H2N100021','truk-berat':'MHFYZ59H2N100023','bus':'NMB382200PP100024','ambulance':'MRHEY59G0P100025','angkot':'MHYES59F4P100027',
 };
 const ECU_PROFILE={
-  'mobil-bensin':{proto:'CAN 11bit 500k', ecu:'ECM 7E0/7E8 · BCM 750/758', layanan:'0x10,0x22,0x2E,0x31,0x14,0x27', note:'Bensin: misfire, catalyst'},
-  'mobil-diesel':{proto:'CAN 500k', ecu:'ECM-D 7E0 · DPF/EGR', layanan:'0x22,0x31,0x14', note:'Rail, turbo, DPF regen'},
-  'mobil-hybrid':{proto:'CAN 500k', ecu:'ECM · HV ECU 7E2/7EA · Battery ECU', layanan:'0x22,0x31', note:'HV 201.6V'},
-  'mobil-listrik':{proto:'CAN-FD 500k/2M', ecu:'EV ECU 7E2 · BMS 7E3 · OBC', layanan:'0x22,0x31', note:'LFP 17-58kWh 800V'},
-  'alphard':{proto:'CAN 500k', ecu:'ECM 7E0 · BCM 750/758 · AFS 7A0', layanan:'0x10,0x22,0x2E,0x31,0x14,0x27', note:'*** lampu: Headlight_Type HALOGEN→LED_AFS via 0x2E (butuh 0x27)'},
-  'alphard-hybrid':{proto:'CAN 500k', ecu:'ECM-HV 7E0 · HV ECU 7E2 · BCM 750/758', layanan:'0x22,0x2E,0x31', note:'AH30/40 E-Four 259V'},
-  'motor':{proto:'K-Line/CAN 250k', ecu:'ECM 7E0', layanan:'0x22,0x14', note:'FI'},
-  'motor-listrik':{proto:'CAN 250k', ecu:'EV-C 7E2', layanan:'0x22', note:'Gesits'},
-  'pickup':{proto:'CAN 500k', ecu:'ECM 7E0', layanan:'0x22,0x31', note:'Hilux'},
-  'truk-ringan':{proto:'CAN 250k J1939', ecu:'ECM 18DAF1DB', layanan:'0x22,0x31', note:'N04C'},
-  'truk-berat':{proto:'CAN 250k J1939', ecu:'ECM 18DAF1DB', layanan:'0x22,0x31,0x14', note:'J08E'},
-  'bus':{proto:'CAN 250k', ecu:'ECM PLD/MR', layanan:'0x22,0x31', note:'OM906'},
-  'ambulance':{proto:'CAN 500k', ecu:'BCM 750/758 + siren', layanan:'0x22,0x2E,0x31', note:'B1215'},
-  'angkot':{proto:'CAN 500k', ecu:'ECM 7E0', layanan:'0x22', note:'G15A'},
+  'mobil-bensin':{proto:'CAN 11bit 500k', ecu:'ECM 7E0/7E8 · BCM 750/758 · ABS 7B0', layanan:'0x10,0x22,0x2E,0x31,0x14,0x27', note:'P0300 misfire, P0171 lean, P0420 catalyst, P1604 — BCM custom'},
+  'mobil-diesel':{proto:'CAN 500k', ecu:'ECM-D 7E0 · DPF 7E4 · EGR 7E5', layanan:'0x10,0x22,0x2E,0x31,0x14,0x27', note:'P0299 turbo, P0087 rail, P0400 EGR, P0118 ECT — DPF regen 31, turbo learn'},
+  'mobil-hybrid':{proto:'CAN 500k', ecu:'ECM · HV ECU 7E2/7EA · Battery 7E3', layanan:'0x22,0x31,0x14', note:'P0A80 HV, P1A15 BMS — SOC/SOH 201.6V'},
+  'mobil-listrik':{proto:'CAN-FD 500k/2M', ecu:'EV ECU 7E2 · BMS 7E3 · OBC', layanan:'0x22,0x31,0x14', note:'P0A80, HV 115/352V 800V, OBC V2L'},
+  'suv':{proto:'CAN 500k', ecu:'ECM 7E0 · BCM 750 · AFS 7A0', layanan:'0x22,0x2E,0x31,0x14', note:'P0300, AFS, turbo boost'},
+  'mpv':{proto:'CAN 500k', ecu:'ECM 7E0 · BCM 750', layanan:'0x22,0x2E,0x14', note:'P0300, P0118 — BCM door/light'},
+  'alphard':{proto:'CAN 500k', ecu:'ECM 7E0 · BCM 750/758 · AFS 7A0', layanan:'0x10,0x22,0x2E,0x31,0x14,0x27', note:'Semua skenario + B1244/B1273 lampu Headlight_Type HALOGEN→LED_AFS via 2E (27)'},
+  'alphard-hybrid':{proto:'CAN 500k', ecu:'ECM-HV 7E0 · HV ECU 7E2 · BCM 750/758', layanan:'0x22,0x2E,0x31', note:'AH30/40 E-Four 259V + BCM lampu + HV P0A7F'},
+  'motor':{proto:'K-Line/CAN 250k', ecu:'ECM 7E0', layanan:'0x22,0x14,0x2E', note:'P0335 CKP, P0507 idle — throttle learn'},
+  'motor-listrik':{proto:'CAN 250k', ecu:'EV-C 7E2 · BMS', layanan:'0x22,0x31', note:'P0A80 Gesits SOC'},
+  'pickup':{proto:'CAN 500k', ecu:'ECM 7E0 · DPF', layanan:'0x22,0x31,0x14', note:'P0401 EGR, P0087 rail, DPF regen'},
+  'truk-ringan':{proto:'CAN 250k J1939', ecu:'ECM 18DAF1DB · ACM', layanan:'0x10,0x22,0x31,0x14,0x27', note:'P0620 alternator, P0299 turbo — test'},
+  'truk-berat':{proto:'CAN 250k J1939', ecu:'ECM 18DAF1DB · DPF', layanan:'0x22,0x31,0x14', note:'P0401, P0299, P0087 — DPF, injector coding'},
+  'bus':{proto:'CAN 250k J1939', ecu:'ECM PLD/MR', layanan:'0x22,0x31,0x14', note:'P0401, P0118, U0129 brake'},
+  'ambulance':{proto:'CAN 500k', ecu:'ECM 7E0 · BCM 750/758 · Siren', layanan:'0x22,0x2E,0x31,0x14', note:'B1215 siren + BCM'},
+  'angkot':{proto:'CAN 500k', ecu:'ECM 7E0 · BCM · IPC', layanan:'0x22,0x2E,0x14', note:'U0155 IPC harness pintu geser'},
 };
 const HV_SEED={
   'mobil-hybrid':{soc:68.5,soh:92,voltage:201.6,current:12.3,tmax:38.2,tmin:32.1,delta:18,cycles:142,kwh:1.6},
@@ -222,7 +225,7 @@ const HV_SEED={
   'suv-listrik':{soc:62.3,soh:89,voltage:352.8,current:-45.2,tmax:41.2,tmin:31,delta:38,cycles:98,kwh:58}, // Ioniq
 };
 const DTC_POOL={
-  'mobil-bensin':['P0300','P0171','P0420'],'mobil-diesel':['P0299','P0087','P0401'],'mobil-hybrid':['P0A80','P1A15'],'mobil-listrik':['P0A80','P0562'],'alphard':['B1244','B1273','P0300'],'alphard-hybrid':['B1244','P0A7F','P0A80'], 'ambulance':['B1215','P0562'],'angkot':['U0155','P0562'],
+  'mobil-bensin':['P0300','P0171','P0420','P0442','P1604'],'mobil-diesel':['P0299','P0087','P0401','P0118','U0100'],'mobil-hybrid':['P0A80','P0A7F','P1A15','P0300'],'mobil-listrik':['P0A80','P0A7F','P0562','U0100'],'suv':['P0300','P0171','B1244'],'mpv':['P0300','P0118','U0155'],'alphard':['B1244','B1273','P0300','C1201'],'alphard-hybrid':['B1244','P0A7F','P0A80','P1A15','C1201'], 'motor':['P0335','P0340','P0507','P0131'],'motor-listrik':['P0A80','P1A15'],'pickup':['P0401','P0087','P0118'],'truk-ringan':['P0620','P0563','P0299'],'truk-berat':['P0401','P0299','P0087','C1201'],'bus':['P0401','P0118','U0129'],'ambulance':['B1215','P0562','P0300','U0155'],'angkot':['U0155','P0562','P0171','P0335'],
 };
 
 let tipeCur='alphard', isDemo=true;
@@ -242,8 +245,31 @@ function refreshVeh(){
   document.getElementById('dtcCount').textContent='0 DTC';
   document.getElementById('dtcCount').className='badge b-ok';
 }
-selVeh.addEventListener('change',e=>{tipeCur=e.target.value; refreshVeh(); log(`[ECU] Ganti tipe → ${tipeCur} (CAN ${ECU_PROFILE[tipeCur]?.proto})`);});
-refreshVeh();
+// Full scenario matrix per tipe (semua hal aplikasi: engine, turbo, EGR, injector, radiator, HV, siren, harness, lampu/AFS)
+const SCENARIO_MAP={
+  'mobil-bensin':[{dtc:'P0300',ecu:'ECM 7E0',param:'Misfire',layanan:'0x31 Idle Learn'},{dtc:'P0420',ecu:'ECM',param:'Catalyst',layanan:'0x31'},{dtc:'P0442',ecu:'ECM',param:'EVAP',layanan:'0x31'}],
+  'mobil-diesel':[{dtc:'P0299',ecu:'ECM-D',param:'Turbo VNT Learn',layanan:'0x31'},{dtc:'P0401',ecu:'EGR',param:'EGR Learn + DPF Regen',layanan:'0x31 01'},{dtc:'P0118',ecu:'ECM',param:'ECT Radiator',layanan:'0x22'}],
+  'mobil-hybrid':[{dtc:'P0A80',ecu:'HV ECU 7E2',param:'HV Balancing',layanan:'0x31 0203'},{dtc:'P1A15',ecu:'BMS',param:'BMS Reset',layanan:'0x31'}],
+  'mobil-listrik':[{dtc:'P0A80',ecu:'BMS 7E3',param:'HV SOC Calib',layanan:'0x31'},{dtc:'U0100',ecu:'CAN',param:'CAN Lost',layanan:'0x22'}],
+  'alphard':[{dtc:'B1244',ecu:'BCM 750/758',param:'Headlight_Type HALOGEN→LED_AFS',layanan:'0x27+0x2E F121'},{dtc:'B1273',ecu:'AFS 7A0',param:'AFS Leveling Init',layanan:'0x31 02 02'},{dtc:'P0300',ecu:'ECM',param:'Engine Misfire',layanan:'0x31'}],
+  'alphard-hybrid':[{dtc:'B1244',ecu:'BCM 750',param:'Headlight_Type',layanan:'0x27+0x2E'},{dtc:'P0A7F',ecu:'HV ECU 7E2',param:'HV SOH 71% Balancing',layanan:'0x31'},{dtc:'C1201',ecu:'ABS',param:'ABS Comm',layanan:'0x22'}],
+  'motor':[{dtc:'P0507',ecu:'ECM',param:'Idle Learn',layanan:'0x31'},{dtc:'P0335',ecu:'ECM',param:'CKP Sensor',layanan:'0x22'}],
+  'motor-listrik':[{dtc:'P0A80',ecu:'EV-C',param:'Controller Reset',layanan:'0x31'}],
+  'truk-ringan':[{dtc:'P0620',ecu:'ECM 18DAF1DB',param:'Alternator Test',layanan:'0x31 0201'},{dtc:'P0299',ecu:'ECM',param:'Turbo Learn',layanan:'0x31'}],
+  'truk-berat':[{dtc:'P0401',ecu:'DPF',param:'DPF Regen',layanan:'0x31'},{dtc:'P0087',ecu:'ECM',param:'Injector Coding',layanan:'0x2E'}],
+  'bus':[{dtc:'P0401',ecu:'DPF',param:'DPF Regen',layanan:'0x31'},{dtc:'U0129',ecu:'Brake ECU',param:'CAN Brake Lost',layanan:'0x22'}],
+  'ambulance':[{dtc:'B1215',ecu:'BCM Siren',param:'Siren Relay Test',layanan:'0x31'},{dtc:'U0155',ecu:'IPC',param:'Harness',layanan:'0x14 clear'}],
+  'angkot':[{dtc:'U0155',ecu:'IPC',param:'Harness Pintu Geser',layanan:'0x22+0x14'}],
+};
+function renderScenarios(){
+  const list=SCENARIO_MAP[tipeCur]||[];
+  const el=document.getElementById('scenarioList');
+  if(!el) return;
+  if(!list.length){ el.innerHTML='<span style="color:#64748b;font-size:.78rem">Pilih tipe lain untuk lihat skenario spesifik ECU.</span>'; return; }
+  el.innerHTML='<div style="display:flex;gap:6px;flex-wrap:wrap">'+list.map(s=>`<span class="chip c-warn" style="cursor:pointer" onclick="document.getElementById('selLamp')?.scrollIntoView({behavior:'smooth'}); log('Skenario ${s.dtc}: ${s.param} @ ${s.ecu} — ${s.layanan}'); ">${s.dtc} → ${s.param}</span>`).join('')+'</div><div style="font-size:.72rem;color:#64748b;margin-top:4px">Klik chip untuk log simulasi — untuk Alphard lampu gunakan form di bawah, untuk lainnya kelola via tombol routine/BCM di bawah.</div>';
+}
+selVeh.addEventListener('change',e=>{tipeCur=e.target.value; refreshVeh(); renderScenarios(); renderScenarios(); log(`[ECU] Ganti tipe → ${tipeCur} (CAN ${ECU_PROFILE[tipeCur]?.proto})`);});
+refreshVeh(); renderScenarios();
 
 // Tabs
 document.querySelectorAll('.tabs button').forEach(b=> b.addEventListener('click',()=>{

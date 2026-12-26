@@ -127,23 +127,30 @@ const DTC_CATALOG = {
   'B1244': { komponen: 'light', skenario: 'Light Control ECU Mismatch', diagnostik: 'Alphard: tipe lampu tidak sesuai setting BCM — ganti halogen→LED perlu 0x2E. AFS leveling belum init.', modul: 'electrical' },
   'B1273': { komponen: 'afs', skenario: 'AFS Leveling Fault', diagnostik: 'Alphard AFS leveling belum kalibrasi setelah ganti lampu.', modul: 'electrical' },
   'P0A7F': { komponen: 'battery-hv', skenario: 'HV Battery Deterioration', diagnostik: 'Alphard Hybrid HV SOH <70%.', modul: 'electrical' },
+  'C1201': { komponen: 'abs', skenario: 'ABS Fault', diagnostik: 'ECU engine komunikasi ke ABS/ESP terputus.', modul: 'electrical' },
+  'U0100': { komponen: 'can', skenario: 'Lost Comm ECM', diagnostik: 'CAN komunikasi ECM hilang — cek harness CAN.', modul: 'electrical' },
+  'U0129': { komponen: 'can', skenario: 'Lost Comm Brake ECU', diagnostik: 'Komunikasi Brake ECU hilang.', modul: 'electrical' },
+  'P1604': { komponen: 'ecu', skenario: 'ECM Startability', diagnostik: 'ECM tidak bisa start — cek immo/baterai.', modul: 'electrical' },
 };
 
-// ECU capabilities per tipe (ELM327 multi-brand Full UDS) — 16 tipe
+// ECU capabilities per TIPE — full multi-brand Full UDS, semua skenario aplikasi (engine, turbo, EGR, injector, radiator, battery, HV, siren, harness, light/AFS)
 const ECU_PROFILE = {
-  'mobil-bensin': { protokol:'CAN 11bit 500k', ecu:['ECM 7E0/7E8','BCM 750/758'], layanan:['0x10','0x22','0x2E','0x31','0x14','0x27'], note:'BCM lampu customize butuh SecurityAccess 0x27' },
-  'mobil-diesel': { protokol:'CAN 500k', ecu:['ECM-D 7E0','DPF/EGR'], layanan:['0x10','0x22','0x2E','0x31','0x14','0x27'], note:'Rail pressure, turbo VNT, DPF regen' },
-  'mobil-hybrid': { protokol:'CAN 500k', ecu:['ECM','HV ECU 7E2/7EA','Battery ECU'], layanan:['0x22','0x31'], note:'HV 201.6V' },
-  'mobil-listrik': { protokol:'CAN-FD 500k/2M', ecu:['EV ECU 7E2','BMS 7E3','OBC'], layanan:['0x22','0x31'], note:'LFP 17-77kWh 800V' },
-  'alphard': { protokol:'CAN 500k', ecu:['ECM 7E0','BCM 750/758','AFS 7A0'], layanan:['0x10','0x22','0x2E','0x31','0x14','0x27'], note:'*** Alphard lampu: Headlight_Type HALOGEN→LED_AFS via 0x2E (butuh 0x27), AFS leveling init 0x31' },
-  'alphard-hybrid': { protokol:'CAN 500k', ecu:['ECM-HV 7E0','HV ECU 7E2','BCM 750/758'], layanan:['0x22','0x2E','0x31'], note:'AH30/40 E-Four 259V + BCM lampu' },
-  'motor': { protokol:'K-Line/CAN 250k', ecu:['ECM 7E0'], layanan:['0x22','0x14'], note:'Yamaha FI' },
-  'motor-listrik': { protokol:'CAN 250k', ecu:['EV-C 7E2'], layanan:['0x22'], note:'Gesits controller' },
-  'truk-ringan': { protokol:'CAN 250k J1939', ecu:['ECM 18DAF1DB'], layanan:['0x22','0x31'], note:'Hino N04C' },
-  'truk-berat': { protokol:'CAN 250k J1939', ecu:['ECM 18DAF1DB'], layanan:['0x22','0x31','0x14'], note:'J08E' },
-  'bus': { protokol:'CAN 250k', ecu:['ECM PLD/MR'], layanan:['0x22','0x31'], note:'OM906' },
-  'ambulance': { protokol:'CAN 500k', ecu:['BCM 750/758 (+siren)'], layanan:['0x22','0x2E','0x31'], note:'Full BCM + siren B1215' },
-  'angkot': { protokol:'CAN 500k', ecu:['ECM 7E0'], layanan:['0x22'], note:'G15A simple' },
+  'mobil-bensin': { protokol:'CAN 11bit 500k', ecu:['ECM 7E0/7E8','BCM 750/758','ABS 7B0'], layanan:['0x10','0x22','0x2E','0x31','0x14','0x27'], note:'Skema: P0300 misfire, P0171 lean, P0420 catalyst, P0442 EVAP, P0507 idle, P1604 start, U0100 CAN — BCM untuk lampu/custom' },
+  'mobil-diesel': { protokol:'CAN 500k', ecu:['ECM-D 7E0/7E8','DPF 7E4','EGR 7E5'], layanan:['0x10','0x22','0x2E','0x31','0x14','0x27'], note:'Skema: P0299 turbo, P0087 rail, P0400/0401 EGR, P0117/0118 ECT — Routine DPF regen 0x31, turbo learn, EGR learn' },
+  'mobil-hybrid': { protokol:'CAN 500k', ecu:['ECM 7E0','HV ECU 7E2/7EA','Battery ECU 7E3','BCM 750'], layanan:['0x10','0x22','0x31','0x14','0x27'], note:'Skema: P0A80/P0A7F HV, P1A15 BMS, P0300 engine — HV SOC/SOH 201.6V via 22 FEC0/FEC1, balancing 31 0203' },
+  'mobil-listrik': { protokol:'CAN-FD 500k/2M', ecu:['EV ECU 7E2/7EA','BMS 7E3/7EB','OBC 7E4','BCM 750'], layanan:['0x10','0x22','0x2E','0x31','0x14'], note:'Skema: P0A80/P0562 HV, P1A15 — HV 115V/352V 800V, SOC/SOH, cell delta, OBC V2L' },
+  'suv': { protokol:'CAN 500k', ecu:['ECM 7E0','BCM 750','AFS 7A0'], layanan:['0x22','0x2E','0x31','0x14'], note:'CR-V: P0300, P0171, P0420 — AFS leveling, turbo boost' },
+  'mpv': { protokol:'CAN 500k', ecu:['ECM 7E0','BCM 750'], layanan:['0x22','0x2E','0x14'], note:'Xpander: P0300, P0118 — BCM custom door/light' },
+  'alphard': { protokol:'CAN 500k', ecu:['ECM 7E0/7E8','BCM 750/758','AFS 7A0/7A8','HVAC 7B0'], layanan:['0x10','0x22','0x2E','0x31','0x14','0x27'], note:'ALPHARD FOKUS TAPI BUKAN HANYA LAMPU: P0300, B1244/B1273 lampu+AFS, plus semua skenario umum — Headlight_Type HALOGEN→LED_AFS via 2E (27), DRL, welcome, leveling 31 02 02' },
+  'alphard-hybrid': { protokol:'CAN 500k', ecu:['ECM-HV 7E0','HV ECU 7E2/7EA','BMS 7E3','BCM 750/758','AFS 7A0'], layanan:['0x10','0x22','0x2E','0x31','0x14','0x27'], note:'AH30/40 E-Four 259V 6.5kWh — semua skenario alphard + HV P0A7F/P0A80 balancing/reset' },
+  'motor': { protokol:'K-Line/CAN 250k', ecu:['ECM 7E0/7E8','BCM'], layanan:['0x10','0x22','0x14','0x2E'], note:'NMAX: P0335 CKP, P0340 CMP, P0507 idle, P0131 O2 — throttle learn' },
+  'motor-listrik': { protokol:'CAN 250k', ecu:['EV-C 7E2/7EA','BMS'], layanan:['0x22','0x31'], note:'Gesits: P0A80 controller, SOC, balancing, 2×1.5kWh swap' },
+  'pickup': { protokol:'CAN 500k', ecu:['ECM 7E0','DPF'], layanan:['0x22','0x31','0x14'], note:'Hilux 2GD: P0401 EGR, P0087 rail, DPF regen' },
+  'truk-ringan': { protokol:'CAN 250k J1939 UDS', ecu:['ECM 18DAF1DB','ACM 18DAF1E0'], layanan:['0x10','0x22','0x31','0x14','0x27'], note:'Dutro N04C: P0620 alternator, P0563 voltage, P0299 turbo — alternator test, turbo learn' },
+  'truk-berat': { protokol:'CAN 250k J1939', ecu:['ECM 18DAF1DB','ACM','DPF'], layanan:['0x22','0x31','0x14'], note:'J08E: P0401 EGR, P0299, P0087 — DPF, injector coding, turbo' },
+  'bus': { protokol:'CAN 250k J1939', ecu:['ECM PLD/MR 18DAF1DB','BCM'], layanan:['0x22','0x31','0x14'], note:'OM906LA: P0401, P0118, U0129 brake comm — PLD routine' },
+  'ambulance': { protokol:'CAN 500k', ecu:['ECM 7E0','BCM 750/758','Siren Relay'], layanan:['0x22','0x2E','0x31','0x14'], note:'HiAce: B1215 siren relay + full BCM custom + 2TR engine' },
+  'angkot': { protokol:'CAN 500k', ecu:['ECM 7E0','BCM','IPC U0155'], layanan:['0x22','0x2E','0x14'], note:'Carry G15A: U0155 IPC lost (harness pintu geser), P0562, P0171' },
 };
 
 // HV battery seed untuk hybrid/EV (deepening)
@@ -155,11 +162,23 @@ const HV_BATTERY_SEED = {
   'v11': { soc:62.3, soh:89.0, v:352.8, a:-45.2, tmax:41.2, tmin:31.0, delta:38, cycles:98, kwh:58.0, health:'perhatian' },
 };
 
-// Alphard lamp customization jobs (BCM)
-const ALPHARD_LAMP_JOBS = [
-  { id:'lc1', kendaraanId:'v29', ecu:'BCM 750/758', param:'Headlight_Type', sebelum:'HALOGEN', sesudah:'LED_AFS', status:'pending', note:'Ganti lampu halogen→LED AFS, perlu 0x27 SecurityAccess + 0x2E Write + AFS 0x31 init. B1244 akan hilang setelah setting.' },
-  { id:'lc2', kendaraanId:'v30', ecu:'BCM 750/758', param:'DRL_Enable', sebelum:'OFF', sesudah:'ON', status:'pending', note:'Aktifkan DRL via BCM custom.' },
+// ECU Customization & Routine jobs — semua skenario aplikasi, 16 tipe (bukan hanya lampu)
+// Tiap job mirip perbaikan: bisa baca DTC → lakukan routine/customization → verifikasi
+const ECU_JOBS = [
+  // Alphard lampu (contoh awal, tetap ada)
+  { id:'lc1', kendaraanId:'v29', tipe:'alphard', ecu:'BCM 750/758', param:'Headlight_Type', sebelum:'HALOGEN', sesudah:'LED_AFS', dtc:'B1244', layanan:'0x27+0x2E', status:'pending', note:'Alphard G: halogen→LED AFS, butuh 27+2E F121 + AFS 31 02 02. B1244 hilang setelah.' },
+  { id:'lc2', kendaraanId:'v30', tipe:'alphard', ecu:'BCM 750/758', param:'DRL_Enable', sebelum:'OFF', sesudah:'ON', dtc:'—', layanan:'0x2E', status:'pending', note:'Aktifkan DRL via BCM.' },
+  // Multi-brand full scenarios
+  { id:'j3', kendaraanId:'v21', tipe:'truk-ringan', ecu:'ECM 18DAF1DB', param:'Alternator_Test', sebelum:'FAIL', sesudah:'PASS', dtc:'P0620', layanan:'0x31', status:'pending', note:'Hino Dutro: alternator 11.8V → routine alternator test 0x31 0201.' },
+  { id:'j4', kendaraanId:'v6', tipe:'mobil-diesel', ecu:'ECM-D 7E0', param:'DPF_Regeneration', sebelum:'CLOGGED', sesudah:'REGENERATED', dtc:'P0401', layanan:'0x31', status:'pending', note:'Innova Diesel: DPF clogged + EGR — routine 31 01 DPF.' },
+  { id:'j5', kendaraanId:'v9', tipe:'mobil-hybrid', ecu:'HV ECU 7E2', param:'HV_Balancing', sebelum:'DELTA 85mV', sesudah:'DELTA 18mV', dtc:'P0A80', layanan:'0x31 0203', status:'pending', note:'Prius: cell delta tinggi → balancing routine.' },
+  { id:'j6', kendaraanId:'v25', tipe:'ambulance', ecu:'BCM 750/758', param:'Siren_Relay_Test', sebelum:'OPEN', sesudah:'CLOSED', dtc:'B1215', layanan:'0x31', status:'pending', note:'HiAce Ambulance: siren relay putus — activation test 0x31.' },
+  { id:'j7', kendaraanId:'v27', tipe:'angkot', ecu:'IPC', param:'Harness_Repair', sebelum:'U0155', sesudah:'OK', dtc:'U0155', layanan:'0x22+0x14', status:'pending', note:'Carry Angkot: U0155 IPC lost — cek harness pintu geser, clear DTC 0x14.' },
+  { id:'j8', kendaraanId:'v11', tipe:'mobil-listrik', ecu:'BMS 7E3', param:'SOC_Calibration', sebelum:'62% drift', sesudah:'84% calibrated', dtc:'P0562', layanan:'0x31', status:'pending', note:'Ioniq 5: SOC calibration + cell delta check.' },
+  { id:'j9', kendaraanId:'v14', tipe:'motor', ecu:'ECM 7E0', param:'Idle_Learn', sebelum:'P0507', sesudah:'LEARNED', dtc:'P0507', layanan:'0x31', status:'pending', note:'NMAX VVA: idle tinggi → throttle learn routine.' },
 ];
+const ALPHARD_LAMP_JOBS = ECU_JOBS.filter(j=> j.param.includes('Headlight')||j.param.includes('DRL')); // compat
+
 
 // Engine vs Electrical trace path (untuk animasi real-time)
 const TRACE_PATH = {
