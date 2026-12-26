@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BengkelFlow — 3D Realistis per Kendaraan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#020617;color:#e2e8f0}
+.top{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:1.25rem;color:#fbbf24}
+.top h1 span{color:#38bdf8}
+.badge{padding:4px 10px;border-radius:20px;font-size:.7rem;font-weight:800;border:1px solid}
+.badge-sim{background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.35);color:#38bdf8}
+.controls{max-width:1280px;margin:8px auto;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.controls label{font-size:.68rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;font-weight:700;display:block;margin-bottom:4px}
+.controls select,.controls button{padding:9px 12px;border-radius:9px;border:1px solid #334155;background:#0f172a;color:#e2e8f0}
+.controls button{background:#0284c7;color:#fff;font-weight:800;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:12px 20px}
+.viewer{position:relative;height:62vh;min-height:420px;background:#05080f;border:1px solid #1e293b;border-radius:14px;overflow:hidden}
+.viewer canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(2,6,23,.7);padding:6px 12px;border-radius:20px;font-size:.7rem;color:#94a3b8;pointer-events:none}
+.tooltip{position:absolute;display:none;background:#0f172a;border:1px solid #38bdf8;padding:8px 10px;border-radius:8px;font-size:.8rem;max-width:260px;pointer-events:none;z-index:5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.viewer{height:52vh}}
+.panel{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px}
+.panel h2{font-size:.95rem;color:#38bdf8;margin-bottom:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px 12px;text-align:center;min-width:90px}
+.chip .l{font-size:.65rem;color:#94a3b8;text-transform:uppercase}
+.chip .v{font-size:1.2rem;font-weight:800;color:#38bdf8}
+.chip .u{font-size:.7rem;color:#64748b}
+</style>
+<script async src="https://unpkg.com/es-module-shims@1.8.0/dist/es-module-shims.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div class="top">
+  <h1>🎮 <span>BengkelFlow</span> — 3D Realistis</h1>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span class="badge badge-sim">REAL 3D · per-kendaraan · kap tembus pandang</span>
+    <a href="auto-trace.html" style="color:#fbbf24;font-size:.8rem">🔍 Auto Trace →</a>
+    <a href="../../apps/admin-dashboard/index.html" style="color:#94a3b8;font-size:.8rem">← Dashboard</a>
+  </div>
+</div>
+<div class="controls">
+  <div><label>Kendaraan (14 tipe)</label><select id="selVeh"></select></div>
+  <div><label>Skenario</label><select id="selScen"></select></div>
+  <div><label>&nbsp;</label><button id="btnReset">↺ Reset</button></div>
+  <div style="margin-left:auto"><span id="badgeStatus" class="badge" style="background:#14532d;color:#22c55e;border-color:#22c55e">✅ Normal</span></div>
+</div>
+<div class="wrap">
+  <div class="viewer" id="viewer">
+    <div class="tooltip" id="tooltip"></div>
+    <div class="hint">Drag = rotasi · Scroll = zoom · Klik modul mesin (merah = bermasalah) → buka detail</div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="grid2">
+    <div class="panel"><h2>🩺 Diagnosis</h2><div id="diag"></div><div id="dtc" style="margin-top:8px;color:#fbbf24;font-size:.85rem"></div></div>
+    <div class="panel"><h2>🧰 Perbaikan</h2><ul id="repairList" style="list-style:none"></ul><button id="btnFix" style="margin-top:10px;background:#16a34a;color:#fff;border:none;padding:10px 16px;border-radius:9px;font-weight:800;cursor:pointer;width:100%">✅ Perbaiki & Verifikasi</button><div id="result" style="margin-top:10px"></div></div>
+  </div>
+  <p style="text-align:center;color:#64748b;font-size:.72rem;margin-top:14px">Kap mesin 30% transparan — mesin di dalam terlihat. Klik alternator/radiator/ECU/injektor/turbo → buka <code>component.html</code>. Model per-kendaraan: Ambulance HiAce putih-merah sirine, Angkot kuning-hijau pintu geser, Avanza silver, Hino putih bak abu.</p>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const VEHICLES={
+ 0:{name:"Toyota Avanza 1.5 G",tipe:"mobil-bensin",icon:"🚗"},
+ 1:{name:"Honda Civic Turbo",tipe:"mobil-bensin",icon:"🚗"},
+ 2:{name:"Toyota HiAce Ambulance",tipe:"ambulance",icon:"🚑"},
+ 3:{name:"Suzuki Carry Angkot",tipe:"angkot",icon:"🚐"},
+ 4:{name:"Hino Deutro Euro4",tipe:"truk-ringan",icon:"🚚"},
+ 5:{name:"Yamaha NMAX 155",tipe:"motor",icon:"🏍️"},
+};
+const SCEN={
+ 0:{name:"Normal",fail:[],dtc:[],diag:"Semua sistem normal."},
+ 1:{name:"Alternator Rusak",fail:["alternator"],dtc:["P0620"],diag:"Alternator gagal — 11.8V, aki tidak terisi."},
+ 2:{name:"Overheat",fail:["radiator"],dtc:["P0118"],diag:"Radiator overheat 112°C."},
+ 3:{name:"Sirine Ambulance Mati",fail:["siren"],dtc:["B1215"],diag:"Sirine relay putus — darurat."},
+ 4:{name:"Harness Angkot Putus",fail:["harness"],dtc:["U0155"],diag:"Kabel angkot putus — IPC hilang."},
+ 5:{name:"Turbo Underboost",fail:["turbo"],dtc:["P0299"],diag:"Boost 1.3 bar (normal 2.2)."},
+};
+
+let vehIdx=2, scenIdx=0;
+const selVeh=document.getElementById('selVeh'), selScen=document.getElementById('selScen');
+Object.keys(VEHICLES).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=VEHICLES[k].icon+" "+VEHICLES[k].name; selVeh.appendChild(o);});
+Object.keys(SCEN).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=SCEN[k].name; selScen.appendChild(o);});
+selVeh.value=vehIdx; selScen.value=scenIdx;
+
+// THREE setup
+const viewer=document.getElementById('viewer');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x05080f);
+const camera=new THREE.PerspectiveCamera(48, viewer.clientWidth/viewer.clientHeight, 0.1, 100);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(viewer.clientWidth,viewer.clientHeight); viewer.appendChild(renderer.domElement);
+const amb=new THREE.AmbientLight(0xffffff,0.85); scene.add(amb);
+const dir=new THREE.DirectionalLight(0xffffff,0.9); dir.position.set(6,9,7); scene.add(dir);
+const fill=new THREE.DirectionalLight(0x7dd3fc,0.3); fill.position.set(-6,4,6); scene.add(fill);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(18,32), new THREE.MeshLambertMaterial({color:0x0b1220})); ground.rotation.x=-Math.PI/2; ground.position.y=-0.9; scene.add(ground);
+const grid=new THREE.GridHelper(18,18,0x1e3a5f,0x0f172a); grid.position.y=-0.89; scene.add(grid);
+
+let target=new THREE.Vector3(0,0.9,0.4), yaw=0.6, pitch=0.38, dist=8.5, dragging=false, lastX=0, lastY=0, moved=0;
+function updateCam(){ const cp=Math.cos(pitch), sp=Math.sin(pitch); camera.position.set(target.x+Math.sin(yaw)*cp*dist, target.y+sp*dist, target.z+Math.cos(yaw)*cp*dist); camera.lookAt(target); }
+updateCam();
+
+// groups
+let bodyGroup=new THREE.Group(), engineGroup=new THREE.Group();
+scene.add(bodyGroup); scene.add(engineGroup);
+const comps={}; // id -> {meshes:[], orig:[]}
+const raycaster=new THREE.Raycaster(), mouse=new THREE.Vector2();
+
+function addBox(parent, w,h,d, color, x,y,z, opac=1){
+  const mat=new THREE.MeshLambertMaterial({color:color, transparent:opac<1, opacity:opac});
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.position.set(x,y,z); parent.add(m); return m;
+}
+function addCyl(parent, r,h, color, x,y,z, rot){
+  const mat=new THREE.MeshLambertMaterial({color:color});
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16), mat);
+  m.position.set(x,y,z); if(rot) m.rotation.set(rot[0],rot[1],rot[2]); parent.add(m); return m;
+}
+function makeComp(id, builder){
+  const g=new THREE.Group(); g.userData.id=id;
+  const meshes=[];
+  const stash=(m)=>{ m.userData.compId=id; meshes.push(m); };
+  builder(g, stash);
+  engineGroup.add(g);
+  comps[id]={g, meshes, saved: meshes.map(m=> ({m, col:m.material.color.getHex(), em:m.material.emissive?m.material.emissive.getHex():0})) };
+}
+
+function buildEngine(){
+  // clear
+  engineGroup.clear(); for(let k in comps) delete comps[k];
+  // engine block
+  makeComp('engine',(g,s)=>{ const m=addBox(g,2.6,1.3,1.5,0x334155,0,0.95,0); s(m);
+    for(let i=0;i<4;i++){ const x=-0.9+i*0.6; const h=addCyl(g,0.28,0.45,0x1e293b,x,1.78,0,null); s(h); }
+  });
+  makeComp('radiator',(g,s)=>{ const m=addBox(g,1.4,0.95,0.12,0x475569,-0.85,0.85,1.15); s(m); for(let i=0;i<5;i++){ const f=addBox(g,1.3,0.03,0.14,0x94a3b8,-0.85,0.5+i*0.15,1.15); s(f);} });
+  makeComp('alternator',(g,s)=>{ const m=addCyl(g,0.32,0.44,0x94a3b8,1.7,1.45,0.85,[Math.PI/2,0,0]); s(m); });
+  makeComp('turbo',(g,s)=>{ const m=addCyl(g,0.38,0.5,0x64748b,-1.7,1.9,0.8,[Math.PI/2,0,0]); s(m); });
+  makeComp('injector',(g,s)=>{ for(let i=0;i<4;i++){ const x=-0.9+i*0.6; const j=addCyl(g,0.07,0.38,0xfbbf24,x,1.6,0.55,[0.5,0,0]); s(j);} });
+  makeComp('harness',(g,s)=>{ const m=addBox(g,0.04,0.04,1.6,0xf59e0b,0.6,1.25,0.2); s(m); });
+  makeComp('siren',(g,s)=>{ const m=addBox(g,0.4,0.2,0.4,0xef4444,0,1.7,1.2); s(m); });
+  makeComp('battery',(g,s)=>{ const m=addBox(g,0.6,0.5,0.55,0x14532d,1.9,0.68,1.0); s(m); });
+  makeComp('ecu',(g,s)=>{ const m=addBox(g,0.7,0.4,0.5,0x0f172a,2.1,1.3,0.35); s(m); });
+}
+
+function buildBody(tipe){
+  bodyGroup.clear();
+  function box(w,h,d,c,x,y,z,o=1){ return addBox(bodyGroup,w,h,d,c,x,y,z,o); }
+  function cyl(r,h,c,x,y,z,rot){ return addCyl(bodyGroup,r,h,c,x,y,z,rot); }
+  if(tipe==='ambulance'){
+    box(1.95,1.35,4.1,0xf8fafc,0,0.95,0,1);
+    box(1.85,0.55,1.15,0xef4444,0,1.45,1.05,1);
+    cyl(0.13,0.1,0xef4444,0,1.78,0.95,null);
+    box(1.55,0.85,0.04,0x7dd3fc,0,0.95,2.07,0.55);
+    box(1.55,0.65,0.04,0x7dd3fc,0,0.95,-2.07,0.55);
+    [-0.88,0.88].forEach(x=> [-1.15,1.15].forEach(z=> cyl(0.36,0.3,0x0f172a,x,0.12,z,[Math.PI/2,0,0])));
+    box(1.35,1.0,0.04,0xffffff,0,0.95,-2.1,1);
+  } else if(tipe==='angkot'){
+    box(1.65,1.18,3.05,0xfacc15,0,0.92,0,1);
+    box(1.65,0.32,2.95,0x22c55e,0,0.34,0,1);
+    box(1.45,0.65,0.04,0x7dd3fc,0,0.92,1.55,0.55);
+    box(1.35,0.55,1.35,0x7dd3fc,0,1.02,0,0.32);
+    [-0.82,0.82].forEach(x=> [-0.95,0.95].forEach(z=> cyl(0.31,0.27,0x0f172a,x,0.12,z,[Math.PI/2,0,0])));
+  } else if(tipe.includes('truk') || tipe.includes('Hino')){
+    box(1.75,1.25,1.55,0xffffff,0,1.0,1.35,1);
+    box(1.55,0.75,0.04,0x7dd3fc,0,1.0,2.15,0.55);
+    box(1.95,1.05,2.5,0x334155,0,0.95,-0.85,1);
+    [-0.88,0.88].forEach(x=> [-1.35,-0.25,1.15].forEach(z=> cyl(0.4,0.36,0x0f172a,x,0.12,z,[Math.PI/2,0,0])));
+  } else if(tipe==='motor'){
+    cyl(0.27,0.85,0x0f172a,0,0.14,0.45,[Math.PI/2,0,0]);
+    cyl(0.27,0.85,0x0f172a,0,0.14,-0.65,[Math.PI/2,0,0]);
+    box(0.48,0.48,1.35,0x1e293b,0,0.82,0,1);
+  } else {
+    box(1.72,0.88,3.5,0xe2e8f0,0,0.82,0,1);
+    box(1.58,0.62,1.35,0x0f172a,0,1.42,0.18,1);
+    box(1.5,0.52,0.04,0x7dd3fc,0,0.92,1.77,0.5);
+    box(1.5,0.52,0.04,0x7dd3fc,0,0.92,-1.77,0.5);
+    [-0.83,0.83].forEach(x=> [-1.15,1.15].forEach(z=> cyl(0.33,0.29,0x0f172a,x,0.12,z,[Math.PI/2,0,0])));
+    // kap tembus pandang agar mesin terlihat
+    box(1.48,0.03,0.85,0xcbd5e1,0,1.24,0.98,0.28);
+  }
+}
+
+function applyFail(failIds){
+  // reset
+  for(let id in comps){
+    const c=comps[id];
+    c.meshes.forEach(m=>{
+      const s=c.saved.find(x=>x.m===m);
+      if(s){ m.material.color.setHex(s.col); if(m.material.emissive) m.material.emissive.setHex(s.em); }
+    });
+  }
+  failIds.forEach(id=>{
+    const key=id.toLowerCase();
+    for(let cid in comps){
+      if(cid.includes(key) || key.includes(cid)){
+        comps[cid].meshes.forEach(m=>{ m.material.color.setHex(0x7f1d1d); if(m.material.emissive) m.material.emissive.setHex(0xef4444); });
+      }
+    }
+  });
+}
+
+function refresh(){
+  const v=VEHICLES[vehIdx], s=SCEN[scenIdx];
+  buildBody(v.tipe);
+  buildEngine();
+  applyFail(s.fail);
+  document.getElementById('badgeStatus').textContent = s.fail.length? `🔴 ${s.name}` : `✅ ${s.name}`;
+  document.getElementById('badgeStatus').style.background = s.fail.length ? '#450a0a' : '#14532d';
+  document.getElementById('badgeStatus').style.color = s.fail.length ? '#ef4444' : '#22c55e';
+  document.getElementById('badgeStatus').style.borderColor = s.fail.length ? '#ef4444' : '#22c55e';
+  document.getElementById('diag').innerHTML=`<b>${s.name}</b><br>${s.diag}<br><small style="color:#94a3b8">Kendaraan: ${v.name} (${v.tipe})</small>`;
+  document.getElementById('dtc').textContent= s.dtc.length? `DTC: ${s.dtc.join(' · ')}` : 'DTC: —';
+  const list=document.getElementById('repairList'); list.innerHTML='';
+  const repairs = s.fail.length? (s.fail.includes('siren')? ["Ganti relay sirine","Cek sekring 15A","Cek harness ambulance"] : s.fail.includes('harness')? ["Periksa harness pintu geser","Sambung kabel IPC","Cek konektor"] : ["Periksa modul","Ganti komponen","Verifikasi"]) : ["—"];
+  repairs.forEach((t,i)=>{
+    const li=document.createElement('li'); li.style.display='flex'; li.style.gap='8px'; li.style.padding='6px 0'; li.style.borderBottom='1px dashed #334155';
+    li.innerHTML=`<input type="checkbox" id="r${i}"><label for="r${i}" style="font-size:.85rem">${t}</label>`; list.appendChild(li);
+  });
+  document.getElementById('result').innerHTML='';
+  // chips
+  document.getElementById('chips').innerHTML=`<div class="chip"><div class="l">Tipe</div><div class="v" style="font-size:.9rem">${v.tipe}</div></div><div class="chip"><div class="l">Status</div><div class="v" style="font-size:.9rem">${s.fail.length?'Bermasalah':'Normal'}</div></div>`;
+}
+
+selVeh.addEventListener('change', e=>{ vehIdx=parseInt(e.target.value); refresh(); });
+selScen.addEventListener('change', e=>{ scenIdx=parseInt(e.target.value); refresh(); });
+document.getElementById('btnReset').addEventListener('click', ()=>{ scenIdx=0; selScen.value=0; refresh(); });
+document.getElementById('btnFix').addEventListener('click', ()=>{
+  const boxes=[...document.querySelectorAll('#repairList input')];
+  if(boxes.some(b=>!b.checked) && boxes.length>1){ document.getElementById('result').innerHTML='<span style="color:#f59e0b">Centang semua langkah dulu</span>'; return; }
+  applyFail([]); document.getElementById('badgeStatus').textContent='✅ Diperbaiki — normal'; document.getElementById('result').innerHTML='<span style="color:#22c55e">✔ Sistem kembali normal. Kap tembus pandang menampilkan mesin hijau.</span>';
+});
+
+// raycast klik modul -> component.html
+viewer.addEventListener('click', e=>{
+  const rect=renderer.domElement.getBoundingClientRect();
+  mouse.x=((e.clientX-rect.left)/rect.width)*2-1; mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const meshes=Object.values(comps).flatMap(c=>c.meshes);
+  const hits=raycaster.intersectObjects(meshes,false);
+  const tip=document.getElementById('tooltip');
+  if(hits.length){
+    const m=hits[0].object;
+    const cid=m.userData.compId||'engine';
+    tip.style.display='block';
+    tip.style.left=(e.clientX-rect.left+12)+'px'; tip.style.top=(e.clientY-rect.top-10)+'px';
+    tip.innerHTML=`<b style="color:#38bdf8">${cid.toUpperCase()}</b><br><span style="color:#94a3b8">Klik untuk detail blok</span>`;
+    tip.onclick=()=> window.open(`component.html?modul=${encodeURIComponent(cid)}`,'_blank');
+    setTimeout(()=> tip.style.display='none', 2200);
+  } else tip.style.display='none';
+});
+
+// drag & zoom
+viewer.addEventListener('pointerdown', e=>{ dragging=true; lastX=e.clientX; lastY=e.clientY; moved=0; viewer.setPointerCapture(e.pointerId); });
+viewer.addEventListener('pointermove', e=>{
+  if(!dragging) return;
+  const dx=e.clientX-lastX, dy=e.clientY-lastY;
+  moved+=Math.abs(dx)+Math.abs(dy);
+  yaw-=dx*0.005; pitch=Math.max(0.15,Math.min(1.1,pitch+dy*0.004));
+  lastX=e.clientX; lastY=e.clientY;
+});
+viewer.addEventListener('pointerup', ()=> dragging=false);
+viewer.addEventListener('wheel', e=>{ e.preventDefault(); dist=Math.max(4,Math.min(15,dist+e.deltaY*0.006));},{passive:false});
+window.addEventListener('resize', ()=>{ camera.aspect=viewer.clientWidth/viewer.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(viewer.clientWidth,viewer.clientHeight); });
+
+function animate(){ requestAnimationFrame(animate); updateCam(); renderer.render(scene,camera); }
+animate();
+
+// init
+const url=new URLSearchParams(location.search);
+if(url.get('tipe')){
+  const t=url.get('tipe');
+  for(let k in VEHICLES){ if(VEHICLES[k].tipe===t) vehIdx=parseInt(k); }
+  selVeh.value=vehIdx;
+}
+if(url.get('dtc')){
+  const dtc=url.get('dtc');
+  if(dtc.includes('B1215')) scenIdx=3;
+  else if(dtc.includes('U0155')) scenIdx=4;
+  else if(dtc.includes('P0620')) scenIdx=1;
+  selScen.value=scenIdx;
+}
+refresh();
+
+// animasi tracer kecil di engine
+let t=0;
+setInterval(()=>{
+  t+=0.12;
+  for(let id in comps){
+    comps[id].meshes.forEach(m=>{
+      if(m.material.emissive) m.material.emissiveIntensity=0.5+0.3*Math.sin(t);
+    });
+  }
+},80);
+</script>
+</body>
+</html>

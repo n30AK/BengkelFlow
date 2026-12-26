@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BengkelFlow — Auto Trace Real-Time (Mesin & Electrical)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#020617;color:#e2e8f0;min-height:100vh}
+a{color:#38bdf8;text-decoration:none}
+.top{max-width:1280px;margin:0 auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #1e293b}
+.top h1{font-size:1.35rem;color:#fbbf24}
+.top h1 span{color:#38bdf8}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:.72rem;font-weight:800;border:1px solid;letter-spacing:.5px}
+.badge-demo{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:#fbbf24}
+.badge-live{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.4);color:#22c55e}
+.controls{max-width:1280px;margin:16px auto;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.controls label{font-size:.7rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;font-weight:700;display:block;margin-bottom:4px}
+.controls select, .controls button{padding:10px 12px;border-radius:9px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:.9rem}
+.controls button{background:#0284c7;color:#fff;font-weight:800;cursor:pointer}
+.controls button.amber{background:#d97706}
+.controls button.green{background:#16a34a}
+.controls button:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1280px;margin:0 auto;padding:12px 20px 30px;display:grid;grid-template-columns:1.1fr 1.1fr;gap:16px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.panel{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px}
+.panel h2{font-size:1rem;color:#38bdf8;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel h2 small{color:#94a3b8;font-weight:600;font-size:.7rem;letter-spacing:.5px}
+.status{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:10px;text-align:center}
+.kpi .l{font-size:.65rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase}
+.kpi .v{font-size:1.25rem;font-weight:800;margin-top:4px}
+.kpi .u{font-size:.7rem;color:#64748b}
+.path{display:flex;flex-direction:column;gap:6px;position:relative}
+.step{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#0f172a;border:1px solid #1e293b;font-size:.86rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.step:hover{border-color:#475569;transform:translateX(2px)}
+.step.active{background:linear-gradient(90deg,#0c4a6e,#0284c7);border-color:#38bdf8;color:#fff;box-shadow:0 6px 16px rgba(56,189,248,.3)}
+.step.done{border-color:#052e16;background:#052e16}
+.step.failed{background:#450a0a;border-color:#ef4444;color:#fecaca;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 16px rgba(239,68,68,.6)}}
+.dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;background:#1e293b;border:1px solid #334155}
+.step.active .dot{background:#38bdf8;color:#020617;border-color:#38bdf8}
+.step.failed .dot{background:#ef4444;color:#fff;border-color:#ef4444}
+.name{flex:1;font-weight:700}
+.arrow{color:#475569;font-size:.7rem}
+.progress{height:6px;background:#0f172a;border-radius:6px;overflow:hidden;border:1px solid #1e293b;margin:10px 0}
+.bar{height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);width:0%;transition:width .4s}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.agent{background:#0f172a;border:1px solid #1e293b;border-left:4px solid #38bdf8;border-radius:10px;padding:10px}
+.agent .n{font-weight:800;font-size:.85rem}
+.agent .r{font-size:.68rem;color:#94a3b8;letter-spacing:.6px;text-transform:uppercase}
+.agent .t{font-size:.82rem;margin-top:6px;line-height:1.4}
+.sol{margin-top:12px;background:#0f172a;border:1px dashed #a78bfa;border-radius:10px;padding:12px;white-space:pre-wrap;font-size:.88rem;line-height:1.6}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:.72rem;color:#94a3b8}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>🔍 <span>BengkelFlow</span> — Auto Trace Real-Time</h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <span class="badge badge-demo" id="badgeMode">DEMO — simulasi ELM327</span>
+    <a href="../../apps/admin-dashboard/index.html" style="font-size:.8rem">← Dashboard</a>
+    <a href="index-3d-v2.html" id="link3d" style="font-size:.8rem">🎮 3D Realistis →</a>
+  </div>
+</div>
+
+<div class="controls">
+  <div><label>Jenis Kendaraan</label><select id="selTipe"></select></div>
+  <div><label>Contoh Nopol</label><select id="selNopol"></select></div>
+  <div><label>Aksi</label><button id="btnStart">▶️ Mulai Perunutan</button></div>
+  <div><label>&nbsp;</label><button id="btnReset" class="amber">↺ Reset</button></div>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:end">
+    <button id="btnAuto" class="green">🔁 Auto-Detect Random</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="panel" id="panelEngine">
+    <h2>🔧 Jalur Mesin <small>9 modul — klik untuk detail</small></h2>
+    <div class="status" id="liveEngine"></div>
+    <div class="progress"><div class="bar" id="barEngine"></div></div>
+    <div class="path" id="pathEngine"></div>
+    <div class="legend"><span><i style="background:#22c55e"></i> Normal</span><span><i style="background:#ef4444"></i> Bermasalah (merah)</span><span><i style="background:#38bdf8"></i> Sedang diperiksa</span></div>
+  </div>
+  <div class="panel" id="panelElec">
+    <h2>⚡ Jalur Electrical <small>9 modul — klik untuk detail</small></h2>
+    <div class="status" id="liveElec"></div>
+    <div class="progress"><div class="bar" id="barElec"></div></div>
+    <div class="path" id="pathElec"></div>
+  </div>
+</div>
+
+<div style="max-width:1280px;margin:0 auto;padding:0 20px 10px">
+  <div class="panel" id="panelResult" style="display:none"></div>
+</div>
+
+<p style="text-align:center;color:#64748b;font-size:.75rem;padding:10px 20px 20px">Tampilan ini mensimulasikan ELM327: saat HP/laptop terhubung ke OBD-II, tracer berjalan modul-per-modul. Modul bermasalah menyala merah dan 5 agen AI langsung membaca, menganalisa, memberi solusi. Klik modul → buka <code>component.html</code>.</p>
+
+<script>
+const VEHICLE_TYPES=[
+  {id:'mobil-bensin',label:'Mobil Bensin',grup:'mobil-penumpang',icon:'🚗'},
+  {id:'mobil-diesel',label:'Mobil Diesel',grup:'mobil-penumpang',icon:'🚙'},
+  {id:'mobil-hybrid',label:'Mobil Hybrid',grup:'mobil-penumpang',icon:'🔋'},
+  {id:'mobil-listrik',label:'Mobil Listrik',grup:'mobil-penumpang',icon:'⚡'},
+  {id:'suv',label:'SUV',grup:'mobil-penumpang',icon:'🚐'},
+  {id:'mpv',label:'MPV',grup:'mobil-penumpang',icon:'🚐'},
+  {id:'motor',label:'Motor',grup:'motor',icon:'🏍️'},
+  {id:'motor-listrik',label:'Motor Listrik',grup:'motor',icon:'🛵'},
+  {id:'pickup',label:'Pickup',grup:'niaga',icon:'🛻'},
+  {id:'truk-ringan',label:'Truk Ringan',grup:'niaga',icon:'🚚'},
+  {id:'truk-berat',label:'Truk Berat',grup:'niaga',icon:'🚛'},
+  {id:'bus',label:'Bus',grup:'niaga',icon:'🚌'},
+  {id:'ambulance',label:'Ambulance',grup:'khusus',icon:'🚑'},
+  {id:'angkot',label:'Angkot',grup:'khusus',icon:'🚐'},
+];
+const TRACE={
+  engine:['Filter Udara','Throttle Body','Intake Manifold','Injektor','Ruang Bakar','Piston','Turbo','EGR','Katalis','Knalpot'],
+  electrical:['Aki 12V','Sekring Utama','Kabel Harness','ECU','Sensor CKP/CMP','Koil','Busi','Alternator','Sirine/Relay']
+};
+const DTC={
+  'P0300':{k:'engine',s:'Misfire Random',d:'Misfire — cek busi/koil/injektor.',mod:'Ruang Bakar'},
+  'P0171':{k:'fuelpump',s:'System Too Lean',d:'Campuran kurus — injektor/pump.',mod:'Injektor'},
+  'P0087':{k:'injector',s:'Rail Pressure Low',d:'Tekanan rail turun.',mod:'Injektor'},
+  'P0118':{k:'radiator',s:'ECT High',d:'Overheat — thermostat.',mod:'Ruang Bakar'},
+  'P0401':{k:'egr',s:'EGR Insufficient',d:'EGR kurang.',mod:'EGR'},
+  'P0299':{k:'turbo',s:'Turbo Underboost',d:'Boost kurang.',mod:'Turbo'},
+  'P0562':{k:'battery',s:'Voltage Low',d:'Aki 11.2V.',mod:'Aki 12V'},
+  'P0620':{k:'alternator',s:'Alternator Control',d:'Alternator gagal.',mod:'Alternator'},
+  'B1215':{k:'siren',s:'Sirine Relay',d:'Relay sirine putus.',mod:'Sirine/Relay'},
+  'U0155':{k:'electrical',s:'Lost IPC',d:'Harness putus.',mod:'Kabel Harness'},
+  'P0335':{k:'sensor',s:'CKP Sensor',d:'CKP bermasalah.',mod:'Sensor CKP/CMP'},
+};
+const POOLS={
+  'mobil-bensin':['P0300','P0171','P0420'],
+  'mobil-diesel':['P0299','P0087','P0401'],
+  'ambulance':['B1215','P0562','U0155'],
+  'angkot':['U0155','P0562','P0335'],
+  'truk-ringan':['P0620','P0563'],
+  'bus':['P0401'], 'motor':['P0335'], 'default':['P0300']
+};
+const SAMPLE_NOPOL={
+  'mobil-bensin':'B 1234 XY','mobil-diesel':'B 3456 CD','ambulance':'B 1919 RA','angkot':'B 2121 RC','truk-ringan':'B 4567 EF','bus':'B 1818 QQ','motor':'B 5678 GH'
+};
+
+const selTipe=document.getElementById('selTipe'), selNopol=document.getElementById('selNopol');
+VEHICLE_TYPES.forEach(v=>{
+  const o=document.createElement('option'); o.value=v.id; o.textContent=`${v.icon} ${v.label}`; selTipe.appendChild(o);
+});
+function refreshNopol(){
+  selNopol.innerHTML='';
+  const t=selTipe.value;
+  const list=[SAMPLE_NOPOL[t]||'B 0000 ZZ', 'B 1111 AA','B 2222 BB'];
+  list.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; selNopol.appendChild(o); });
+}
+selTipe.addEventListener('change', refreshNopol);
+const urlParams=new URLSearchParams(location.search);
+if(urlParams.get('tipe') && VEHICLE_TYPES.some(v=>v.id===urlParams.get('tipe'))) selTipe.value=urlParams.get('tipe');
+refreshNopol();
+if(urlParams.get('nopol')) selNopol.value=urlParams.get('nopol');
+document.getElementById('link3d').href=`index-3d-v2.html?tipe=${encodeURIComponent(selTipe.value)}`;
+
+function simulate(tipe){
+  const pool=POOLS[tipe]||POOLS.default;
+  if(Math.random()<0.3) return {sehat:true, dtc:[], details:[], live:{rpm:780+Math.floor(Math.random()*500), speed:0, temp:86+Math.floor(Math.random()*6), volt:(13.8+Math.random()*0.6).toFixed(1)}};
+  const n=1+Math.floor(Math.random()*2);
+  const picked=[...pool].sort(()=>Math.random()-0.5).slice(0,n);
+  const details=picked.map(c=>({code:c, ...(DTC[c]||{k:'engine',s:'Unknown',d:'-',mod:'Ruang Bakar'})}));
+  return {sehat:false, dtc:picked, details, live:{rpm:650+Math.floor(Math.random()*900), speed:Math.floor(Math.random()*50), temp:88+Math.floor(Math.random()*18), volt:(11.2+Math.random()*1.5).toFixed(1)}};
+}
+
+function renderPaths(){
+  const eng=document.getElementById('pathEngine'), ele=document.getElementById('pathElec');
+  eng.innerHTML=TRACE.engine.map(name=>`<div class="step" data-modul="${name}"><span class="dot">●</span><span class="name">${name}</span><span class="arrow">›</span></div>`).join('');
+  ele.innerHTML=TRACE.electrical.map(name=>`<div class="step" data-modul="${name}"><span class="dot">●</span><span class="name">${name}</span><span class="arrow">›</span></div>`).join('');
+  eng.querySelectorAll('.step').forEach(el=> el.addEventListener('click', ()=> window.open(`component.html?modul=${encodeURIComponent(el.dataset.modul)}`,'_blank')));
+  ele.querySelectorAll('.step').forEach(el=> el.addEventListener('click', ()=> window.open(`component.html?modul=${encodeURIComponent(el.dataset.modul)}`,'_blank')));
+}
+renderPaths();
+
+function setLive(live){
+  document.getElementById('liveEngine').innerHTML=`<div class="kpi"><div class="l">RPM</div><div class="v">${live.rpm}</div></div><div class="kpi"><div class="l">Temp</div><div class="v">${live.temp}°C</div></div><div class="kpi"><div class="l">Volt</div><div class="v">${live.volt}V</div></div><div class="kpi"><div class="l">Speed</div><div class="v">${live.speed} km/h</div></div>`;
+  document.getElementById('liveElec').innerHTML=`<div class="kpi"><div class="l">Aki</div><div class="v">${live.volt}V</div></div><div class="kpi"><div class="l">ECU</div><div class="v">${live.sehat?'OK':'ERR'}</div></div><div class="kpi"><div class="l">Relay</div><div class="v">${live.volt<12?'OFF':'ON'}</div></div><div class="kpi"><div class="l">Harness</div><div class="v">${live.sehat!==undefined?'—':live.sehat?'OK':'FAULT'}</div></div>`;
+}
+
+let running=false;
+async function startTracer(){
+  if(running) return;
+  running=true;
+  document.getElementById('btnStart').disabled=true;
+  const tipe=selTipe.value;
+  const result=simulate(tipe);
+  document.getElementById('link3d').href=`index-3d-v2.html?tipe=${encodeURIComponent(tipe)}`;
+  setLive({...result.live, sehat:result.sehat});
+  // reset
+  document.querySelectorAll('.step').forEach(s=>{ s.classList.remove('active','done','failed'); s.querySelector('.dot').textContent='●'; });
+  document.getElementById('barEngine').style.width='0%';
+  document.getElementById('barElec').style.width='0%';
+  document.getElementById('panelResult').style.display='none';
+  const failedMods = new Set(result.details.map(d=>d.mod));
+  // animate engine
+  const engSteps=[...document.querySelectorAll('#pathEngine .step')];
+  const eleSteps=[...document.querySelectorAll('#pathElec .step')];
+  const total=engSteps.length+eleSteps.length;
+  let done=0;
+  async function trace(list, barId){
+    for(let i=0;i<list.length;i++){
+      const el=list[i];
+      el.classList.add('active');
+      await new Promise(r=> setTimeout(r, 420));
+      el.classList.remove('active');
+      const mod=el.dataset.modul;
+      if(failedMods.has(mod)){
+        el.classList.add('failed'); el.querySelector('.dot').textContent='✕';
+      } else { el.classList.add('done'); el.querySelector('.dot').textContent='✓'; el.style.borderColor='#14532d'; }
+      done++; document.getElementById(barId).style.width=Math.round(done/total*100)+'%';
+      await new Promise(r=> setTimeout(r, 120));
+    }
+  }
+  await trace(engSteps,'barEngine');
+  await trace(eleSteps,'barElec');
+  // show result
+  const panel=document.getElementById('panelResult');
+  panel.style.display='block';
+  if(result.sehat){
+    panel.innerHTML=`<h2 style="color:#22c55e">✅ Sehat — semua modul hijau</h2><p style="color:#94a3b8">Tracer melewati ${total} modul tanpa hambatan. Kendaraan siap jalan. Grup: ${VEHICLE_TYPES.find(v=>v.id===tipe).grup}</p>`;
+  } else {
+    const agent=runAgents(result.dtc, tipe);
+    let html=`<h2 style="color:#ef4444">🔴 ${result.dtc.length} DTC — modul MERAH</h2>`;
+    result.details.forEach(d=>{ html+=`<div style="background:#450a0a;border-left:4px solid ${d.mod.includes('Aki')||d.mod.includes('Kabel')||d.mod.includes('ECU')||d.mod.includes('Sirine')?'#38bdf8':'#f59e0b'};padding:10px;border-radius:8px;margin:8px 0"><b>${d.code} — ${d.s} </b> <span style="color:#fbbf24">(${d.mod})</span><br><span style="color:#94a3b8">${d.d}</span></div>`; });
+    html+=`<div style="margin-top:12px"><b>🤖 Multi-Agent AI — 5 agen</b><div class="agents">`;
+    agent.agents.forEach(a=>{ html+=`<div class="agent" style="border-left-color:${a.warna}"><div class="n" style="color:${a.warna}">${a.nama}</div><div class="r">${a.peran}</div><div class="t">${a.ringkas}</div></div>`; });
+    html+=`</div><div class="sol">${agent.solusi}</div></div>`;
+    html+=`<p style="margin-top:10px"><a href="index-3d-v2.html?tipe=${tipe}&dtc=${result.dtc.join(',')}" target="_blank" style="color:#fbbf24">🎮 Lihat di 3D realistis (modul merah menyala) →</a></p>`;
+    panel.innerHTML=html;
+  }
+  document.getElementById('btnStart').disabled=false;
+  running=false;
+  panel.scrollIntoView({behavior:'smooth'});
+}
+
+function runAgents(dtcList, tipe){
+  const details=dtcList.map(c=> DTC[c]||{k:'engine',s:'Unknown',d:'-',mod:'Ruang Bakar'});
+  const hasEngine=details.some(d=> !['Aki 12V','Kabel Harness','ECU','Sensor CKP/CMP','Sirine/Relay'].includes(d.mod));
+  const hasElec=details.some(d=> ['Aki 12V','Kabel Harness','ECU','Sensor CKP/CMP','Sirine/Relay','Alternator'].includes(d.mod));
+  return {
+    agents:[
+      {nama:'Engine Analyst',peran:'Mesin',warna:'#f59e0b',ringkas:hasEngine? `Mesin ${details.filter(d=>!['Aki 12V','Kabel Harness'].includes(d.mod)).map(d=>d.mod).join(', ')} bermasalah`:'Mesin normal'},
+      {nama:'Electrical Analyst',peran:'Kelistrikan',warna:'#38bdf8',ringkas:hasElec? `Kelistrikan ${details.filter(d=>['Aki 12V','Kabel Harness','ECU','Sirine/Relay'].includes(d.mod)).map(d=>d.mod).join(', ')} gangguan`:'Kelistrikan normal'},
+      {nama:'Safety Checker',peran:'Keselamatan',warna:'#ef4444',ringkas:dtcList.includes('B1215')?'Sirine darurat — keselamatan pasien terancam':dtcList.includes('U0155')?'Harness putus — risiko mogok':'Risiko rendah'},
+      {nama:'Cost Estimator',peran:'Biaya',warna:'#22c55e',ringkas:`Estimasi Rp${(300+details.length*250)}rb · ${details.length} modul`},
+      {nama:'Solution Synthesizer',peran:'Solusi',warna:'#a78bfa',ringkas:details.map(d=> d.mod==='Alternator'?'Ganti regulator/belt':d.mod==='Sirine/Relay'?'Ganti relay & sekring':d.mod==='Kabel Harness'?'Periksa harness & konektor':'Bersihkan/ganti '+d.mod).join(' | ')},
+    ],
+    solusi: details.map(d=>`• ${d.s}: ${d.d} → modul ${d.mod}`).join('\n') + `\n\nGrup khusus ${tipe} — cek manual terkait ${tipe}.`
+  };
+}
+
+document.getElementById('btnStart').addEventListener('click', startTracer);
+document.getElementById('btnReset').addEventListener('click', ()=>{ renderPaths(); document.getElementById('panelResult').style.display='none'; document.getElementById('barEngine').style.width='0%'; document.getElementById('barElec').style.width='0%'; });
+document.getElementById('btnAuto').addEventListener('click', ()=>{
+  const random=VEHICLE_TYPES[Math.floor(Math.random()*VEHICLE_TYPES.length)];
+  selTipe.value=random.id; refreshNopol(); startTracer();
+});
+selTipe.addEventListener('change', ()=>{ refreshNopol(); document.getElementById('link3d').href=`index-3d-v2.html?tipe=${encodeURIComponent(selTipe.value)}`; });
+
+// auto-start via URL
+if(urlParams.get('auto')==='1') setTimeout(startTracer, 600);
+</script>
+</body>
+</html>
