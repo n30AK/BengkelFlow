@@ -20,12 +20,12 @@ object ObdParser {
 
     fun parseRpm(response: String): Int? {
         val hex = extractData(response)?.filter { it.isDigit() || it in 'A'..'F' || it in 'a'..'f' }
-        // "10C1" → A 4B 2D → rpm = (A*256 + B) / 4
-        val bytes = hex?.let { hex ->
-            val clean = hex.filter { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }.uppercase()
+        // "10C1" -> A 4B 2D -> rpm = (A*256 + B) / 4
+        val bytes = hex?.let { h ->
+            val clean = h.filter { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }.uppercase()
             clean.chunked(2).mapNotNull { try { it.toInt(16) } catch (e: Exception) { null } }
         }
-        if (bytes.size < 2) return null
+        if (bytes == null || bytes.size < 2) return null
         val rpm = (bytes[0] * 256 + bytes[1]) / 4
         return rpm
     }
@@ -54,7 +54,7 @@ object ObdParser {
         return bytes?.firstOrNull()?.let { (it * 100.0 / 255.0).roundToInt() }
     }
 
-    // DTC: "03" → "43" + 2-4 byte data
+    // DTC: "03" -> "43" + 2-4 byte data
     fun parseDtcs(response: String): List<DtcCode> {
         val hex = extractData(response)?.uppercase() ?: return emptyList()
         val bytes = hex.filter { it.isDigit() || it in 'A'..'F' }.uppercase()
@@ -63,7 +63,7 @@ object ObdParser {
 
         val codes = mutableListOf<DtcCode>()
         var i = 0
-        // Format DTC: 2 byte per code → prefix digit (P1/P2/C/B/U) + 3 digit
+        // Format DTC: 2 byte per code -> prefix digit (P1/P2/C/B/U) + 3 digit
         while (i < bytes.size) {
             val hi = bytes[i]
             val lo = if (i + 1 < bytes.size) bytes[i + 1] else 0
@@ -90,7 +90,7 @@ object ObdParser {
             .filter { it.isNotEmpty() }
             .filter { it !in listOf("OK", "SEARCHING", "STOPPED", "NO DATA", "ERROR", "?", "") }
             .lastOrNull() ?: return null
-        // "10C1 1F" → take after last space
+        // "10C1 1F" -> take after last space
         val token = cleaned.split(' ').last()
         return token.filter { it.isDigit() || it.isLetter() }
     }
