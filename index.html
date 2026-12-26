@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BengkelFlow — Diagnostik Kendaraan Modern</title>
+<meta http-equiv="refresh" content="0; url=apps/admin-dashboard/index.html">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#020617;color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{max-width:720px;width:100%;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:28px;text-align:center}
+h1{font-size:1.6rem;color:#fbbf24}
+h1 span{color:#38bdf8}
+p{color:#94a3b8;font-size:.9rem;line-height:1.6;margin:10px 0}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;font-size:.9rem}
+.btn-primary{background:#0284c7;color:#fff}
+.btn-amber{background:#d97706;color:#fff}
+.btn-outline{background:transparent;border:1px solid #334155;color:#e2e8f0}
+.note{margin-top:16px;font-size:.75rem;color:#64748b}
+code{background:#1e293b;padding:2px 6px;border-radius:6px;font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="card">
+  <div style="font-size:2.2rem">🔧</div>
+  <h1><span>BengkelFlow</span> — Diagnostik Kendaraan Modern</h1>
+  <p>Diagnostik kendaraan modern — dari dashboard admin sampai genggaman mekanik.<br>Jika tidak otomatis redirect, klik tombol di bawah.</p>
+  <div class="btns">
+    <a class="btn btn-primary" href="apps/admin-dashboard/index.html">📊 Buka Admin Dashboard</a>
+    <a class="btn btn-amber" href="packages/core/system-flow/auto-trace.html">🔍 Auto Trace Real-Time</a>
+    <a class="btn btn-outline" href="packages/core/system-flow/index-3d-v2.html">🎮 3D Realistis</a>
+  </div>
+  <div class="btns">
+    <a class="btn btn-outline" href="packages/core/system-flow/index.html">🧩 Bagan 2D</a>
+    <a class="btn btn-outline" href="packages/core/system-flow/component.html">🔧 Detail Blok</a>
+    <a class="btn btn-outline" href="https://github.com/n30AK/BengkelFlow" target="_blank">💻 GitHub Repo</a>
+  </div>
+  <p class="note">28 armada · 14 tipe (mobil-penumpang/motor/niaga/khusus: ambulance & angkot) · tracer real-time mesin & electrical (merah saat bermasalah) · Multi-Agent AI · 3D kap tembus pandang, klik modul untuk detail.<br>Mengarahkan ke <code>apps/admin-dashboard/index.html</code>…</p>
+</div>
+<script>
+// fallback redirect via JS (lebih cepat dari meta)
+setTimeout(()=>{ location.href='apps/admin-dashboard/index.html'; }, 800);
+</script>
+</div>
+</body>
+</html>
