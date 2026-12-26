@@ -130,6 +130,9 @@ write("bus_j1939", scenario("bus_j1939", "Mercedes Bus OM906 U0129",
     INIT + [cmd("03","43 01 U0129"), cmd("31010206","71 01 0206")]))
 
 # 14) SUV AFS
+write("pickup_egr", scenario("pickup_egr", "Hilux Pickup P0401 EGR + P0087 rail",
+    INIT + [cmd("03","43 02 P0401 P0087"), cmd("22FED2","62 FED2 3C"), cmd("22FED3","62 FED3 01A4"), cmd("31010206","71 01 0206")]))
+
 write("suv_afs", scenario("suv_afs", "CR-V AFS leveling",
     INIT + [cmd("22F125","62 F125 00"), cmd("31010202","71 01 0202")]))
 

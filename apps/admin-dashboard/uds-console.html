@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BengkelFlow — UDS Console 16 Tipe (Full DID/Routine)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial;background:#020617;color:#e2e8f0}
+header{padding:14px 18px;background:#0f172a;border-bottom:1px solid #1e293b;position:sticky;top:0;z-index:10}
+h1{margin:0;font-size:18px}h1 span{color:#38bdf8}
+small{opacity:.7}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:16px;margin:14px 0}
+label{font-size:12px;opacity:.8;display:block;margin:6px 0 4px}
+select,input,button{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#020617;color:#e2e8f0}
+button{cursor:pointer;font-weight:700;background:#0284c7;border-color:#0284c7}
+button.sec{background:#1e293b;border-color:#334155}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.log{font-family:ui-monospace,Menlo,monospace;font-size:12px;white-space:pre-wrap;background:#020617;border:1px solid #1e293b;border-radius:10px;padding:12px;min-height:160px;max-height:420px;overflow:auto}
+.badge{padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid #334155}
+.ok{color:#22c55e;border-color:#22c55e}.bad{color:#ef4444;border-color:#ef4444}.warn{color:#f59e0b;border-color:#f59e0b}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid #1e293b;text-align:left}
+a{color:#38bdf8}
+</style>
+</head><body>
+<header>
+  <h1>🔧 <span>BengkelFlow</span> — UDS Console 16 Tipe <small>Full DID/Routine · MIT udsoncan</small></h1>
+  <div style="font-size:12px;opacity:.7">Mirror <code>tools/uds-service/app/did_catalog.py</code> + <code>data.js</code> — sinkron 16 tipe. Butuh <code>uvicorn app.main:app --port 8000</code> atau mode SIM offline di bawah.</div>
+</header>
+<div class="wrap">
+
+<div class="card">
+  <div class="grid">
+    <div><label>Tipe (16)</label><select id="tipe"></select></div>
+    <div><label>ECU (auto)</label><select id="ecu"></select></div>
+  </div>
+  <div class="grid">
+    <div><label>Service</label><select id="svc"><option value="22">0x22 RDBI (baca)</option><option value="2E">0x2E WDBI (tulis) — butuh 0x27 jika SA</option><option value="31">0x31 Routine</option><option value="14">0x14 Clear DTC</option><option value="10">0x10 Session</option><option value="27">0x27 SecurityAccess</option></select></div>
+    <div><label>DID / Routine</label><select id="did"></select></div>
+  </div>
+  <div class="grid">
+    <div><label>Value (untuk 0x2E) / Data (untuk 0x31)</label><input id="val" placeholder="LED_AFS / 1 / etc"></div>
+    <div><label>UDS Service URL (opsional — jika running)</label><input id="url" value="http://127.0.0.1:8000"></div>
+  </div>
+  <div class="grid" style="margin-top:10px">
+    <button id="btnExec">▶ Eksekusi (SIM offline, aman)</button>
+    <button id="btnViaAPI" class="sec">↗ Coba via API (jika server nyala)</button>
+  </div>
+  <div style="margin-top:8px;font-size:12px;opacity:.7">SIM offline = tidak butuh hardware, NRC 0x33/0x31/0x78 disimulasikan seperti <code>uds_engine.py</code>. Via API = hit <code>/uds/read|write|routine|security</code>.</div>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 8px">Log <span class="badge" id="badge">SIM</span></h3>
+  <div id="log" class="log">Siap — pilih tipe → DID → Eksekusi. Contoh: alphard → Headlight_Type → 2E LED_AFS → butuh SA 2701/2702 → lanjut AFS 31010202.</div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button id="btnClear" class="sec" style="width:auto">Clear</button><button id="btnCopy" class="sec" style="width:auto">Copy log</button></div>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 8px">DID Catalog (16 tipe)</h3>
+  <table><thead><tr><th>DID</th><th>Name</th><th>Codec</th><th>ECU</th><th>Tipe</th><th>W</th><th>SA</th></tr></thead><tbody id="tblDid"></tbody></table>
+</div>
+<div class="card">
+  <h3 style="margin:0 0 8px">Routine Catalog</h3>
+  <table><thead><tr><th>RID</th><th>Name</th><th>ECU</th><th>Tipe</th><th>SA</th></tr></thead><tbody id="tblRid"></tbody></table>
+</div>
+
+<div class="card" style="font-size:12px;opacity:.8">
+  Safe: <code>python-udsoncan MIT 1.26.1</code> · <code>elmulator MIT</code> · <a href="../NOTICE.md">NOTICE</a> · <a href="ecu-reader.html">ECU Reader</a> · <a href="../../tools/uds-service/README.md">UDS Service</a>
+</div>
+
+</div>
+<script>
+// Mirror did_catalog.py — keep in sync
+const STD = [
+  {did:0xF190,name:"VIN",codec:"ascii:17",ecu:"ECM/BCM",tipe:[],w:false,sa:false},
+];
+const CUSTOM=[
+  {did:0xF121,name:"Headlight_Type",codec:"enum:HALOGEN/LED/LED_AFS",ecu:"BCM 750",tipe:["alphard","alphard-hybrid"],w:true,sa:true},
+  {did:0xF122,name:"DRL_Enable",codec:"bool",ecu:"BCM 750",tipe:["alphard","alphard-hybrid"],w:true},
+  {did:0xF123,name:"Welcome_Light",codec:"bool",ecu:"BCM 750",tipe:["alphard"],w:true},
+  {did:0xF124,name:"Auto_Light_Sensitivity",codec:"u8 1-5",ecu:"BCM 750",tipe:["alphard","alphard-hybrid"],w:true},
+  {did:0xF125,name:"AFS_Offset",codec:"s16",ecu:"AFS 7A0",tipe:["alphard","alphard-hybrid","suv"],w:true},
+  {did:0xFEC0,name:"HV_SOC",codec:"u8 pct",ecu:"HV 7E2/7EA",tipe:["mobil-hybrid","alphard-hybrid","mobil-listrik","motor-listrik"]},
+  {did:0xFEC1,name:"HV_SOH",codec:"u8 pct",ecu:"HV 7E2",tipe:["mobil-hybrid","alphard-hybrid"]},
+  {did:0xFEC2,name:"HV_Voltage",codec:"u16 /10 V",ecu:"HV 7E2",tipe:["mobil-hybrid","alphard-hybrid","mobil-listrik"]},
+  {did:0xFEC3,name:"HV_Current",codec:"s16 /10 A",ecu:"HV 7E2",tipe:["mobil-hybrid","alphard-hybrid","mobil-listrik"]},
+  {did:0xFEC4,name:"HV_Delta_mV",codec:"u16 mV",ecu:"HV 7E2",tipe:["mobil-hybrid","alphard-hybrid"]},
+  {did:0xFEC5,name:"HV_Temp_Max",codec:"s8 C",ecu:"HV 7E2",tipe:["mobil-hybrid"]},
+  {did:0xFEC6,name:"HV_Cycles",codec:"u16",ecu:"BMS 7E3",tipe:["mobil-hybrid","mobil-listrik"]},
+  {did:0xFED0,name:"Turbo_Boost_bar",codec:"u16 /100 bar",ecu:"ECM-D 7E0",tipe:["mobil-diesel","truk-ringan","truk-berat"]},
+  {did:0xFED1,name:"DPF_Soot_pct",codec:"u8 pct",ecu:"DPF 7E4",tipe:["mobil-diesel","truk-ringan","truk-berat"]},
+  {did:0xFED2,name:"EGR_Position_pct",codec:"u8 pct",ecu:"EGR 7E5",tipe:["mobil-diesel","truk-berat","bus"]},
+  {did:0xFED3,name:"Rail_Pressure_bar",codec:"u16 bar",ecu:"ECM-D 7E0",tipe:["mobil-diesel","pickup","truk-berat"]},
+  {did:0xFEE0,name:"Siren_Relay",codec:"bool",ecu:"BCM 750",tipe:["ambulance"],w:true},
+  {did:0xFEE1,name:"IPC_Status",codec:"bool",ecu:"IPC",tipe:["angkot"]},
+];
+const ROUTINES=[
+  {rid:0x0201,name:"Alternator_Test",ecu:"ECM 18DAF1DB",tipe:["truk-ringan"],sa:false},
+  {rid:0x0202,name:"AFS_Leveling_Calibration",ecu:"AFS 7A0",tipe:["alphard","alphard-hybrid"],sa:true},
+  {rid:0x0203,name:"HV_Balancing",ecu:"HV 7E2",tipe:["mobil-hybrid","alphard-hybrid"]},
+  {rid:0x0204,name:"DPF_Regeneration",ecu:"DPF 7E4",tipe:["mobil-diesel"]},
+  {rid:0x0205,name:"Turbo_VNT_Learn",ecu:"ECM-D 7E0",tipe:["mobil-diesel","truk-ringan"]},
+  {rid:0x0206,name:"EGR_Learn",ecu:"EGR 7E5",tipe:["mobil-diesel","truk-berat"]},
+  {rid:0x0207,name:"Idle_Learn",ecu:"ECM 7E0",tipe:["motor"]},
+  {rid:0x0208,name:"SOC_Calibration",ecu:"BMS 7E3",tipe:["mobil-listrik"]},
+];
+const TIPES=["mobil-bensin","mobil-diesel","mobil-hybrid","mobil-listrik","suv","mpv","alphard","alphard-hybrid","motor","motor-listrik","pickup","truk-ringan","truk-berat","bus","ambulance","angkot"];
+
+const $tipe=document.getElementById('tipe'), $did=document.getElementById('did'), $svc=document.getElementById('svc'), $ecu=document.getElementById('ecu'), $val=document.getElementById('val'), $log=document.getElementById('log'), $badge=document.getElementById('badge');
+let session="default", unlocked=false, lastSeed=null;
+
+function log(s){ $log.textContent += "\n"+s; $log.scrollTop=$log.scrollHeight; }
+function hex(n,w=4){ return "0x"+n.toString(16).toUpperCase().padStart(w,"0"); }
+
+function refresh(){
+  const tipe=$tipe.value;
+  // DID options
+  const all=[...STD,...CUSTOM];
+  const filtered = all.filter(d=> d.tipe.length===0 || d.tipe.includes(tipe));
+  $did.innerHTML="";
+  filtered.forEach(d=>{
+    const o=document.createElement('option'); o.value=d.did; o.textContent= hex(d.did)+" — "+d.name+" ("+d.ecu+")"+(d.w?" [W]":"")+(d.sa?" [SA]":""); $did.appendChild(o);
+  });
+  // also add routines as pseudo DID when svc=31
+  if($svc.value==="31"){
+    $did.innerHTML="";
+    ROUTINES.filter(r=> r.tipe.includes(tipe)).forEach(r=>{
+      const o=document.createElement('option'); o.value=r.rid; o.textContent= hex(r.rid)+" — "+r.name+" ("+r.ecu+")"+(r.sa?" [SA]":""); $did.appendChild(o);
+    });
+    if($did.options.length===0) { const o=document.createElement('option'); o.value="0201"; o.textContent="— tidak ada routine untuk "+tipe; $did.appendChild(o); }
+  }
+  // ECU
+  const ecus=[...new Set(filtered.map(d=>d.ecu))];
+  $ecu.innerHTML=""; ecus.forEach(e=>{ const o=document.createElement('option'); o.textContent=e; $ecu.appendChild(o); });
+  // tables
+  renderTables(tipe);
+}
+function renderTables(tipe){
+  const tbl=document.getElementById('tblDid'); tbl.innerHTML="";
+  [...STD,...CUSTOM].filter(d=> d.tipe.length===0 || d.tipe.includes(tipe) || tipe==="_all").forEach(d=>{
+    const tr=document.createElement('tr'); tr.innerHTML=`<td>${hex(d.did)}</td><td>${d.name}</td><td>${d.codec}</td><td>${d.ecu}</td><td>${d.tipe.join(",")||"all"}</td><td>${d.w?"✓":""}</td><td>${d.sa?"🔒":""}</td>`; tbl.appendChild(tr);
+  });
+  const tbl2=document.getElementById('tblRid'); tbl2.innerHTML="";
+  ROUTINES.filter(r=> r.tipe.includes(tipe)).forEach(r=>{
+    const tr=document.createElement('tr'); tr.innerHTML=`<td>${hex(r.rid)}</td><td>${r.name}</td><td>${r.ecu}</td><td>${r.tipe.join(",")}</td><td>${r.sa?"🔒":""}</td>`; tbl2.appendChild(tr);
+  });
+}
+
+// init tipe
+TIPES.forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; $tipe.appendChild(o); });
+$tipe.value="alphard";
+$tipe.addEventListener('change',refresh);
+$svc.addEventListener('change',refresh);
+refresh();
+
+document.getElementById('btnExec').onclick=()=>{
+  const tipe=$tipe.value, svc=$svc.value, did=parseInt($did.value), val=$val.value||"", url=document.getElementById('url').value;
+  // SIM logic (mirror uds_engine.py)
+  if(svc==="10"){
+    session="extended"; unlocked=false; log(`> 10 03  // change to extended\n< 50 03 — session=extended, security reset (jika tidak extended → NRC 7F)`);
+    return;
+  }
+  if(svc==="27"){
+    if(!val){ lastSeed=Math.floor(Math.random()*0xEFFF+0x1000); log(`> 27 01  // request seed\n< 67 01 ${lastSeed.toString(16).toUpperCase().padStart(4,"0")} — seed (berubah tiap session, anti-replay)`); }
+    else {
+      const expected = (lastSeed ^ 0x1234).toString(16).toUpperCase().padStart(4,"0");
+      if(val.toUpperCase()===expected){ unlocked=true; log(`> 27 02 ${val}\n< 67 02 — unlocked ✅ (demo: seed XOR 0x1234)`); }
+      else log(`> 27 02 ${val}\n< 7F 27 35 — invalidKey (expected ${expected})`);
+    }
+    return;
+  }
+  // check SA
+  const meta=[...STD,...CUSTOM].find(d=>d.did===did) || ROUTINES.find(r=>r.rid===did);
+  const needSA = meta && meta.sa;
+  if(needSA && !unlocked){ log(`> ${svc} ${hex(did,4).slice(2)} ${val}\n< 7F ${svc} 33 — securityAccessDenied 🔒 (butuh 27 dulu: 27 01 → 27 02 <seed XOR 1234>)`); return; }
+  if(svc==="22"){
+    const sim = {0xF121:"01",0xFEC0:"73 (45%)",0xFEC2:"09 95 (245.3V)",0xFEC4:"55 (85mV)",0xF190:"MRGAY3GS0P100030"}[did] || "sim";
+    log(`> 22 ${hex(did,4).slice(2)}\n< 62 ${hex(did,4).slice(2)} ${sim} — ${meta?meta.name:hex(did)} (${meta?meta.ecu:"ECM"})`);
+  } else if(svc==="2E"){
+    if(!val) { log(`Butuh value! contoh LED_AFS / 1`); return; }
+    log(`> 2E ${hex(did,4).slice(2)} ${val}\n< 6E ${hex(did,4).slice(2)} — write OK ✅ ${meta?meta.name:"DID"} = ${val}${did===0xF121?" → lanjut 31 02 02 AFS leveling":""}`);
+  } else if(svc==="31"){
+    if(did===0x0203) log(`> 31 01 ${hex(did,4).slice(2)}\n< 7F 31 78 — responsePending ⏳ balancing 30-60s, poll 31 03 ${hex(did,4).slice(2)}`);
+    else log(`> 31 01 ${hex(did,4).slice(2)}\n< 71 01 ${hex(did,4).slice(2)} — routine ${meta?meta.name:""} OK ✅`);
+  } else if(svc==="14"){
+    log(`> 14 FF FF FF\n< 54 — DTC cleared ✅ (readiness reset, butuh drive cycle)`);
+  }
+};
+
+document.getElementById('btnViaAPI').onclick=async()=>{
+  const tipe=$tipe.value, svc=$svc.value, did=parseInt($did.value), val=$val.value, base=document.getElementById('url').value.replace(/\/$/,"");
+  $badge.textContent="API"; $badge.className="badge warn";
+  try{
+    let r, j;
+    if(svc==="22"){ r=await fetch(`${base}/uds/read?tipe=${tipe}&did=${did}`); j=await r.json(); log(`[API] GET /uds/read → ${JSON.stringify(j).slice(0,400)}`); }
+    else if(svc==="2E"){ r=await fetch(`${base}/uds/write`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tipe,did,value:val})}); j=await r.json(); log(`[API] POST /uds/write → ${JSON.stringify(j).slice(0,500)}`); }
+    else if(svc==="31"){ r=await fetch(`${base}/uds/routine`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tipe,routine_id:did,control_type:1})}); j=await r.json(); log(`[API] POST /uds/routine → ${JSON.stringify(j).slice(0,500)}`); }
+    else if(svc==="27"){ r=await fetch(`${base}/uds/security/seed`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({level:1})}); j=await r.json(); log(`[API] seed → ${JSON.stringify(j)}`); }
+    else log("[API] svc belum didukung via API — pakai SIM");
+  }catch(e){ log(`[API] gagal — server tidak nyala di ${base} (${e}) — pakai SIM offline`); $badge.textContent="SIM"; $badge.className="badge ok"; }
+};
+
+document.getElementById('btnClear').onclick=()=>{ $log.textContent="Cleared."; };
+document.getElementById('btnCopy').onclick=()=>{ navigator.clipboard.writeText($log.textContent); log("— copied —"); };
+</script>
+</body></html>
