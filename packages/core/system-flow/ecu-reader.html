@@ -53,7 +53,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#020617;color:#e2e8f0}
 <div class="top">
   <div>
     <h1>🔌 <span>BengkelFlow</span> — ECU Reader Multi-Brand (ELM327 Full UDS)</h1>
-    <small>16 tipe · SEMUA SKENARIO: engine, turbo, EGR, injector, radiator, battery, HV, siren, harness, lampu/AFS + Alphard — ELM327 Full UDS 0x10/0x22/0x2E/0x31/0x14/0x27</small>
+    <small>16 tipe · SEMUA SKENARIO: <a href="../../tools/uds-service/README.md" style="color:#38bdf8;text-decoration:underline">UDS Service MIT</a> + <a href="../../tools/elmulator-scenarios/README.md" style="color:#38bdf8;text-decoration:underline">elmulator</a> — engine, turbo, EGR, injector, radiator, battery, HV, siren, harness, lampu/AFS + Alphard — ELM327 Full UDS 0x10/0x22/0x2E/0x31/0x14/0x27</small>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <span id="connBadge" class="badge b-warn">● ELM327 Demo (no dongle)</span>
@@ -394,5 +394,6 @@ document.getElementById('btnExportLog').addEventListener('click',()=>{
   const blob=new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='ecu_log_'+Date.now()+'.csv'; a.click();
 });
 </script>
+<div style="text-align:center;padding:12px;font-size:11px;opacity:0.6">Safe stack: <code>python-udsoncan MIT 1.26.1</code> + <code>kotlin-obd-api MIT</code> + <code>elmulator MIT</code> · <a href="../../NOTICE.md">NOTICE</a> · <a href="../../docs/ANALISA_REPO_ECU_AMAN.md">Analisa Repo Aman</a></div>
 </body>
 </html>

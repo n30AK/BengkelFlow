@@ -16,12 +16,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import kotlin.random.Random
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var bluetoothController: BluetoothEmController
     private var liveActive = false
     private var lastDtcRaw = ""
+    private var obdWrapper: ObdLibWrapper? = null // via BluetoothEmController if connected
 
     private lateinit var btnConnect: Button
     private lateinit var btnAutoScan: Button

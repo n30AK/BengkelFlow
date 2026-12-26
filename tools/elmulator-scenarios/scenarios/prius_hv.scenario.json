@@ -1,0 +1,76 @@
+{
+  "id": "prius_hv",
+  "description": "Prius 201.6V SOC68% delta18 healthy",
+  "commands": [
+    {
+      "request": "ATZ",
+      "reply": "ELM327 v1.5",
+      "delayMs": 150,
+      "echo": true,
+      "prompt": true
+    },
+    {
+      "request": "ATE0",
+      "reply": "OK",
+      "delayMs": 40,
+      "echo": true,
+      "prompt": true
+    },
+    {
+      "request": "ATL0",
+      "reply": "OK",
+      "delayMs": 40,
+      "echo": true,
+      "prompt": true
+    },
+    {
+      "request": "ATS0",
+      "reply": "OK",
+      "delayMs": 40,
+      "echo": true,
+      "prompt": true
+    },
+    {
+      "request": "ATH0",
+      "reply": "OK",
+      "delayMs": 40,
+      "echo": true,
+      "prompt": true
+    },
+    {
+      "request": "ATSP0",
+      "reply": "OK",
+      "delayMs": 40,
+      "echo": true,
+      "prompt": true
+    },
+    {
+      "request": "0100",
+      "reply": "41 00 BE 3E A8 13",
+      "delayMs": 40,
+      "echo": true,
+      "prompt": true
+    },
+    {
+      "request": "22FEC0",
+      "reply": "62 FEC0 6A",
+      "delayMs": 40,
+      "echo": true,
+      "prompt": true
+    },
+    {
+      "request": "22FEC2",
+      "reply": "62 FEC2 07E0",
+      "delayMs": 40,
+      "echo": true,
+      "prompt": true
+    },
+    {
+      "request": "03",
+      "reply": "43 00",
+      "delayMs": 40,
+      "echo": true,
+      "prompt": true
+    }
+  ]
+}

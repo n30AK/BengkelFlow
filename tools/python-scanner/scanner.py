@@ -1,6 +1,11 @@
 # ============================================================
 #  SCANNER OBD2 - VERSI PYTHON (untuk Laptop / PC)
 #  Dibuat untuk pemula & mekanik - Bahasa Indonesia
+#  Update 2026-12-27: integrasi UDS service (tools/uds-service) + elmulator
+#  Pilihan aman: python-OBD GPL hanya referensi; runtime pakai udsoncan MIT via tools/uds-service
+#  Tanpa hardware: python scanner.py demo  -> SIM
+#                  tools/uds-service: uvicorn app.main:app --port 8000 (sim UDS 16 tipe)
+#                  elmulator: elmulator serve scenarios/alphard_b1244.scenario.json --port 35000
 # ============================================================
 #  CARA PAKAI CEPAT:
 #  1. Tanpa alat (latihan dulu):  python scanner.py demo
@@ -15,6 +20,8 @@
 import sys
 import time
 import random
+import json
+import os
 
 # ------------------------------------------------------------
 # BAGIAN 1: DATA DEMO (simulasi, tanpa hardware)

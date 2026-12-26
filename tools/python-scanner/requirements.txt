@@ -1,2 +1,11 @@
-pyobd>=0.7.1
+# Core (safe MIT)
+udsoncan==1.26.1
+python-can==4.4.2
+can-isotp==2.0.4
+# Legacy (GPL — hanya referensi, jangan bundle)
+# pyobd==0.7.1
 pyserial>=3.5
+# Untuk UDS service (FastAPI)
+# fastapi, uvicorn lihat tools/uds-service/requirements.txt
+# Untuk elmulator test
+# elmulator (MIT) -> pip install elmulator

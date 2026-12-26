@@ -9,6 +9,9 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
 import android.util.Log
 import java.io.InputStream
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.OutputStream
 import java.util.UUID
 
@@ -27,6 +30,8 @@ class BluetoothEmController(
     private var output: OutputStream? = null
     private var input: InputStream? = null
     private var readerThread: Thread? = null
+    private var obdWrapper: ObdLibWrapper? = null
+    private val ioMutex = Mutex()
     var isConnected: Boolean = false
         private set
 
@@ -65,6 +70,7 @@ class BluetoothEmController(
                 write("ATH1\r"); delay(100)
                 isConnected = true
                 onState("Terhubung ke ${device.name ?: "device"}")
+                try { obdWrapper = ObdLibWrapper(input!!, output!!); runBlocking { obdWrapper?.connect(input!!, output!!) } } catch (_:Exception){}
                 startReader()
             } catch (e: Exception) {
                 Log.e(TAG, "Connect failed", e)
