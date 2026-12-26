@@ -3,35 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BengkelFlow — 3D Realistis Enterprise</title>
+<title>BengkelFlow — 3D Foto-Real Mesin Asli (14 Tipe)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Arial,sans-serif;background:#020617;color:#e2e8f0;overflow:hidden}
-.top{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:linear-gradient(180deg,rgba(2,6,23,.92),rgba(2,6,23,.55));backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08)}
-.top h1{font-size:1.05rem;color:#fbbf24;letter-spacing:.3px}
+.top{position:absolute;top:0;left:0;right:0;z-index:12;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;background:linear-gradient(180deg,rgba(2,6,23,.96),rgba(2,6,23,.6));backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.top h1{font-size:1rem;color:#fbbf24}
 .top h1 span{color:#38bdf8}
-.top small{color:#94a3b8;font-size:.7rem}
-.controls{position:absolute;top:58px;left:12px;z-index:10;display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.08);padding:10px 12px;border-radius:12px;backdrop-filter:blur(10px)}
-.controls label{font-size:.62rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;font-weight:700;display:block;margin-bottom:4px}
-.controls select,.controls button{padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:.84rem}
-.controls button{background:#0284c7;color:#fff;font-weight:800;cursor:pointer}
-.controls button.green{background:#16a34a}
-.chips{position:absolute;bottom:12px;left:12px;right:12px;z-index:10;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:none}
-.chip{pointer-events:auto;background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;min-width:92px;text-align:center;backdrop-filter:blur(8px)}
-.chip .l{font-size:.6rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase}
-.chip .v{font-size:1.05rem;font-weight:800;color:#38bdf8;margin-top:2px}
-.badge{padding:5px 10px;border-radius:20px;font-size:.7rem;font-weight:800;border:1px solid}
-.badge-ok{background:rgba(34,197,94,.15);color:#22c55e;border-color:rgba(34,197,94,.4)}
-.badge-warn{background:rgba(245,158,11,.15);color:#f59e0b;border-color:rgba(245,158,11,.4)}
-.badge-danger{background:rgba(239,68,68,.18);color:#ef4444;border-color:rgba(239,68,68,.4)}
+.top small{color:#94a3b8;font-size:.68rem}
+.ctrl{position:absolute;top:58px;left:12px;z-index:12;display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:rgba(15,23,42,.94);border:1px solid rgba(255,255,255,.08);padding:10px 12px;border-radius:12px;backdrop-filter:blur(10px);max-width:520px}
+.ctrl label{font-size:.6rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;font-weight:800;display:block;margin-bottom:4px}
+.ctrl select,.ctrl button{padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:.82rem}
+.ctrl button{background:#0284c7;color:#fff;font-weight:800;cursor:pointer}
+.ctrl button.green{background:#16a34a}
 .viewer{position:absolute;inset:0}
 .viewer canvas{display:block;width:100%;height:100%}
-.hint{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);z-index:10;background:rgba(2,6,23,.75);padding:6px 12px;border-radius:20px;font-size:.68rem;color:#94a3b8;pointer-events:none;border:1px solid rgba(255,255,255,.08)}
-.tooltip{position:absolute;display:none;background:#0f172a;border:1px solid #38bdf8;padding:9px 11px;border-radius:10px;font-size:.8rem;max-width:280px;pointer-events:none;z-index:20;box-shadow:0 12px 30px rgba(0,0,0,.5)}
-.panel-right{position:absolute;top:58px;right:12px;z-index:10;width:320px;max-height:calc(100vh - 70px);overflow-y:auto;background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;backdrop-filter:blur(10px)}
-.panel-right h2{font-size:.9rem;color:#38bdf8;margin-bottom:8px}
-.panel-right p{font-size:.82rem;line-height:1.6;color:#cbd5e1}
-@media(max-width:900px){.panel-right{position:static;width:auto;margin:70px 12px 0;max-height:none}.controls{position:static;margin:70px 12px 0}.chips{position:static;margin:10px 12px}}
+.badge{padding:5px 10px;border-radius:20px;font-size:.7rem;font-weight:800;border:1px solid}
+.ok{background:rgba(34,197,94,.14);color:#22c55e;border-color:rgba(34,197,94,.35)}
+.warn{background:rgba(245,158,11,.14);color:#f59e0b;border-color:rgba(245,158,11,.35)}
+.danger{background:rgba(239,68,68,.16);color:#ef4444;border-color:rgba(239,68,68,.35)}
+.panel{position:absolute;top:58px;right:12px;z-index:12;width:360px;max-height:calc(100vh - 70px);overflow:auto;background:rgba(15,23,42,.96);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;backdrop-filter:blur(10px)}
+.panel h2{font-size:.9rem;color:#38bdf8;margin:10px 0 6px}
+.panel p,.panel li{font-size:.82rem;line-height:1.55;color:#cbd5e1}
+.panel img{width:100%;border-radius:10px;border:1px solid #1e293b;margin:6px 0}
+.chips{position:absolute;bottom:12px;left:12px;right:380px;z-index:12;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:none}
+.chip{pointer-events:auto;background:rgba(15,23,42,.94);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:7px 10px;min-width:96px;text-align:center}
+.chip .l{font-size:.58rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase}
+.chip .v{font-size:.95rem;font-weight:800;color:#38bdf8}
+.hint{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(2,6,23,.78);padding:6px 12px;border-radius:20px;font-size:.67rem;color:#94a3b8;pointer-events:none;border:1px solid rgba(255,255,255,.08)}
+.tooltip{position:absolute;display:none;background:#0f172a;border:1px solid #38bdf8;padding:9px 11px;border-radius:10px;font-size:.8rem;max-width:300px;pointer-events:none;z-index:20;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+@media(max-width:900px){.panel{position:static;width:auto;margin:70px 12px 0;max-height:none}.ctrl{position:static;margin:70px 12px 0;max-width:none}.chips{position:static;margin:10px 12px;right:auto}.viewer{position:relative;height:62vh;min-height:420px}}
 </style>
 <script async src="https://unpkg.com/es-module-shims@1.8.0/dist/es-module-shims.js"></script>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
@@ -39,325 +40,273 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#020617;color:#e2e8f0;ov
 <body>
 <div class="top">
   <div>
-    <h1>🔧 <span>BengkelFlow</span> — 3D Realistis Enterprise</h1>
-    <small>Kap mesin 35% transparan — mesin di dalam terlihat detail · Klik modul untuk detail blok · Bukan game block</small>
+    <h1>🖼️ <span>BengkelFlow</span> — 3D Foto-Real Mesin Asli</h1>
+    <small>Foto mesin asli (65 gambar, 14 tipe) jadi billboard 3D + PBR body · Bukan kotak — kap 30% tembus pandang, elektrik harness kuning</small>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-    <span id="badgeStatus" class="badge badge-ok">✅ Normal</span>
-    <a href="auto-trace.html" style="color:#fbbf24;font-size:.78rem;text-decoration:none">🔍 Auto Trace →</a>
+    <span id="badge" class="badge ok">✅ Normal</span>
+    <a href="galeri-mesin-real.html" style="color:#fbbf24;font-size:.78rem;text-decoration:none">🧰 Galeri Foto →</a>
+    <a href="index-3d-v2.html" style="color:#94a3b8;font-size:.78rem;text-decoration:none">🎮 PBR Box</a>
     <a href="../../apps/admin-dashboard/index.html" style="color:#94a3b8;font-size:.78rem;text-decoration:none">← Dashboard</a>
   </div>
 </div>
 
-<div class="controls">
+<div class="ctrl">
   <div><label>Kendaraan</label><select id="selVeh"></select></div>
   <div><label>Skenario</label><select id="selScen"></select></div>
-  <div><label>Tampilan</label><select id="selView"><option value="xray">X-Ray Kap (35%)</option><option value="solid">Kap Solid</option><option value="open">Kap Terbuka</option></select></div>
-  <button id="btnReset">↺ Reset</button>
+  <div><label>View</label><select id="selView"><option value="xray">X-Ray Kap 30%</option><option value="solid">Kap Solid</option><option value="open">Kap Terbuka</option></select></div>
+  <div><label>Elektrik</label><select id="selElec"><option value="on">Harness ON</option><option value="off">Harness OFF</option></select></div>
+  <button id="btnFix" class="green">✅ Verifikasi</button>
 </div>
 
 <div class="viewer" id="viewer">
   <div class="tooltip" id="tooltip"></div>
-  <div class="hint">Drag = orbit · Scroll = zoom · Shift+Drag = pan · Klik modul mesin (merah = rusak)</div>
+  <div class="hint">Drag orbit · Scroll zoom · Klik foto mesin / harness untuk detail blok · Foto asli bukan kotak</div>
 </div>
-
 <div class="chips" id="chips"></div>
 
-<div class="panel-right" id="panelRight">
-  <h2>🩺 Diagnosis</h2>
-  <div id="diag"></div>
-  <div id="dtc" style="margin-top:8px;color:#fbbf24;font-size:.84rem"></div>
-  <h2 style="margin-top:14px">🧰 Perbaikan</h2>
-  <ul id="repairList" style="list-style:none"></ul>
-  <button id="btnFix" style="margin-top:10px;background:#16a34a;color:#fff;border:none;padding:10px 16px;border-radius:9px;font-weight:800;cursor:pointer;width:100%">✅ Perbaiki & Verifikasi</button>
+<div class="panel" id="panel">
+  <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+    <h2 style="margin:0">🩺 Diagnosis</h2><span id="dtcBadge" style="font-size:.72rem;color:#fbbf24;background:#422006;padding:3px 8px;border-radius:999px;border:1px solid #f59e0b">DTC: —</span>
+  </div>
+  <div id="diag" style="margin-top:6px"></div>
+  <h2>📸 Foto Mesin Asli</h2>
+  <img id="fotoMesin" alt="Foto mesin asli" style="min-height:160px;background:#020617;object-fit:cover">
+  <div id="fotoCap" style="font-size:.7rem;color:#94a3b8;margin-top:4px"></div>
+  <h2>⚡ Elektrik</h2>
+  <div id="elecInfo" style="font-size:.82rem;color:#cbd5e1"></div>
+  <img id="fotoElec" alt="Foto elektrik" style="display:none;min-height:120px;background:#020617;object-fit:cover">
+  <h2>🧰 Langkah Perbaikan</h2>
+  <ul id="repList" style="list-style:none;padding:0"></ul>
   <div id="result" style="margin-top:10px;font-size:.84rem"></div>
-  <p style="margin-top:10px;color:#64748b;font-size:.7rem">Enterprise 3D — PBR material, metalness, bayangan, hood transparan. Klik alternator/radiator/ECU/injektor/turbo → buka <code>component.html</code>.</p>
+  <p style="margin-top:10px;color:#64748b;font-size:.68rem">Foto: 65 gambar real (ebay, yamaha, wuling, hyundai, engineden etc) → <code>assets/engines-real/*.jpg</code>. Manifest + credits di <code>assets/engines-real/manifest.json</code>. Model GLB Sketchfab (Avanza/HiAce/Hino) opsional — bila ada <code>.glb</code> loader pakai GLB, fallback tetap foto billboard (tidak kosong).</p>
 </div>
 
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const VEHICLES={
- 0:{name:"Toyota Avanza 1.5 G",tipe:"mobil-bensin",color:0xd9e2ec},
- 1:{name:"Honda Civic Turbo",tipe:"mobil-bensin",color:0x1e3a5f},
- 2:{name:"Toyota HiAce Ambulance",tipe:"ambulance",color:0xffffff},
- 3:{name:"Suzuki Carry Angkot",tipe:"angkot",color:0xfacc15},
- 4:{name:"Hino Deutro Euro4",tipe:"truk-ringan",color:0xf8fafc},
- 5:{name:"Yamaha NMAX 155",tipe:"motor",color:0x0f172a},
+const ENG={
+  'mobil-bensin':{name:'Toyota Avanza 2NR-FE 1.5',foto:'assets/engines-real/mobil-bensin.jpg',cap:'2NR-VE VVT-i 1.5 — foto asli Avanza cover merah',elec:'ECU Denso, 4 coil, harness, aki 45Ah'},
+  'mobil-diesel':{name:'Toyota 2GD-FTV 2.4 D4-D',foto:'assets/engines-real/mobil-diesel.jpg',cut:'assets/engines-real/mobil-diesel-cutaway.png',cap:'2GD-FTV turbo VNT cutaway — diesel common-rail',elec:'Solenoid injector, MAF/ECT, glow, alt 150A'},
+  'mobil-hybrid':{name:'Toyota Prius 2ZR-FXE Hybrid',foto:'assets/engines-real/mobil-hybrid.jpg',cap:'2ZR-FXE 1.8 Atkinson + MG1/MG2',elec:'HV 201.6V inverter, BMS, harness oranye'},
+  'mobil-listrik':{name:'Wuling Air EV / Ioniq 5 E-GMP',foto:'assets/engines-real/mobil-listrik-wuling.jpg',egmp:'assets/engines-real/mobil-listrik-egmp.jpg',cap:'Wuling RWD 30-50kW + E-GMP skateboard 800V',elec:'LFP 17.3/26.7kWh, 58/77kWh, OBC 6.6kW, V2L'},
+  'suv':{name:'Honda CR-V L15B Turbo',foto:'assets/engines-real/suv.jpg',cap:'L15B 1.5 VTEC Turbo 193PS DI',elec:'ECU turbo, boost sensor'},
+  'mpv':{name:'Mitsubishi Xpander 4A91',foto:'assets/engines-real/mpv.jpg',cap:'4A91 1.5 MIVEC — Wikimedia CC',elec:'MIVEC ECU, injector'},
+  'motor':{name:'Yamaha NMAX 155 VVA',foto:'assets/engines-real/motor.jpg',cap:'Blue Core 155cc VVA CVT — Yamaha press',elec:'Y-connect, harness, coil'},
+  'motor-listrik':{name:'Gesits G1',foto:'assets/engines-real/motor-listrik.jpg',cap:'Gesits mid-drive 5kW swap',elec:'2×1.5kWh, BMS, controller'},
+  'pickup':{name:'Toyota Hilux 2GD-FTV',foto:'assets/engines-real/pickup.jpg',cap:'Hilux pallet 2GD 150PS',elec:'Same 2GD common-rail'},
+  'truk-ringan':{name:'Hino Dutro N04C 4.0',foto:'assets/engines-real/truk-ringan.jpg',cap:'N04C diesel lab — Dutro 300',elec:'24V dual aki, Hino ECU'},
+  'truk-berat':{name:'Hino 500 J08E 7.7',foto:'assets/engines-real/truk-berat.webp',cap:'J08E inline-6 7684cc',elec:'ECU J08E heavy'},
+  'bus':{name:'Mercedes OM906LA 6.4',foto:'assets/engines-real/bus.jpg',cap:'OM906LA 280HP bus',elec:'MR/PLD 24V multiplex'},
+  'ambulance':{name:'Toyota HiAce 2TR-FE 2.7',foto:'assets/engines-real/ambulance.jpg',cap:'2TR-FE Dual VVT-i HiAce — pallet',elec:'+ sirine B1215 relay, aki ganda'},
+  'angkot':{name:'Suzuki Carry G15A 1.5',foto:'assets/engines-real/angkot.jpg',cap:'Carry Futura G15A angkot kuning',elec:'Harness U0155 putus pintu geser'},
 };
+const VEH=[
+  {id:'mobil-bensin',tipe:'mobil-bensin',label:'Toyota Avanza'},
+  {id:'mobil-diesel',tipe:'mobil-diesel',label:'Innova Diesel'},
+  {id:'mobil-hybrid',tipe:'mobil-hybrid',label:'Prius Hybrid'},
+  {id:'mobil-listrik',tipe:'mobil-listrik',label:'Wuling/Ioniq'},
+  {id:'suv',tipe:'suv',label:'CR-V Turbo'},
+  {id:'mpv',tipe:'mpv',label:'Xpander'},
+  {id:'motor',tipe:'motor',label:'NMAX 155'},
+  {id:'motor-listrik',tipe:'motor-listrik',label:'Gesits G1'},
+  {id:'pickup',tipe:'pickup',label:'Hilux'},
+  {id:'truk-ringan',tipe:'truk-ringan',label:'Dutro 300'},
+  {id:'truk-berat',tipe:'truk-berat',label:'Hino 500'},
+  {id:'bus',tipe:'bus',label:'OH 1626 Bus'},
+  {id:'ambulance',tipe:'ambulance',label:'HiAce Ambulance'},
+  {id:'angkot',tipe:'angkot',label:'Carry Angkot'},
+];
 const SCEN={
- 0:{name:"Normal",fail:[],dtc:[],diag:"Semua sistem normal — PBR metal terlihat mengkilap."},
- 1:{name:"Alternator Rusak",fail:["alternator"],dtc:["P0620"],diag:"Alternator gagal — 11.8V, aki tidak terisi. Lihat alternator merah menyala."},
- 2:{name:"Overheat",fail:["radiator"],dtc:["P0118"],diag:"Radiator overheat 112°C — sirip radiator merah."},
- 3:{name:"Sirine Ambulance Mati",fail:["siren"],dtc:["B1215"],diag:"Sirine relay putus — darurat. Kabel harness merah."},
- 4:{name:"Harness Angkot Putus",fail:["harness"],dtc:["U0155"],diag:"Kabel angkot putus — IPC hilang. Harness merah."},
- 5:{name:"Turbo Underboost",fail:["turbo"],dtc:["P0299"],diag:"Boost 1.3 bar (normal 2.2) — turbo merah."},
+ 0:{name:'Normal',fail:[],dtc:[],diag:'Semua sistem hijau — foto billboard tajam, harness kuning utuh.'},
+ 1:{name:'Alternator Rusak (P0620)',fail:['alternator'],dtc:['P0620'],diag:'Alternator kontrol gagal — voltage 11.8V. Lihat harness kuning berkedip merah.'},
+ 2:{name:'Overheat Radiator (P0118)',fail:['radiator'],dtc:['P0118'],diag:'ECT High 112°C — foto radiator overlay merah.'},
+ 3:{name:'Sirine Ambulance (B1215)',fail:['siren'],dtc:['B1215'],diag:'Sirine relay putus — darurat ambulance.'},
+ 4:{name:'Harness Angkot Putus (U0155)',fail:['harness'],dtc:['U0155'],diag:'IPC hilang — harness pintu geser korosi.'},
+ 5:{name:'Turbo Underboost (P0299)',fail:['turbo'],dtc:['P0299'],diag:'Boost 1.3 bar (normal 2.2) — J08E/2GD turbo merah.'},
 };
 
-let vehIdx=0, scenIdx=0, viewMode='xray';
-const selVeh=document.getElementById('selVeh'), selScen=document.getElementById('selScen'), selView=document.getElementById('selView');
-Object.keys(VEHICLES).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=VEHICLES[k].name; selVeh.appendChild(o);});
+let tipeCur='mobil-bensin', scenIdx=0, viewMode='xray', elecOn=true;
+const selVeh=document.getElementById('selVeh'), selScen=document.getElementById('selScen'), selView=document.getElementById('selView'), selElec=document.getElementById('selElec');
+VEH.forEach(v=>{const o=document.createElement('option');o.value=v.tipe;o.textContent=v.label; selVeh.appendChild(o);});
 Object.keys(SCEN).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=SCEN[k].name; selScen.appendChild(o);});
-selVeh.value=vehIdx; selScen.value=scenIdx;
+selVeh.value=tipeCur;
 
-// Scene
 const viewer=document.getElementById('viewer');
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x020617);
-const camera=new THREE.PerspectiveCamera(44, viewer.clientWidth/viewer.clientHeight, 0.1, 100);
-camera.position.set(3.2,2.1,5.2);
-const renderer=new THREE.WebGLRenderer({antialias:true, alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(viewer.clientWidth, viewer.clientHeight);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.05;
-viewer.appendChild(renderer.domElement);
-
-const pmrem=new THREE.PMREMGenerator(renderer);
-scene.environment=pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
-// Lights — enterprise studio
-const amb=new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.9);
-scene.add(amb);
-const dir=new THREE.DirectionalLight(0xffffff, 1.1);
-dir.position.set(5,8,4); dir.castShadow=true; dir.shadow.mapSize.set(2048,2048);
-dir.shadow.camera.near=0.5; dir.shadow.camera.far=20;
-scene.add(dir);
-const fill=new THREE.DirectionalLight(0x7dd3fc, 0.35);
-fill.position.set(-5,4,-4); scene.add(fill);
-const point=new THREE.PointLight(0x38bdf8, 0.6, 8);
-point.position.set(0,2.2,0.2); scene.add(point);
-
-// Ground — dark studio with contact shadow
-const ground=new THREE.Mesh(new THREE.CircleGeometry(14,64), new THREE.MeshStandardMaterial({color:0x0b1220, roughness:0.85, metalness:0.05}));
-ground.rotation.x=-Math.PI/2; ground.position.y=-0.92; ground.receiveShadow=true; scene.add(ground);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x020617);
+const camera=new THREE.PerspectiveCamera(44, viewer.clientWidth/viewer.clientHeight, 0.1, 100); camera.position.set(3.4,2.2,5.4);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(viewer.clientWidth,viewer.clientHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.08; viewer.appendChild(renderer.domElement);
+const pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff,0x1e293b,0.95));
+const dir=new THREE.DirectionalLight(0xffffff,1.05); dir.position.set(5,8,4); dir.castShadow=true; dir.shadow.mapSize.set(2048,2048); scene.add(dir);
+scene.add(new THREE.DirectionalLight(0x7dd3fc,0.35).position.set(-5,4,-4));
+const ground=new THREE.Mesh(new THREE.CircleGeometry(14,64), new THREE.MeshStandardMaterial({color:0x0b1220,roughness:0.88,metalness:0.04})); ground.rotation.x=-Math.PI/2; ground.position.y=-0.92; ground.receiveShadow=true; scene.add(ground);
 const grid=new THREE.GridHelper(14,14,0x1e3a5f,0x0f172a); grid.position.y=-0.91; scene.add(grid);
+const controls=new OrbitControls(camera, renderer.domElement); controls.target.set(0,0.9,0.2); controls.enableDamping=true; controls.dampingFactor=0.07; controls.minDistance=2.2; controls.maxDistance=14; controls.maxPolarAngle=Math.PI/2.05;
 
-// Controls
-const controls=new OrbitControls(camera, renderer.domElement);
-controls.target.set(0,0.85,0.2);
-controls.enableDamping=true; controls.dampingFactor=0.07;
-controls.minDistance=2.2; controls.maxDistance=14;
-controls.maxPolarAngle=Math.PI/2.05;
-
-// Groups
-let bodyGroup=new THREE.Group(), engineGroup=new THREE.Group();
-scene.add(bodyGroup); scene.add(engineGroup);
-const comps={};
+let bodyGroup=new THREE.Group(), photoGroup=new THREE.Group(), harnessGroup=new THREE.Group();
+scene.add(bodyGroup); scene.add(photoGroup); scene.add(harnessGroup);
+const loader=new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
 const raycaster=new THREE.Raycaster(), mouse=new THREE.Vector2();
+let billboards=[], glbLoaded=false;
 
-// Materials — PBR enterprise
-const matEngineBlock=new THREE.MeshStandardMaterial({color:0x334155, metalness:0.45, roughness:0.5});
-const matAlu=new THREE.MeshStandardMaterial({color:0xcbd5e1, metalness:0.7, roughness:0.3});
-const matBlack=new THREE.MeshStandardMaterial({color:0x0f172a, metalness:0.2, roughness:0.7});
-const matChrome=new THREE.MeshStandardMaterial({color:0xe2e8f0, metalness:0.9, roughness:0.15});
-const matCopper=new THREE.MeshStandardMaterial({color:0xb45309, metalness:0.8, roughness:0.35});
-const matRed=new THREE.MeshStandardMaterial({color:0xef4444, metalness:0.1, roughness:0.6});
-const matGlass=new THREE.MeshPhysicalMaterial({color:0x7dd3fc, metalness:0, roughness:0.05, transparent:true, opacity:0.32, transmission:0.6, thickness:0.05});
-const matTire=new THREE.MeshStandardMaterial({color:0x0b0f14, metalness:0, roughness:0.9});
-
-function makeComp(id, builder){
-  const g=new THREE.Group(); g.userData.id=id;
-  const meshes=[];
-  const add=(mesh)=>{ mesh.castShadow=true; mesh.receiveShadow=true; mesh.userData.compId=id; meshes.push(mesh); g.add(mesh); };
-  builder(add);
-  engineGroup.add(g);
-  comps[id]={g, meshes, saved: meshes.map(m=> ({m, col:m.material.color.getHex(), em:m.material.emissive?m.material.emissive.getHex():0, mat:m.material.clone()}))};
-}
-
-function buildEngine(){
-  engineGroup.clear(); for(let k in comps) delete comps[k];
-  // Engine block — detailed, not single box: lower block + head + valve cover with bolts
-  makeComp('engine', (add)=>{
-    const block=new THREE.Mesh(new THREE.BoxGeometry(2.55,0.9,1.45), matEngineBlock.clone()); block.position.set(0,0.78,0); add(block);
-    const head=new THREE.Mesh(new THREE.BoxGeometry(2.5,0.32,1.4), new THREE.MeshStandardMaterial({color:0x475569, metalness:0.5, roughness:0.45})); head.position.set(0,1.38,0); add(head);
-    const cover=new THREE.Mesh(new THREE.BoxGeometry(2.35,0.22,1.15), new THREE.MeshStandardMaterial({color:0x1e293b, metalness:0.6, roughness:0.35})); cover.position.set(0,1.62,0); add(cover);
-    // bolts
-    for(let i=0;i<6;i++){ const x=-1.05+i*0.42; const b=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.06,8), matChrome); b.position.set(x,1.74,0.45); add(b); const b2=b.clone(); b2.position.set(x,1.74,-0.45); add(b2); }
-    // pistons (4) with conrods
-    for(let i=0;i<4;i++){ const x=-0.9+i*0.6; const cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.24,0.42,16), matAlu); cyl.position.set(x,1.1,0); add(cyl); }
-  });
-  makeComp('radiator', (add)=>{
-    const frame=new THREE.Mesh(new THREE.BoxGeometry(1.38,0.92,0.06), new THREE.MeshStandardMaterial({color:0x1e293b, metalness:0.3, roughness:0.6})); frame.position.set(-0.82,0.82,1.12); add(frame);
-    const core=new THREE.Mesh(new THREE.BoxGeometry(1.28,0.82,0.04), new THREE.MeshStandardMaterial({color:0x94a3b8, metalness:0.85, roughness:0.25})); core.position.set(-0.82,0.82,1.14); add(core);
-    for(let i=0;i<6;i++){ const fin=new THREE.Mesh(new THREE.BoxGeometry(1.22,0.02,0.05), new THREE.MeshStandardMaterial({color:0xcbd5e1, metalness:0.9, roughness:0.2})); fin.position.set(-0.82,0.5+i*0.13,1.15); add(fin); }
-  });
-  makeComp('alternator', (add)=>{
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.42,20), new THREE.MeshStandardMaterial({color:0x94a3b8, metalness:0.85, roughness:0.25})); body.rotation.x=Math.PI/2; body.position.set(1.68,1.42,0.82); add(body);
-    const pulley=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,0.05,16), matBlack); pulley.rotation.x=Math.PI/2; pulley.position.set(1.68,1.42,1.06); add(pulley);
-    const belt=new THREE.Mesh(new THREE.BoxGeometry(1.85,0.04,0.02), new THREE.MeshStandardMaterial({color:0x020617, roughness:0.9})); belt.position.set(0.85,1.32,0.82); belt.rotation.z=0.18; add(belt);
-  });
-  makeComp('turbo', (add)=>{
-    const housing=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.48,20), new THREE.MeshStandardMaterial({color:0x64748b, metalness:0.75, roughness:0.3})); housing.rotation.x=Math.PI/2; housing.position.set(-1.68,1.88,0.78); add(housing);
-    const inlet=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.34,0.42,16), new THREE.MeshStandardMaterial({color:0x94a3b8, metalness:0.8, roughness:0.28})); inlet.rotation.x=Math.PI/2; inlet.position.set(-1.68,1.88,1.22); add(inlet);
-  });
-  makeComp('injector', (add)=>{
-    const rail=new THREE.Mesh(new THREE.BoxGeometry(2.35,0.06,0.06), new THREE.MeshStandardMaterial({color:0x475569, metalness:0.6, roughness:0.4})); rail.position.set(0,1.58,0.52); add(rail);
-    for(let i=0;i<4;i++){ const x=-0.9+i*0.6; const inj=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.36,10), new THREE.MeshStandardMaterial({color:0xfbbf24, metalness:0.5, roughness:0.4})); inj.rotation.x=0.45; inj.position.set(x,1.38,0.52); add(inj); const tip=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,8), new THREE.MeshStandardMaterial({color:0x0f172a})); tip.position.set(x,1.2,0.58); add(tip); }
-  });
-  makeComp('harness', (add)=>{
-    const w=new THREE.Mesh(new THREE.CatmullRomCurve3([new THREE.Vector3(0.4,1.22,0.18),new THREE.Vector3(0.9,1.35,0.22),new THREE.Vector3(1.4,1.32,0.28),new THREE.Vector3(1.9,1.18,0.32)].map(p=>p)).getPoints(20).length? new THREE.BoxGeometry(0.03,0.03,1.4): new THREE.BoxGeometry(0.03,0.03,1.4), new THREE.MeshStandardMaterial({color:0xf59e0b})); w.position.set(1.1,1.28,0.25); w.rotation.y=0.12; add(w);
-  });
-  makeComp('siren', (add)=>{
-    const base=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.14,0.08,16), matRed); base.position.set(0,1.68,1.18); add(base);
-    const dome=new THREE.Mesh(new THREE.SphereGeometry(0.11,16,12,0,Math.PI*2,0,Math.PI/2), new THREE.MeshPhysicalMaterial({color:0xef4444, metalness:0.1, roughness:0.15, transparent:true, opacity:0.85})); dome.position.set(0,1.72,1.18); add(dome);
-  });
-  makeComp('battery', (add)=>{
-    const body=new THREE.Mesh(new THREE.BoxGeometry(0.58,0.48,0.52), new THREE.MeshStandardMaterial({color:0x14532d, metalness:0.1, roughness:0.7})); body.position.set(1.88,0.66,0.98); add(body);
-    const t1=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.1,10), new THREE.MeshStandardMaterial({color:0x22c55e})); t1.position.set(1.72,0.95,0.88); add(t1);
-    const t2=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.1,10), matRed); t2.position.set(2.02,0.95,0.88); add(t2);
-  });
-  makeComp('ecu', (add)=>{
-    const box=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.38,0.48), new THREE.MeshStandardMaterial({color:0x0f172a, metalness:0.2, roughness:0.6})); box.position.set(2.08,1.28,0.32); add(box);
-    const led=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.04,0.02), new THREE.MeshStandardMaterial({color:0x22c55e, emissive:0x22c55e, emissiveIntensity:0.8})); led.position.set(1.88,1.38,0.57); add(led);
-  });
-}
+function clearGroups(){ bodyGroup.clear(); photoGroup.clear(); harnessGroup.clear(); billboards=[]; }
 
 function buildBody(tipe){
-  bodyGroup.clear();
-  const addBox=(w,h,d,c,x,y,z,o=1,metal=0,rough=0.5)=>{
-    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color:c, metalness:metal, roughness:rough, transparent:o<1, opacity:o}));
+  const addBox=(w,h,d,c,x,y,z,o=1)=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color:c,metalness:0.2,roughness:0.5,transparent:o<1,opacity:o}));
     m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; bodyGroup.add(m); return m;
   };
-  const addCyl=(r,h,c,x,y,z,rot)=>{
-    const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16), new THREE.MeshStandardMaterial({color:c, metalness:0.2, roughness:0.6}));
-    m.position.set(x,y,z); if(rot) m.rotation.set(rot[0],rot[1],rot[2]); m.castShadow=true; bodyGroup.add(m); return m;
-  };
+  const matGlass=new THREE.MeshPhysicalMaterial({color:0x7dd3fc,transparent:true,opacity:0.28,transmission:0.6,thickness:0.05});
   if(tipe==='ambulance'){
-    addBox(1.92,1.32,4.05,0xf8fafc,0,0.92,0,1,0.1,0.4);
-    addBox(1.82,0.52,1.12,0xef4444,0,1.42,1.02,1,0.1,0.5);
-    addCyl(0.12,0.09,0xef4444,0,1.75,0.92,null);
-    const g1=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.8), matGlass); g1.position.set(0,0.92,2.05); g1.rotation.y=0; bodyGroup.add(g1);
-    const g2=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.62,0.1), matGlass); g2.position.set(0,0.92,-2.05); bodyGroup.add(g2);
-    [-0.86,0.86].forEach(x=> [-1.12,1.12].forEach(z=>{ const tire=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.11,12,20), matTire); tire.position.set(x,0.11,z); tire.rotation.y=Math.PI/2; tire.castShadow=true; bodyGroup.add(tire); const rim=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.04,12), matChrome); rim.rotation.z=Math.PI/2; rim.position.set(x,0.11,z); bodyGroup.add(rim); }));
-    addBox(1.32,0.98,0.03,0xffffff,0,0.92,-2.08,1,0,0.5);
-    addBox(0.22,0.04,0.02,0xef4444,-0.45,0.88,-2.1,1); addBox(0.22,0.04,0.02,0xef4444,0.45,0.88,-2.1,1);
-    addBox(1.02,0.18,0.02,0x1e3a5f,0,0.52,-2.09,1); // plate
+    addBox(1.92,1.32,4.05,0xf8fafc,0,0.92,0,1);
+    addBox(1.82,0.52,1.12,0xef4444,0,1.42,1.02);
+    const g1=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.8), matGlass); g1.position.set(0,0.92,2.05); bodyGroup.add(g1);
+    [-0.86,0.86].forEach(x=> [-1.12,1.12].forEach(z=>{const t=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.11,12,20), new THREE.MeshStandardMaterial({color:0x0b0f14,roughness:0.9})); t.position.set(x,0.11,z); t.rotation.y=Math.PI/2; bodyGroup.add(t);}));
+    const hood=addBox(1.48,0.02,0.9,0xe2e8f0,0,1.21,0.96, viewMode==='xray'?0.30:1); hood.userData.isHood=true;
   } else if(tipe==='angkot'){
-    addBox(1.62,1.15,3.0,0xfacc15,0,0.89,0,1,0.15,0.45);
-    addBox(1.62,0.3,2.92,0x22c55e,0,0.32,0,1,0.1,0.5);
+    addBox(1.62,1.15,3.0,0xfacc15,0,0.89,0);
+    addBox(1.62,0.3,2.92,0x22c55e,0,0.32,0);
     const fw=new THREE.Mesh(new THREE.PlaneGeometry(1.42,0.62), matGlass); fw.position.set(0,0.89,1.52); bodyGroup.add(fw);
-    const side=new THREE.Mesh(new THREE.PlaneGeometry(1.32,0.52), new THREE.MeshPhysicalMaterial({color:0x7dd3fc, transparent:true, opacity:0.32, transmission:0.5})); side.position.set(0,0.99,0); side.rotation.y=Math.PI/2; bodyGroup.add(side);
-    [-0.8,0.8].forEach(x=> [-0.92,0.92].forEach(z=>{ const tire=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.1,12,18), matTire); tire.position.set(x,0.11,z); tire.rotation.y=Math.PI/2; bodyGroup.add(tire); const rim=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,0.03,10), matChrome); rim.rotation.z=Math.PI/2; rim.position.set(x,0.11,z); bodyGroup.add(rim); }));
-    addBox(0.88,0.32,0.02,0x0f172a,0,0.68,-1.51,1);
-  } else if(tipe.includes('truk')){
-    addBox(1.72,1.22,1.52,0xf8fafc,0,0.98,1.32,1,0.2,0.45);
+    [-0.8,0.8].forEach(x=> [-0.92,0.92].forEach(z=>{const t=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.1,12,18), new THREE.MeshStandardMaterial({color:0x0b0f14})); t.position.set(x,0.11,z); t.rotation.y=Math.PI/2; bodyGroup.add(t);}));
+    const hood=addBox(1.38,0.02,0.72,0xfde68a,0,1.18,0.94, viewMode==='xray'?0.30:1); hood.userData.isHood=true;
+  } else if(tipe.includes('truk')||tipe==='bus'){
+    addBox(1.72,1.22,1.52,0xf8fafc,0,0.98,1.32);
     const gw=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.72), matGlass); gw.position.set(0,0.98,2.09); bodyGroup.add(gw);
-    addBox(1.92,1.02,2.45,0x334155,0,0.92,-0.82,1,0.1,0.6);
-    [-0.86,0.86].forEach(x=> [-1.32,-0.22,1.12].forEach(z=>{ const tire=new THREE.Mesh(new THREE.TorusGeometry(0.38,0.12,14,20), matTire); tire.position.set(x,0.11,z); tire.rotation.y=Math.PI/2; bodyGroup.add(tire); const rim=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.04,12), matChrome); rim.rotation.z=Math.PI/2; rim.position.set(x,0.11,z); bodyGroup.add(rim); }));
-  } else if(tipe==='motor'){
-    const fTire=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.08,14,20), matTire); fTire.position.set(0,0.12,0.42); fTire.rotation.y=Math.PI/2; bodyGroup.add(fTire);
-    const rTire=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.08,14,20), matTire); rTire.position.set(0,0.12,-0.62); bodyGroup.add(rTire);
-    addBox(0.46,0.46,1.32,0x1e293b,0,0.8,0,1,0.2,0.5);
-    addBox(0.38,0.28,0.48,0xef4444,0,1.07,0.58,1,0.1,0.4);
+    addBox(1.92,1.02,2.45,0x334155,0,0.92,-0.82);
+    const hood=addBox(1.62,0.02,1.02,0xcbd5e1,0,1.32,1.05, viewMode==='xray'?0.30:1); hood.userData.isHood=true;
+  } else if(tipe==='motor'||tipe==='motor-listrik'){
+    const fT=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.08,14,20), new THREE.MeshStandardMaterial({color:0x0b0f14})); fT.position.set(0,0.12,0.42); fT.rotation.y=Math.PI/2; bodyGroup.add(fT);
+    const rT=fT.clone(); rT.position.set(0,0.12,-0.62); bodyGroup.add(rT);
+    addBox(0.46,0.46,1.32,0x1e293b,0,0.8,0);
   } else {
-    addBox(1.7,0.86,3.45,VEHICLES[0].color,0,0.8,0,1,0.35,0.35);
-    addBox(1.56,0.6,1.32,0x0f172a,0,1.39,0.16,1,0.1,0.6);
+    addBox(1.7,0.86,3.45,0xd9e2ec,0,0.8,0);
+    addBox(1.56,0.6,1.32,0x0f172a,0,1.39,0.16);
     const wf=new THREE.Mesh(new THREE.PlaneGeometry(1.48,0.5), matGlass); wf.position.set(0,0.9,1.74); bodyGroup.add(wf);
-    const wr=new THREE.Mesh(new THREE.PlaneGeometry(1.48,0.5), matGlass); wr.position.set(0,0.9,-1.74); bodyGroup.add(wr);
-    [-0.82,0.82].forEach(x=> [-1.12,1.12].forEach(z=>{ const tire=new THREE.Mesh(new THREE.TorusGeometry(0.31,0.1,14,20), matTire); tire.position.set(x,0.11,z); tire.rotation.y=Math.PI/2; tire.castShadow=true; bodyGroup.add(tire); const rim=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.19,0.03,14), new THREE.MeshStandardMaterial({color:0xe2e8f0, metalness:0.9, roughness:0.15})); rim.rotation.z=Math.PI/2; rim.position.set(x,0.11,z); bodyGroup.add(rim); }));
-    const hood=addBox(1.46,0.02,0.82,0xcbd5e1,0,1.21,0.96, viewMode==='xray'?0.32:1,0.6,0.3); hood.userData.isHood=true;
-    // headlights
-    const hl=new THREE.Mesh(new THREE.SphereGeometry(0.11,12,8), new THREE.MeshStandardMaterial({color:0xfef3c7, emissive:0xfef3c7, emissiveIntensity:0.2})); hl.position.set(-0.55,0.78,1.75); bodyGroup.add(hl);
-    const hr=hl.clone(); hr.position.set(0.55,0.78,1.75); bodyGroup.add(hr);
+    const hood=addBox(1.46,0.02,0.82,0xcbd5e1,0,1.21,0.96, viewMode==='xray'?0.30:1); hood.userData.isHood=true;
   }
-  // hood xray handling
-  bodyGroup.traverse(o=>{ if(o.userData.isHood){ o.material.transparent=true; o.material.opacity = viewMode==='xray'?0.32: viewMode==='open'?0.0:1; o.visible = viewMode!=='open'; } });
+  bodyGroup.traverse(o=>{ if(o.userData.isHood){ o.material.transparent=true; o.material.opacity= viewMode==='xray'?0.30: viewMode==='open'?0:1; o.visible= viewMode!=='open'; }});
 }
 
-function applyFail(failIds){
-  for(let id in comps){
-    const c=comps[id];
-    c.meshes.forEach(m=>{
-      const s=c.saved.find(x=>x.m===m);
-      if(s){ m.material.color.copy(s.mat.color); if(m.material.emissive) m.material.emissive.copy(s.mat.emissive||new THREE.Color(0)); m.material.emissiveIntensity=s.mat.emissiveIntensity||0; }
-    });
+// Billboard foto-real
+function buildPhoto(tipe, fail){
+  const e=ENG[tipe]; if(!e) return;
+  const texUrl=e.foto;
+  const tex=loader.load(texUrl, t=>{ t.colorSpace=THREE.SRGBColorSpace; });
+  const mat=new THREE.MeshStandardMaterial({map:tex, roughness:0.45, metalness:0.05, transparent:false});
+  // frame + foto plane miring di engine bay
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.35), mat);
+  plane.position.set(0,1.15,0.18);
+  plane.rotation.y=0;
+  plane.rotation.x=-0.18;
+  plane.castShadow=true; plane.receiveShadow=true; plane.userData.compId='engine-foto'; plane.userData.tipe=tipe;
+  photoGroup.add(plane);
+  billboards.push(plane);
+  // border merah bila fail
+  if(fail.length){
+    const border=new THREE.Mesh(new THREE.PlaneGeometry(2.48,1.43), new THREE.MeshStandardMaterial({color:0xef4444, transparent:true, opacity:0.18}));
+    border.position.set(0,1.15,0.17); border.rotation.x=-0.18; photoGroup.add(border);
+    // pulsing emissive
+    let t=0; (function pulse(){ t+=0.06; border.material.opacity=0.14+Math.sin(t)*0.08; if(billboards.includes(plane)) requestAnimationFrame(pulse); })();
   }
-  failIds.forEach(fid=>{
-    const key=fid.toLowerCase();
-    for(let cid in comps){
-      if(cid.includes(key) || key.includes(cid)){
-        comps[cid].meshes.forEach(m=>{
-          m.material.color.setHex(0x7f1d1d);
-          if(m.material.emissive){ m.material.emissive.setHex(0xef4444); m.material.emissiveIntensity=0.55; }
-        });
-      }
-    }
-  });
+  // second image for listrik (egmp) as small inset
+  if(e.egmp && tipe==='mobil-listrik'){
+    const tex2=loader.load(e.egmp);
+    const m2=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.66), new THREE.MeshStandardMaterial({map:tex2, roughness:0.5}));
+    m2.position.set(0.85,0.42,0.92); m2.rotation.x=-Math.PI/2+0.12; m2.userData.compId='electrical-egmp'; photoGroup.add(m2); billboards.push(m2);
+  }
+  if(e.cut){
+    const tex3=loader.load(e.cut);
+    const m3=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.62), new THREE.MeshStandardMaterial({map:tex3, transparent:true, opacity:0.95}));
+    m3.position.set(-0.85,0.42,0.92); m3.rotation.x=-Math.PI/2+0.12; m3.userData.compId='cutaway'; photoGroup.add(m3); billboards.push(m3);
+  }
 }
 
-function refresh(){
-  const v=VEHICLES[vehIdx], s=SCEN[scenIdx];
-  buildBody(v.tipe);
-  buildEngine();
-  applyFail(s.fail);
-  document.getElementById('badgeStatus').textContent = s.fail.length? `🔴 ${s.name}` : `✅ ${s.name}`;
-  document.getElementById('badgeStatus').className='badge '+(s.fail.length?'badge-danger':'badge-ok');
-  document.getElementById('diag').innerHTML=`<b>${s.name}</b><br>${s.diag}<br><small style="color:#94a3b8">${v.name} · ${v.tipe}</small>`;
-  document.getElementById('dtc').textContent = s.dtc.length? `DTC: ${s.dtc.join(' · ')} — klik modul merah untuk detail` : 'DTC: —';
-  const list=document.getElementById('repairList'); list.innerHTML='';
-  const reps = s.fail.length? (s.fail.includes('siren')? ["Ganti relay sirine 12V 30A","Cek sekring 15A sirine","Ukur voltage harness ambulance"] : s.fail.includes('harness')? ["Buka harness pintu geser angkot","Sambung kabel IPC putus","Tes konektor bawah jok"] : ["Ganti komponen","Bersihkan konektor","Verifikasi live data"]) : ["— Sistem normal —"];
-  reps.forEach((t,i)=>{
-    const li=document.createElement('li');
-    li.style.cssText='display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed #334155;font-size:.84rem';
-    li.innerHTML=`<input type="checkbox" id="r${i}"><label for="r${i}">${t}</label>`; list.appendChild(li);
-  });
+function buildHarness(fail){
+  if(!elecOn) return;
+  const isFail=fail.includes('harness')||fail.includes('siren')||fail.includes('alternator');
+  const pts=[new THREE.Vector3(0.4,1.18,0.18),new THREE.Vector3(0.9,1.32,0.22),new THREE.Vector3(1.4,1.3,0.28),new THREE.Vector3(1.9,1.16,0.32)];
+  const curve=new THREE.CatmullRomCurve3(pts);
+  const geo=new THREE.TubeGeometry(curve,24,0.028,10,false);
+  const mat=new THREE.MeshStandardMaterial({color: isFail?0xef4444:0xf59e0b, emissive: isFail?0xef4444:0x000000, emissiveIntensity: isFail?0.55:0, roughness:0.6});
+  const mesh=new THREE.Mesh(geo,mat); mesh.userData.compId='harness'; harnessGroup.add(mesh); billboards.push(mesh);
+  if(isFail){ let a=0; (function blink(){ a+=0.12; mat.emissiveIntensity=0.4+Math.sin(a)*0.35; if(harnessGroup.children.includes(mesh)) requestAnimationFrame(blink); })(); }
+}
+
+async function tryLoadGLB(tipe){
+  const url=`assets/engines-real/${tipe}.glb`;
+  try{
+    const res=await fetch(url,{method:'HEAD'});
+    if(!res.ok) return false;
+    const gltf=await new GLTFLoader().loadAsync(url);
+    const model=gltf.scene;
+    model.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; }});
+    const box=new THREE.Box3().setFromObject(model); const c=box.getCenter(new THREE.Vector3()); const s=box.getSize(new THREE.Vector3());
+    const maxDim=Math.max(s.x,s.y,s.z); const scale=2.6/maxDim;
+    model.scale.setScalar(scale); model.position.sub(c.multiplyScalar(scale)); model.position.y+=0.9; model.position.z+=0.18;
+    photoGroup.add(model); glbLoaded=true; return true;
+  }catch(e){ return false; }
+}
+
+async function refresh(){
+  const s=SCEN[scenIdx];
+  clearGroups(); glbLoaded=false;
+  buildBody(tipeCur);
+  const hasGLB=await tryLoadGLB(tipeCur);
+  if(!hasGLB) buildPhoto(tipeCur, s.fail);
+  buildHarness(s.fail);
+  // panel
+  const eng=ENG[tipeCur];
+  document.getElementById('badge').textContent= s.fail.length? `🔴 ${s.name}` : `✅ ${s.name}`;
+  document.getElementById('badge').className='badge '+(s.fail.length?'danger':'ok');
+  document.getElementById('dtcBadge').textContent= s.dtc.length? `DTC ${s.dtc.join(' · ')}` : 'DTC —';
+  document.getElementById('diag').innerHTML=`<b>${s.name}</b><br>${s.diag}<br><small style="color:#94a3b8">${eng?eng.name:tipeCur}</small>`;
+  const foto=document.getElementById('fotoMesin'); foto.src=eng?eng.foto:''; document.getElementById('fotoCap').textContent=eng?eng.cap+' — klik foto di 3D untuk zoom':'';
+  document.getElementById('elecInfo').textContent=eng?eng.elec:'—';
+  const fe=document.getElementById('fotoElec');
+  if(eng && eng.egmp){ fe.src=eng.egmp; fe.style.display='block'; } else if(eng && eng.cut){ fe.src=eng.cut; fe.style.display='block'; } else { fe.style.display='none'; }
+  const list=document.getElementById('repList'); list.innerHTML='';
+  const steps=s.fail.length?(s.fail.includes('siren')?['Ganti relay sirine 12V 30A','Cek sekring 15A sirine','Ukur voltage harness ambulance'] : s.fail.includes('harness')?['Buka harness pintu geser angkot','Sambung kabel IPC putus','Tes konektor bawah jok'] : ['Ganti komponen','Bersihkan konektor','Verifikasi live data']):['— Sistem normal —'];
+  steps.forEach((t,i)=>{const li=document.createElement('li'); li.style.cssText='display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed #334155'; li.innerHTML=`<input type="checkbox" id="r${i}"><label for="r${i}">${t}</label>`; list.appendChild(li);});
   document.getElementById('result').innerHTML='';
-  document.getElementById('chips').innerHTML=`<div class="chip"><div class="l">Tipe</div><div class="v" style="font-size:.85rem">${v.tipe}</div></div><div class="chip"><div class="l">Status</div><div class="v" style="color:${s.fail.length?'#ef4444':'#22c55e'}">${s.fail.length?'Bermasalah':'Normal'}</div></div><div class="chip"><div class="l">View</div><div class="v" style="font-size:.8rem">${viewMode}</div></div>`;
+  document.getElementById('chips').innerHTML=`<div class="chip"><div class="l">Foto</div><div class="v" style="font-size:.75rem">${hasGLB?'GLB + foto':'Foto billboard'}</div></div><div class="chip"><div class="l">Tipe</div><div class="v" style="font-size:.78rem">${tipeCur}</div></div><div class="chip"><div class="l">Status</div><div class="v" style="color:${s.fail.length?'#ef4444':'#22c55e'}">${s.fail.length?'Bermasalah':'Normal'}</div></div>`;
+  document.getElementById('chips').style.right = window.innerWidth>900? '380px':'12px';
 }
 
-selVeh.addEventListener('change', e=>{ vehIdx=parseInt(e.target.value); refresh(); });
+selVeh.addEventListener('change', e=>{ tipeCur=e.target.value; refresh(); });
 selScen.addEventListener('change', e=>{ scenIdx=parseInt(e.target.value); refresh(); });
 selView.addEventListener('change', e=>{ viewMode=e.target.value; refresh(); });
-document.getElementById('btnReset').addEventListener('click', ()=>{ scenIdx=0; selScen.value=0; refresh(); });
+selElec.addEventListener('change', e=>{ elecOn=e.target.value==='on'; refresh(); });
 document.getElementById('btnFix').addEventListener('click', ()=>{
-  const boxes=[...document.querySelectorAll('#repairList input')];
+  const boxes=[...document.querySelectorAll('#repList input')];
   if(boxes.some(b=>!b.checked) && boxes.length>1){ document.getElementById('result').innerHTML='<span style="color:#f59e0b">Centang semua langkah dulu</span>'; return; }
-  applyFail([]); document.getElementById('badgeStatus').textContent='✅ Diperbaiki — normal'; document.getElementById('badgeStatus').className='badge badge-ok';
-  document.getElementById('result').innerHTML='<span style="color:#22c55e">✔ Sistem kembali normal. Material PBR kembali mengkilap, bayangan normal.</span>';
+  scenIdx=0; selScen.value=0; refresh(); document.getElementById('result').innerHTML='<span style="color:#22c55e">✔ Sistem kembali normal — billboard foto tajam, harness hijau.</span>';
 });
 
 viewer.addEventListener('click', e=>{
   const rect=renderer.domElement.getBoundingClientRect();
-  mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
-  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  mouse.x=((e.clientX-rect.left)/rect.width)*2-1; mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
   raycaster.setFromCamera(mouse,camera);
-  const meshes=Object.values(comps).flatMap(c=>c.meshes);
-  const hits=raycaster.intersectObjects(meshes,false);
+  const hits=raycaster.intersectObjects(billboards,false);
   const tip=document.getElementById('tooltip');
   if(hits.length){
-    const m=hits[0].object;
-    const cid=m.userData.compId||'engine';
-    tip.style.display='block';
-    tip.style.left=(e.clientX-rect.left+12)+'px';
-    tip.style.top=(e.clientY-rect.top-10)+'px';
-    tip.innerHTML=`<b style="color:#38bdf8">${cid.toUpperCase()}</b><br><span style="color:#94a3b8">Klik untuk detail blok</span>`;
-    tip.onclick=()=> window.open(`component.html?c=${cid}&s=${scenIdx}&k=${vehIdx}`,'_blank');
-    setTimeout(()=> tip.style.display='none', 2200);
+    const o=hits[0].object;
+    const id=o.userData.compId||'engine-foto';
+    tip.style.display='block'; tip.style.left=(e.clientX-rect.left+12)+'px'; tip.style.top=(e.clientY-rect.top-10)+'px';
+    tip.innerHTML=`<b style="color:#38bdf8">${id.toUpperCase()}</b><br><span style="color:#94a3b8">Buka diagram 2D</span> · <code>${tipeCur}</code>`;
+    tip.onclick=()=> window.open(`component.html?tipe=${tipeCur}&c=${id}`,'_blank');
+    setTimeout(()=> tip.style.display='none',2200);
   } else tip.style.display='none';
 });
-
 window.addEventListener('resize', ()=>{ camera.aspect=viewer.clientWidth/viewer.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(viewer.clientWidth,viewer.clientHeight); });
-function animate(){ requestAnimationFrame(animate); controls.update(); renderer.render(scene,camera); }
-animate();
+(function animate(){ requestAnimationFrame(animate); controls.update(); renderer.render(scene,camera); })();
 
 const url=new URLSearchParams(location.search);
-if(url.get('tipe')){
-  const t=url.get('tipe');
-  for(let k in VEHICLES){ if(VEHICLES[k].tipe===t) vehIdx=parseInt(k); }
-  selVeh.value=vehIdx;
-}
-if(url.get('dtc')){
-  const d=url.get('dtc');
-  if(d.includes('B1215')) scenIdx=3;
-  else if(d.includes('U0155')) scenIdx=4;
-  else if(d.includes('P0620')) scenIdx=1;
-  selScen.value=scenIdx;
-}
+if(url.get('tipe') && ENG[url.get('tipe')]){ tipeCur=url.get('tipe'); selVeh.value=tipeCur; }
+if(url.get('dtc')){ const d=url.get('dtc'); if(d.includes('B1215')) scenIdx=3; else if(d.includes('U0155')) scenIdx=4; else if(d.includes('P0620')) scenIdx=1; selScen.value=scenIdx; }
 refresh();
 </script>
 </body>
