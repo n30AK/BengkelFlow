@@ -1118,7 +1118,13 @@ document.getElementById('btnCopy').addEventListener('click', () => {
 });
 document.getElementById('btnCsv2').addEventListener('click', () => downloadCsv(buildReport()));
 document.getElementById('btnJson2').addEventListener('click', () => downloadJson(buildReport()));
-document.getElementById('btnClose').addEventListener('click', () => { document.getElementById('reportOverlay').style.display = 'none'; });
+(() => {
+  const bc=document.getElementById('btnClose');
+  const ro=document.getElementById('reportOverlay');
+  if(bc && ro) bc.addEventListener('click', () => { ro.style.display = 'none'; });
+  if(ro){ ro.addEventListener('click', (e)=>{ if(e.target===ro) ro.style.display='none'; }); }
+  document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ const r=document.getElementById('reportOverlay'); if(r) r.style.display='none'; }});
+})();
 
 
 // Repair note
@@ -1129,7 +1135,7 @@ document.getElementById('repairNote').innerHTML = `
   <span style="color:#94a3b8;font-size:.82rem">${fail ? '⚠️ Perbaikan harus dilakukan sebelum check engine/Check Engine light akan mati.' : '✅ Tidak ada tindakan mendesak. Lanjutkan servis berkala.'}</span>
 `;
 </script>
-<div id="reportOverlay" class="report-overlay" style="display:none">
+<div id="reportOverlay" class="report-overlay" style="display:none" onclick="if(event.target===this) this.style.display='none'">
   <div class="report-sheet" id="reportSheet">
     <!-- report content fills in -->
   </div>
@@ -1138,7 +1144,7 @@ document.getElementById('repairNote').innerHTML = `
     <button class="btn" id="btnCopy" type="button">📋 Salin Teks</button>
     <button class="btn" id="btnCsv2" type="button">⬇️ Unduh CSV</button>
     <button class="btn" id="btnJson2" type="button">⬇️ Unduh JSON</button>
-    <button class="btn" id="btnClose" type="button" style="background:#475569">✕ Tutup</button>
+    <button class="btn" id="btnClose" type="button" style="background:#475569" onclick="document.getElementById('reportOverlay').style.display='none'">✕ Tutup</button>
   </div>
 </div>
 
