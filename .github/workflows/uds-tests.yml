@@ -1,0 +1,48 @@
+name: UDS Tests (sim + elmulator)
+
+on:
+  push:
+    paths:
+      - 'tools/uds-service/**'
+      - 'tools/elmulator-scenarios/**'
+      - '.github/workflows/uds-tests.yml'
+  pull_request:
+    paths:
+      - 'tools/uds-service/**'
+  workflow_dispatch:
+
+jobs:
+  uds-sim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r tools/uds-service/requirements.txt
+      - run: python -m pytest tools/uds-service/tests -v
+      - run: python tools/uds-service/tests/test_uds.py
+      - name: "Smoke — FastAPI health"
+        run: |
+          uvicorn app.main:app --port 8001 &
+          sleep 3
+          curl -s http://127.0.0.1:8001/health | tee /tmp/health.json
+          cat /tmp/health.json | grep -q '"status":"ok"'
+          curl -s "http://127.0.0.1:8001/uds/dtc?tipe=alphard-hybrid" | grep -q "dtc"
+        working-directory: tools/uds-service
+
+  elmulator-scenarios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install elmulator
+      - run: python tools/elmulator-scenarios/generate.py
+      - run: |
+          ls -R tools/elmulator-scenarios/scenarios
+          for f in tools/elmulator-scenarios/scenarios/*.json; do echo "== $f =="; python -m json.tool "$f" > /dev/null && echo "OK"; done
+      - name: "Serve + smoke TCP"
+        run: |
+          elmulator serve tools/elmulator-scenarios/scenarios/alphard_b1244.scenario.json --port 35000 &
+          sleep 2
+          python -c "import socket; s=socket.create_connection(('127.0.0.1',35000),2); s.sendall(b'ATZ\r'); print(s.recv(1024)); s.close()"
