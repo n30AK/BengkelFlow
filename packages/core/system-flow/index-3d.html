@@ -63,7 +63,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#020617;color:#e2e8f0;ov
 <div class="viewer" id="viewer">
   <div class="loading" id="loading">⏳ Memuat engine 3D asli…</div>
   <div class="tooltip" id="tooltip"></div>
-  <div class="hint">Drag orbit · Scroll zoom · Klik mesin (bagian merah = rusak) → detail blok</div>
+  <div class="hint">Drag orbit · Scroll zoom · Klik part mesin (biru = terpilih, merah glow = rusak) → detail blok — klik kosong reset</div>
 </div>
 <div class="chips" id="chips"></div>
 
@@ -166,6 +166,12 @@ function clearBody(){ bodyGroup.clear(); builtBodyHoods=[]; }
 
 function buildBody(tipe){
   clearBody();
+  // Fokus Mesin: hilangkan sasis kotak agar tidak terlihat blox — hanya engine + ground
+  if(viewMode==='engine'){
+    bodyGroup.visible=false;
+    return;
+  }
+  bodyGroup.visible=true;
   const matGlass=new THREE.MeshPhysicalMaterial({color:0x7dd3fc,transparent:true,opacity:0.28,transmission:0.6,thickness:0.05});
   const addBox=(w,h,d,c,x,y,z,o=1)=>{
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color:c,metalness:0.18,roughness:0.55,transparent:o<1,opacity:o}));
@@ -265,16 +271,32 @@ async function loadEngineGLB(tipe, fail){
     model.rotation.y = Math.PI; // put pulley to front of car
     engineGroup.add(model);
     currentEngine=model;
-    // apply fail highlight
+    // apply fail highlight — JANGAN cat seluruh engine merah solid (hilang detail blox), hanya glow emissive per-part
     if(fail.length){
+      // hanya bagian yang relevan yang glow; jika tidak ada mapping spesifik, glow ringan di semua tapi tetap warna asli
+      const failType = fail[0]||'';
+      const isDiesel = tipe.includes('truk')||tipe==='bus'||tipe==='mobil-diesel';
       model.traverse(o=>{
         if(o.isMesh){
           o.material = o.material.clone();
-          o.material.color.setHex(0x7f1d1d);
-          if(o.material.emissive){ o.material.emissive.setHex(0xef4444); o.material.emissiveIntensity=0.45; }
+          // simpan original
+          originalMats.set(o, {color:o.material.color.clone(), emissive:o.material.emissive?o.material.emissive.clone():new THREE.Color(0)});
+          // tentukan apakah mesh ini terkait fail
+          let shouldGlow=false;
+          const n=(o.name||'').toLowerCase();
+          if(failType==='harness' || failType==='siren') shouldGlow=false; // harness sudah ada tube terpisah
+          else if(failType==='radiator' && n.includes('fan')) shouldGlow=true;
+          else if(failType==='alternator' && n.includes('crank')) shouldGlow=true;
+          else if(failType==='turbo' && n.includes('diesel')) shouldGlow=true;
+          else if(failType && !['radiator','alternator','turbo'].includes(failType)) shouldGlow=true;
+          else if(fail.length && !shouldGlow) shouldGlow = true; // fallback: glow semua tapi tipis
+          if(shouldGlow && o.material.emissive){
+            o.material.emissive.setHex(0xef4444);
+            o.material.emissiveIntensity=0.38;
+          }
         }
       });
-      let t=0; (function pulse(){ t+=0.06; model.traverse(o=>{ if(o.isMesh && o.material.emissive) o.material.emissiveIntensity=0.35+Math.sin(t)*0.18; }); if(currentEngine===model) requestAnimationFrame(pulse); })();
+      let tt=0; (function pulse(){ tt+=0.07; model.traverse(o=>{ if(o.isMesh && o.material.emissive && o.material.emissive.getHex()===0xef4444) o.material.emissiveIntensity=0.30+Math.sin(tt)*0.16; }); if(currentEngine===model) requestAnimationFrame(pulse); })();
     }
     document.getElementById('loading').style.display='none';
   }catch(e){
@@ -322,6 +344,30 @@ document.getElementById('btnFix').addEventListener('click', ()=>{
   scenIdx=0; selScen.value=0; refresh(); document.getElementById('result').innerHTML='<span style="color:#22c55e">✔ Sistem kembali normal — engine kembali warna asli, harness hijau.</span>';
 });
 
+let selectedMesh=null;
+function highlightPart(mesh){
+  // reset previous
+  if(selectedMesh && originalMats.has(selectedMesh)){
+    const orig=originalMats.get(selectedMesh);
+    selectedMesh.material.color.copy(orig.color);
+    if(selectedMesh.material.emissive) selectedMesh.material.emissive.copy(orig.emissive);
+    selectedMesh.material.emissiveIntensity=orig.emissiveIntensity;
+  }
+  selectedMesh=mesh;
+  if(!selectedMesh) return;
+  // simpan original jika belum
+  if(!originalMats.has(selectedMesh)){
+    originalMats.set(selectedMesh,{color:selectedMesh.material.color.clone(), emissive:selectedMesh.material.emissive?selectedMesh.material.emissive.clone():new THREE.Color(0), emissiveIntensity:selectedMesh.material.emissiveIntensity||0});
+  }
+  // clone agar tidak ubah shared
+  selectedMesh.material = selectedMesh.material.clone();
+  selectedMesh.material.emissive.setHex(0x38bdf8);
+  selectedMesh.material.emissiveIntensity=0.55;
+  // update panel per-part
+  const partName=(selectedMesh.name||selectedMesh.parent?.name||'ENGINE').replaceAll('_',' ');
+  const det=ENGINE_DETAIL[tipeCur];
+  document.getElementById('engineInfo').innerHTML=`<b style="color:#38bdf8">🔍 Part: ${partName}</b><br><b style="color:#e2e8f0">${det.name}</b><br>${det.desc}<br><span style="color:#fbbf24">Klik lagi untuk buka detail blok lengkap</span>`;
+}
 viewer.addEventListener('click', e=>{
   const rect=renderer.domElement.getBoundingClientRect();
   mouse.x=((e.clientX-rect.left)/rect.width)*2-1; mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
@@ -330,12 +376,26 @@ viewer.addEventListener('click', e=>{
   const hits=raycaster.intersectObjects(meshes,false);
   const tip=document.getElementById('tooltip');
   if(hits.length){
-    const mesh=hits[0].object; const name=mesh.name||mesh.parent?.name||'ENGINE';
+    const mesh=hits[0].object;
+    highlightPart(mesh);
+    const name=mesh.name||mesh.parent?.name||'ENGINE';
     tip.style.display='block'; tip.style.left=(e.clientX-rect.left+12)+'px'; tip.style.top=(e.clientY-rect.top-10)+'px';
-    tip.innerHTML=`<b style="color:#38bdf8">${name.toUpperCase()}</b><br><span style="color:#e2e8f0">${ENGINE_DETAIL[tipeCur].name}</span><br><span style="color:#94a3b8">Klik untuk detail blok</span>`;
-    tip.onclick=()=> window.open(`component.html?tipe=${tipeCur}&c=${encodeURIComponent(name)}`,'_blank');
-    setTimeout(()=> tip.style.display='none',2600);
-  } else tip.style.display='none';
+    // tampilkan info part spesifik + DTC terkait
+    const sc=SCEN[scenIdx];
+    tip.innerHTML=`<div style="min-width:180px"><b style="color:#38bdf8">▣ ${name.replaceAll('_',' ').toUpperCase()}</b><br><span style="color:#e2e8f0;font-size:.76rem">${ENGINE_DETAIL[tipeCur].name}</span><br><span style="color:${sc.fail.length?'#ef4444':'#22c55e'};font-size:.72rem">${sc.fail.length? '● '+sc.fail.join(', ')+' bermasalah':'● Normal'}</span><br><span style="color:#94a3b8;font-size:.70rem">Klik lagi → detail blok</span></div>`;
+    tip.onclick=()=> window.open(`component.html?tipe=${tipeCur}&c=${encodeURIComponent(name)}&part=${encodeURIComponent(name)}`,'_blank');
+    setTimeout(()=> tip.style.display='none',3200);
+  } else {
+    tip.style.display='none';
+    // klik kosong = reset highlight
+    if(selectedMesh){
+      const orig=originalMats.get(selectedMesh);
+      if(orig){ selectedMesh.material.color.copy(orig.color); if(selectedMesh.material.emissive) selectedMesh.material.emissive.copy(orig.emissive); selectedMesh.material.emissiveIntensity=orig.emissiveIntensity; }
+      selectedMesh=null;
+      const det=ENGINE_DETAIL[tipeCur];
+      document.getElementById('engineInfo').innerHTML=`<b style="color:#e2e8f0">${det.name}</b><br>${det.desc}<br><span style="color:#38bdf8">GLB: ${ENGINE_GLB[tipeCur].split('/').pop()}</span> · vinish.dev CC BY 4.0`;
+    }
+  }
 });
 window.addEventListener('resize', ()=>{ camera.aspect=viewer.clientWidth/viewer.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(viewer.clientWidth,viewer.clientHeight); });
 
