@@ -40,7 +40,12 @@ object DtcCatalog {
         "P0340" to Triple("sensor","CMP Sensor","Sensor CMP bermasalah."),
         "P0131" to Triple("oxygen","O2 Low Voltage","Sensor O2 low."),
         "P0A80" to Triple("battery-hv","HV Battery Degraded","Baterai HV degradasi."),
-        "P1A15" to Triple("bms","BMS Fault","BMS error — cek kelistrikan HV.")
+        "P0A7F" to Triple("battery-hv","HV Battery Deterioration","Alphard Hybrid SOH <70%."),
+        "P1A15" to Triple("bms","BMS Fault","BMS error — cek kelistrikan HV."),
+        "B1215" to Triple("siren","Sirine Relay","Relay sirine ambulance putus."),
+        "U0155" to Triple("electrical","Lost IPC","Harness angkot/IPC putus."),
+        "B1244" to Triple("light","Light ECU Mismatch","Alphard: tipe lampu tidak sesuai BCM — perlu 0x2E."),
+        "B1273" to Triple("afs","AFS Leveling Fault","AFS leveling belum kalibrasi.")
     )
     fun lookup(code: String): Triple<String,String,String> = map[code.uppercase()] ?: Triple("engine","Unknown","Kode tidak dikenal")
     fun poolsForTipe(tipe: String): List<String> = when(tipe) {
@@ -48,6 +53,8 @@ object DtcCatalog {
         "mobil-diesel" -> listOf("P0299","P0087","P0401","P0400","P0118")
         "mobil-hybrid" -> listOf("P0A80","P1A15","P0300")
         "mobil-listrik" -> listOf("P0A80","P1A15","P0562")
+        "alphard" -> listOf("B1244","B1273","P0300","P0171")
+        "alphard-hybrid" -> listOf("B1244","P0A7F","P0A80","P1A15")
         "motor" -> listOf("P0335","P0340","P0507","P0131")
         "motor-listrik" -> listOf("P0A80","P1A15")
         "suv" -> listOf("P0300","P0171","P0420")
@@ -56,6 +63,8 @@ object DtcCatalog {
         "truk-ringan" -> listOf("P0620","P0563","P0299")
         "truk-berat" -> listOf("P0401","P0299","P0087")
         "bus" -> listOf("P0401","P0118")
+        "ambulance" -> listOf("B1215","P0562","P0300","U0155")
+        "angkot" -> listOf("U0155","P0562","P0171","P0335")
         else -> listOf("P0300","P0171")
     }
 }
@@ -97,6 +106,17 @@ object ObdParser {
         return bytes?.firstOrNull()?.let { (it * 100.0 / 255.0).roundToInt() }
     }
 
+    // Hybrid/EV HV battery helpers (simulasi via 0x22 DID)
+    fun parseHvSoc(response: String): Double? {
+        val bytes = extractData(response)?.let { h -> h.filter { it.isDigit() || it in 'A'..'F' || it in 'a'..'f' }.uppercase().chunked(2).mapNotNull { try { it.toInt(16) } catch(e:Exception){null} } }
+        return bytes?.firstOrNull()?.let { it * 100.0 / 255.0 }
+    }
+    fun parseHvVoltage(response: String): Double? {
+        val bytes = extractData(response)?.let { h -> h.filter { it.isDigit() || it in 'A'..'F' || it in 'a'..'f' }.uppercase().chunked(2).mapNotNull { try { it.toInt(16) } catch(e:Exception){null} } }
+        if(bytes==null || bytes.size<2) return null
+        return (bytes[0]*256 + bytes[1]) / 10.0
+    }
+
     fun parseDtcs(response: String): List<DtcCode> {
         val hex = extractData(response)?.uppercase() ?: return emptyList()
         val bytes = hex.filter { it.isDigit() || it in 'A'..'F' }.uppercase()
@@ -128,6 +148,17 @@ object ObdParser {
             DtcCode(c, "DTC $c — ${cat.second}", cat.first, cat.second)
         }
     }
+
+    // UDS helper untuk multi-brand: mapping tipe → CAN ID
+    fun canIdForTipe(tipe:String): Pair<String,String> = when(tipe){
+        "alphard","alphard-hybrid","mobil-bensin","mobil-hybrid" -> "7E0" to "7E8"
+        "mobil-diesel","pickup" -> "7E0" to "7E8"
+        "mobil-listrik","motor-listrik" -> "7E2" to "7EA"
+        "truk-ringan","truk-berat","bus" -> "18DAF1DB" to "18DAF1E0"
+        "ambulance","angkot" -> "750" to "758"
+        else -> "7E0" to "7E8"
+    }
+    fun bcmCanId() = "750" to "758" // Alphard BCM khusus lampu
 
     private fun extractData(response: String): String? {
         val cleaned = response.uppercase()

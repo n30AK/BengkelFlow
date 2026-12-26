@@ -8,6 +8,8 @@ const VEHICLE_TYPES = [
   { id: 'mobil-listrik', label: 'Mobil Listrik', grup: 'mobil-penumpang', icon: '⚡' },
   { id: 'suv', label: 'SUV', grup: 'mobil-penumpang', icon: '🚐' },
   { id: 'mpv', label: 'MPV', grup: 'mobil-penumpang', icon: '🚐' },
+  { id: 'alphard', label: 'Alphard', grup: 'mobil-penumpang', icon: '🚐' },
+  { id: 'alphard-hybrid', label: 'Alphard Hybrid', grup: 'mobil-penumpang', icon: '🔋' },
   { id: 'motor', label: 'Motor', grup: 'motor', icon: '🏍️' },
   { id: 'motor-listrik', label: 'Motor Listrik', grup: 'motor', icon: '🛵' },
   { id: 'pickup', label: 'Pickup', grup: 'niaga', icon: '🛻' },
@@ -57,6 +59,10 @@ const SEED_VEHICLES = [
   { id: 'v26', nama: 'Suzuki APV Ambulance', tipe: 'ambulance', nopol: 'B 2020 RB', tahun: 2021, status: 'perhatian' },
   { id: 'v27', nama: 'Suzuki Carry Angkot Kuning', tipe: 'angkot', nopol: 'B 2121 RC', tahun: 2020, status: 'bahaya' },
   { id: 'v28', nama: 'Daihatsu Gran Max Angkot', tipe: 'angkot', nopol: 'B 2222 RD', tahun: 2021, status: 'normal' },
+  { id: 'v29', nama: 'Toyota Alphard 2.5 G', tipe: 'alphard', nopol: 'B 3030 SA', tahun: 2023, status: 'normal' },
+  { id: 'v30', nama: 'Toyota Alphard 3.5 S-C', tipe: 'alphard', nopol: 'B 3131 SB', tahun: 2022, status: 'perhatian' },
+  { id: 'v31', nama: 'Toyota Alphard Hybrid AH30 E-Four', tipe: 'alphard-hybrid', nopol: 'B 3232 SH', tahun: 2023, status: 'normal' },
+  { id: 'v32', nama: 'Toyota Alphard Hybrid AH40 E-Four', tipe: 'alphard-hybrid', nopol: 'B 3333 SH', tahun: 2024, status: 'bahaya' },
 ];
 
 const SEED_MECHANICS = [
@@ -118,7 +124,42 @@ const DTC_CATALOG = {
   'P1A15': { komponen: 'bms', skenario: 'BMS Fault', diagnostik: 'BMS error — cek kelistrikan HV.', modul: 'electrical' },
   'B1215': { komponen: 'siren', skenario: 'Sirine Relay', diagnostik: 'Relay sirine ambulance putus.', modul: 'electrical' },
   'U0155': { komponen: 'electrical', skenario: 'Lost Communication IPC', diagnostik: 'Harness angkot putus — komunikasi IPC hilang.', modul: 'electrical' },
+  'B1244': { komponen: 'light', skenario: 'Light Control ECU Mismatch', diagnostik: 'Alphard: tipe lampu tidak sesuai setting BCM — ganti halogen→LED perlu 0x2E. AFS leveling belum init.', modul: 'electrical' },
+  'B1273': { komponen: 'afs', skenario: 'AFS Leveling Fault', diagnostik: 'Alphard AFS leveling belum kalibrasi setelah ganti lampu.', modul: 'electrical' },
+  'P0A7F': { komponen: 'battery-hv', skenario: 'HV Battery Deterioration', diagnostik: 'Alphard Hybrid HV SOH <70%.', modul: 'electrical' },
 };
+
+// ECU capabilities per tipe (ELM327 multi-brand Full UDS) — 16 tipe
+const ECU_PROFILE = {
+  'mobil-bensin': { protokol:'CAN 11bit 500k', ecu:['ECM 7E0/7E8','BCM 750/758'], layanan:['0x10','0x22','0x2E','0x31','0x14','0x27'], note:'BCM lampu customize butuh SecurityAccess 0x27' },
+  'mobil-diesel': { protokol:'CAN 500k', ecu:['ECM-D 7E0','DPF/EGR'], layanan:['0x10','0x22','0x2E','0x31','0x14','0x27'], note:'Rail pressure, turbo VNT, DPF regen' },
+  'mobil-hybrid': { protokol:'CAN 500k', ecu:['ECM','HV ECU 7E2/7EA','Battery ECU'], layanan:['0x22','0x31'], note:'HV 201.6V' },
+  'mobil-listrik': { protokol:'CAN-FD 500k/2M', ecu:['EV ECU 7E2','BMS 7E3','OBC'], layanan:['0x22','0x31'], note:'LFP 17-77kWh 800V' },
+  'alphard': { protokol:'CAN 500k', ecu:['ECM 7E0','BCM 750/758','AFS 7A0'], layanan:['0x10','0x22','0x2E','0x31','0x14','0x27'], note:'*** Alphard lampu: Headlight_Type HALOGEN→LED_AFS via 0x2E (butuh 0x27), AFS leveling init 0x31' },
+  'alphard-hybrid': { protokol:'CAN 500k', ecu:['ECM-HV 7E0','HV ECU 7E2','BCM 750/758'], layanan:['0x22','0x2E','0x31'], note:'AH30/40 E-Four 259V + BCM lampu' },
+  'motor': { protokol:'K-Line/CAN 250k', ecu:['ECM 7E0'], layanan:['0x22','0x14'], note:'Yamaha FI' },
+  'motor-listrik': { protokol:'CAN 250k', ecu:['EV-C 7E2'], layanan:['0x22'], note:'Gesits controller' },
+  'truk-ringan': { protokol:'CAN 250k J1939', ecu:['ECM 18DAF1DB'], layanan:['0x22','0x31'], note:'Hino N04C' },
+  'truk-berat': { protokol:'CAN 250k J1939', ecu:['ECM 18DAF1DB'], layanan:['0x22','0x31','0x14'], note:'J08E' },
+  'bus': { protokol:'CAN 250k', ecu:['ECM PLD/MR'], layanan:['0x22','0x31'], note:'OM906' },
+  'ambulance': { protokol:'CAN 500k', ecu:['BCM 750/758 (+siren)'], layanan:['0x22','0x2E','0x31'], note:'Full BCM + siren B1215' },
+  'angkot': { protokol:'CAN 500k', ecu:['ECM 7E0'], layanan:['0x22'], note:'G15A simple' },
+};
+
+// HV battery seed untuk hybrid/EV (deepening)
+const HV_BATTERY_SEED = {
+  'v9':  { soc:68.5, soh:92.0, v:201.6, a:12.3, tmax:38.2, tmin:32.1, delta:18, cycles:142, kwh:1.6, health:'sehat' },
+  'v31': { soc:72.0, soh:88.5, v:259.1, a:8.7, tmax:36.8, tmin:30.5, delta:22, cycles:89, kwh:6.5, health:'sehat' },
+  'v32': { soc:45.2, soh:71.0, v:245.3, a:-15.4, tmax:52.3, tmin:28.1, delta:85, cycles:210, kwh:6.5, health:'bahaya' },
+  'v10': { soc:84.0, soh:96.5, v:115.2, a:22.1, tmax:33.5, tmin:29.8, delta:12, cycles:45, kwh:17.3, health:'sehat' },
+  'v11': { soc:62.3, soh:89.0, v:352.8, a:-45.2, tmax:41.2, tmin:31.0, delta:38, cycles:98, kwh:58.0, health:'perhatian' },
+};
+
+// Alphard lamp customization jobs (BCM)
+const ALPHARD_LAMP_JOBS = [
+  { id:'lc1', kendaraanId:'v29', ecu:'BCM 750/758', param:'Headlight_Type', sebelum:'HALOGEN', sesudah:'LED_AFS', status:'pending', note:'Ganti lampu halogen→LED AFS, perlu 0x27 SecurityAccess + 0x2E Write + AFS 0x31 init. B1244 akan hilang setelah setting.' },
+  { id:'lc2', kendaraanId:'v30', ecu:'BCM 750/758', param:'DRL_Enable', sebelum:'OFF', sesudah:'ON', status:'pending', note:'Aktifkan DRL via BCM custom.' },
+];
 
 // Engine vs Electrical trace path (untuk animasi real-time)
 const TRACE_PATH = {
@@ -168,6 +209,8 @@ function simulateAutoDetect(vehicleTipe){
     'bus': ['P0401','P0118'],
     'ambulance': ['B1215','P0562','P0300','U0155'],
     'angkot': ['U0155','P0562','P0171','P0335'],
+    'alphard': ['B1244','B1273','P0300','P0171'],
+    'alphard-hybrid': ['B1244','P0A7F','P0A80','P1A15'],
   };
   const list = pools[vehicleTipe] || ['P0300','P0171'];
   if (Math.random() < 0.35) return { sehat: true, dtc: [], details:[], live: { rpm: 800+Math.floor(Math.random()*600), speed: 0, temp: 85+Math.floor(Math.random()*8), throttle: 0 } };

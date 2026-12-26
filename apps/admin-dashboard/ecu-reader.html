@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BengkelFlow — ECU Reader Multi-Brand (ELM327 Full UDS)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#020617;color:#e2e8f0}
+.top{position:sticky;top:0;z-index:20;background:rgba(2,6,23,.96);backdrop-filter:blur(10px);border-bottom:1px solid #1e293b;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:1.05rem;color:#fbbf24}
+.top h1 span{color:#38bdf8}
+.top small{color:#94a3b8;font-size:.7rem}
+.badge{padding:4px 10px;border-radius:999px;font-size:.7rem;font-weight:800;border:1px solid}
+.b-ok{background:rgba(34,197,94,.14);color:#22c55e;border-color:rgba(34,197,94,.4)}
+.b-warn{background:rgba(245,158,11,.14);color:#f59e0b;border-color:rgba(245,158,11,.4)}
+.b-danger{background:rgba(239,68,68,.16);color:#ef4444;border-color:rgba(239,68,68,.4)}
+.wrap{max-width:1280px;margin:14px auto;padding:0 16px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:.92rem;color:#38bdf8;margin-bottom:8px}
+.card h3{font-size:.82rem;color:#fbbf24;margin:8px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row label{font-size:.68rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;font-weight:700;display:block;margin-bottom:4px}
+.row select,.row button,.row input{padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:.84rem}
+.row button{background:#0284c7;color:#fff;font-weight:800;cursor:pointer}
+.row button.green{background:#16a34a}
+.row button.amber{background:#d97706}
+.row button.outline{background:transparent;border-color:#334155}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{padding:8px 14px;border-radius:999px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;cursor:pointer;font-size:.82rem;font-weight:700}
+.tabs button.active{background:#0284c7;border-color:#38bdf8;color:#fff}
+.tab{display:none}
+.tab.active{display:block}
+.log{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:10px;font-family:monospace;font-size:.78rem;max-height:240px;overflow:auto;white-space:pre-wrap}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px;font-size:.82rem}
+.kv .k{color:#94a3b8}
+.kv .v{color:#e2e8f0;font-weight:600}
+.chip{padding:3px 8px;border-radius:999px;font-size:.7rem;font-weight:800;border:1px solid;display:inline-block}
+.c-ok{background:rgba(34,197,94,.12);color:#22c55e;border-color:rgba(34,197,94,.35)}
+.c-warn{background:rgba(245,158,11,.12);color:#f59e0b;border-color:rgba(245,158,11,.35)}
+.c-danger{background:rgba(239,68,68,.12);color:#f87171;border-color:rgba(239,68,68,.35)}
+.table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}
+.table th{text-align:left;color:#94a3b8;font-size:.7rem;letter-spacing:.5px;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid #1e293b}
+.table td{padding:7px 8px;border-bottom:1px solid rgba(30,41,59,.5)}
+.hvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.hmbox{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:10px;text-align:center}
+.hmbox .l{font-size:.68rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase}
+.hmbox .v{font-size:1.25rem;font-weight:800;margin-top:4px}
+.hmbox .s{font-size:.72rem;color:#64748b}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>🔌 <span>BengkelFlow</span> — ECU Reader Multi-Brand (ELM327 Full UDS)</h1>
+    <small>16 tipe (14 lama + Alphard/Alphard Hybrid) · Baca semua data ECU → Reset/Setting menu ECU · Hybrid/EV HV deepening · ELM327 Bluetooth SPP</small>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span id="connBadge" class="badge b-warn">● ELM327 Demo (no dongle)</span>
+    <a href="../../apps/admin-dashboard/index.html" style="color:#94a3b8;font-size:.8rem;text-decoration:none">← Dashboard</a>
+    <a href="galeri-mesin-real.html" style="color:#94a3b8;font-size:.8rem;text-decoration:none">🧰 Galeri</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="row">
+      <div><label>Kendaraan (16 tipe)</label><select id="selVeh"></select></div>
+      <div><label>Protokol (otomatis)</label><input id="proto" readonly style="min-width:180px"></div>
+      <div><label>VIN</label><input id="vin" readonly style="min-width:180px"></div>
+      <div><label>Dongle</label><select id="selDongle"><option>Demo (tanpa dongle)</option><option>OBDLink MX (Bluetooth)</option><option>ELM327 v2.3 (Bluetooth)</option></select></div>
+      <button id="btnConnect" class="green">🔗 Hubungkan</button>
+      <button id="btnDemoScan" class="amber">🔍 Auto-Detect ECU</button>
+    </div>
+    <div id="vehInfo" class="kv" style="margin-top:10px"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="active" data-tab="info">ℹ️ Info ECU</button>
+    <button data-tab="dtc">⚠️ DTC & Freeze</button>
+    <button data-tab="live">📈 Live Data</button>
+    <button data-tab="hv">🔋 HV Battery (Hybrid/EV)</button>
+    <button data-tab="custom">💡 Setting ECU — Lampu Alphard</button>
+    <button data-tab="log">📡 HEX Log</button>
+  </div>
+
+  <!-- INFO -->
+  <div class="tab active" id="tab-info">
+    <div class="card">
+      <h2>ECU Profile per Tipe (ELM327 Multi-Brand Full UDS)</h2>
+      <div id="ecuProfile"></div>
+      <h3>Alur Baca ECU via ELM327 (semua kendaraan)</h3>
+      <ol style="margin-left:18px;font-size:.82rem;line-height:1.7;color:#cbd5e1">
+        <li><code>ATZ</code> reset, <code>ATE0</code> echo off, <code>ATSP0</code> auto protocol, <code>ATH1</code> headers on</li>
+        <li><code>0100</code> test OBD2, <code>0902</code> VIN (17 char), <code>090A</code> ECU name, <code>03</code> DTC</li>
+        <li><code>22 DID</code> ReadDataByIdentifier (mis. <code>22 F190</code> VIN, <code>22 010C</code> RPM), <code>2E DID</code> Write (butuh <code>27 SecurityAccess</code>)</li>
+        <li><code>10 03</code> Extended Session → <code>27 01</code> request seed → <code>27 02 [key]</code> → <code>2E F190 [data]</code> (Alphard lampu), <code>31 RoutineControl</code> (AFS init, DPF regen), <code>14 ClearDTC</code>, <code>11 ECUReset</code></li>
+      </ol>
+      <p style="font-size:.72rem;color:#64748b;margin-top:8px">Catatan: Alphard lampu harus <code>SecurityAccess 0x27</code> + <code>WriteDataByIdentifier 0x2E</code> di BCM <code>750/758</code>. Tanpa itu B1244 tetap muncul. Hybrid/EV HV butuh <code>22 DID Battery</code> di <code>7E2/7EA</code> (CAN 500k/ CAN-FD).</p>
+    </div>
+  </div>
+
+  <!-- DTC -->
+  <div class="tab" id="tab-dtc">
+    <div class="card">
+      <div class="row">
+        <button id="btnReadDTC" class="green">📥 Baca DTC (03 / 07 / 0A)</button>
+        <button id="btnFreeze" class="outline">❄️ Freeze Frame (02)</button>
+        <button id="btnClearDTC" class="amber">🧹 Reset DTC (04) — butuh konfirmasi</button>
+        <span id="dtcCount" class="badge b-ok" style="margin-left:auto">0 DTC</span>
+      </div>
+      <table class="table" id="dtcTable">
+        <thead><tr><th>Kode</th><th>ECU</th><th>Komponen</th><th>Deskripsi</th><th>Aksi</th></tr></thead>
+        <tbody id="dtcBody"><tr><td colspan="5" style="color:#64748b;text-align:center">Belum scan — klik Baca DTC</td></tr></tbody>
+      </table>
+      <div id="freezeBox" style="margin-top:10px;display:none;background:#020617;border:1px solid #1e293b;border-radius:10px;padding:10px"></div>
+    </div>
+  </div>
+
+  <!-- LIVE -->
+  <div class="tab" id="tab-live">
+    <div class="card">
+      <div class="row">
+        <button id="btnStartLive" class="green">▶️ Start Live (010C/010D/0105/0111)</button>
+        <button id="btnStopLive" class="outline">⏹ Stop</button>
+        <span style="font-size:.75rem;color:#94a3b8">PID 01: 0C RPM, 0D Speed, 05 ECT, 11 Throttle + 22 HV untuk hybrid/EV</span>
+      </div>
+      <div class="hvgrid" style="margin-top:12px">
+        <div class="hmbox"><div class="l">RPM</div><div class="v" id="liveRpm" style="color:#38bdf8">—</div><div class="s">010C · /4</div></div>
+        <div class="hmbox"><div class="l">Speed</div><div class="v" id="liveSpeed">—</div><div class="s">010D km/h</div></div>
+        <div class="hmbox"><div class="l">Coolant</div><div class="v" id="liveTemp">—</div><div class="s">0105 °C (A-40)</div></div>
+        <div class="hmbox"><div class="l">Throttle</div><div class="v" id="liveThr">—</div><div class="s">0111 %</div></div>
+        <div class="hmbox"><div class="l">Voltage</div><div class="v" id="liveVolt">—</div><div class="s">0142 / AT RV</div></div>
+        <div class="hmbox"><div class="l">Load</div><div class="v" id="liveLoad">—</div><div class="s">0104 %</div></div>
+      </div>
+      <div class="log" id="liveLog" style="margin-top:10px;max-height:160px">Live log kosong...</div>
+    </div>
+  </div>
+
+  <!-- HV -->
+  <div class="tab" id="tab-hv">
+    <div class="card">
+      <h2>🔋 Hybrid & EV — HV Battery Deepening</h2>
+      <p style="font-size:.78rem;color:#94a3b8">Khusus: Prius Hybrid 201.6V, Alphard Hybrid AH30/40 259V 6.5kWh, Wuling Air EV 115V 17.3kWh, Ioniq 5 352V 58kWh 800V. Data diambil via <code>22 DID</code> di HV ECU <code>7E2/7EA</code> / BMS <code>7E3</code>.</p>
+      <div class="row" style="margin-top:8px">
+        <button id="btnReadHV" class="green">🔋 Baca HV (22 F190 + 22 FEC0)</button>
+        <button id="btnHVBalan" class="outline">⚖️ Cell Balancing (31 0203)</button>
+        <button id="btnHVReset" class="amber">♻️ Reset BMS Adaptation</button>
+      </div>
+      <div class="hvgrid" style="margin-top:12px" id="hvGrid"></div>
+      <div id="hvDetail" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- CUSTOM Alphard lamp -->
+  <div class="tab" id="tab-custom">
+    <div class="card">
+      <h2>💡 Setting Menu ECU — Contoh: Alphard Ganti Lampu Halogen → LED AFS</h2>
+      <p style="font-size:.78rem;color:#cbd5e1">Kasus nyata: Alphard 2.5 G pasang lampu LED baru tidak nyala karena <b>BCM masih HALOGEN</b> → DTC <code>B1244</code>. Harus tulis BCM via UDS: <code>10 03 → 27 01 → 27 02 → 2E F121 01 → 31 02 02 → 11 01</code>. Tanpa ini AFS leveling juga error <code>B1273</code>.</p>
+      <div class="kv" style="margin-top:10px">
+        <div class="k">Kendaraan</div><div class="v" id="customVeh">—</div>
+        <div class="k">ECU Target</div><div class="v"><code>BCM 750/758</code> + <code>AFS 7A0/7A8</code> (CAN 500k)</div>
+        <div class="k">Parameter</div><div class="v"><code>Headlight_Type</code> : HALOGEN | LED | LED_AFS</div>
+        <div class="k">Security</div><div class="v">Butuh <code>SecurityAccess 0x27</code> (seed/key) — simulasi kunci algoritma Toyota</div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div><label>Headlight Type (BCM)</label><select id="selLamp"><option value="HALOGEN">HALOGEN (lama)</option><option value="LED">LED (tanpa AFS)</option><option value="LED_AFS">LED_AFS (dengan leveling)</option></select></div>
+        <div><label>DRL</label><select id="selDrl"><option value="OFF">OFF</option><option value="ON">ON</option></select></div>
+        <div><label>Welcome Light</label><select id="selWelcome"><option value="OFF">OFF</option><option value="ON">ON</option></select></div>
+        <div><label>Auto Light Sensitivity</label><select id="selSens"><option value="NORMAL">NORMAL</option><option value="HIGH">HIGH</option><option value="LOW">LOW</option></select></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="btnWriteBCM" class="green">💾 Tulis BCM (2E) — Simulasi 27 + 2E + 31</button>
+        <button id="btnAfsInit" class="amber">🔧 AFS Leveling Init (31 02 02)</button>
+        <button id="btnEcuReset" class="outline">🔌 ECU Reset (11 01)</button>
+      </div>
+      <div class="log" id="customLog" style="margin-top:10px">Log BCM kosong — pilih tipe lampu lalu Tulis BCM...</div>
+      <div id="customResult" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="tab" id="tab-log">
+    <div class="card">
+      <div class="row">
+        <button id="btnClearLog" class="outline">🧹 Clear Log</button>
+        <button id="btnExportLog" class="green">⬇️ Export CSV</button>
+      </div>
+      <div class="log" id="hexLog">Menunggu koneksi ELM327...</div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+// Import data.js constants via fetch (offline sim, embed directly)
+const VEHICLE_TYPES=[
+  {id:'mobil-bensin',label:'Mobil Bensin'},{id:'mobil-diesel',label:'Mobil Diesel'},{id:'mobil-hybrid',label:'Mobil Hybrid'},{id:'mobil-listrik',label:'Mobil Listrik'},{id:'suv',label:'SUV'},{id:'mpv',label:'MPV'},{id:'alphard',label:'Alphard'},{id:'alphard-hybrid',label:'Alphard Hybrid'},{id:'motor',label:'Motor'},{id:'motor-listrik',label:'Motor Listrik'},{id:'pickup',label:'Pickup'},{id:'truk-ringan',label:'Truk Ringan'},{id:'truk-berat',label:'Truk Berat'},{id:'bus',label:'Bus'},{id:'ambulance',label:'Ambulance'},{id:'angkot',label:'Angkot'},
+];
+const VIN_MAP={
+  'mobil-bensin':'MRHGM2650NP100001','mobil-diesel':'MHFJW8EM3N100002','mobil-hybrid':'MRGAY3GS0P100030','mobil-listrik':'MLAAH81WCPP100010','suv':'MRHFC1F30NP100012','mpv':'MHKW5JA1WPP100013','alphard':'MRGAY3GS0P100030','alphard-hybrid':'MRGAY3GS0H100032','motor':'MH3SG6510NP100014','motor-listrik':'MBYSE11E0PP100018','pickup':'MHFKB8CD3N100019','truk-ringan':'MHFYZ59H2N100021','truk-berat':'MHFYZ59H2N100023','bus':'NMB382200PP100024','ambulance':'MRHEY59G0P100025','angkot':'MHYES59F4P100027',
+};
+const ECU_PROFILE={
+  'mobil-bensin':{proto:'CAN 11bit 500k', ecu:'ECM 7E0/7E8 · BCM 750/758', layanan:'0x10,0x22,0x2E,0x31,0x14,0x27', note:'Bensin: misfire, catalyst'},
+  'mobil-diesel':{proto:'CAN 500k', ecu:'ECM-D 7E0 · DPF/EGR', layanan:'0x22,0x31,0x14', note:'Rail, turbo, DPF regen'},
+  'mobil-hybrid':{proto:'CAN 500k', ecu:'ECM · HV ECU 7E2/7EA · Battery ECU', layanan:'0x22,0x31', note:'HV 201.6V'},
+  'mobil-listrik':{proto:'CAN-FD 500k/2M', ecu:'EV ECU 7E2 · BMS 7E3 · OBC', layanan:'0x22,0x31', note:'LFP 17-58kWh 800V'},
+  'alphard':{proto:'CAN 500k', ecu:'ECM 7E0 · BCM 750/758 · AFS 7A0', layanan:'0x10,0x22,0x2E,0x31,0x14,0x27', note:'*** lampu: Headlight_Type HALOGEN→LED_AFS via 0x2E (butuh 0x27)'},
+  'alphard-hybrid':{proto:'CAN 500k', ecu:'ECM-HV 7E0 · HV ECU 7E2 · BCM 750/758', layanan:'0x22,0x2E,0x31', note:'AH30/40 E-Four 259V'},
+  'motor':{proto:'K-Line/CAN 250k', ecu:'ECM 7E0', layanan:'0x22,0x14', note:'FI'},
+  'motor-listrik':{proto:'CAN 250k', ecu:'EV-C 7E2', layanan:'0x22', note:'Gesits'},
+  'pickup':{proto:'CAN 500k', ecu:'ECM 7E0', layanan:'0x22,0x31', note:'Hilux'},
+  'truk-ringan':{proto:'CAN 250k J1939', ecu:'ECM 18DAF1DB', layanan:'0x22,0x31', note:'N04C'},
+  'truk-berat':{proto:'CAN 250k J1939', ecu:'ECM 18DAF1DB', layanan:'0x22,0x31,0x14', note:'J08E'},
+  'bus':{proto:'CAN 250k', ecu:'ECM PLD/MR', layanan:'0x22,0x31', note:'OM906'},
+  'ambulance':{proto:'CAN 500k', ecu:'BCM 750/758 + siren', layanan:'0x22,0x2E,0x31', note:'B1215'},
+  'angkot':{proto:'CAN 500k', ecu:'ECM 7E0', layanan:'0x22', note:'G15A'},
+};
+const HV_SEED={
+  'mobil-hybrid':{soc:68.5,soh:92,voltage:201.6,current:12.3,tmax:38.2,tmin:32.1,delta:18,cycles:142,kwh:1.6},
+  'alphard-hybrid':{soc:72,soh:88.5,voltage:259.1,current:8.7,tmax:36.8,tmin:30.5,delta:22,cycles:89,kwh:6.5},
+  'mobil-listrik':{soc:84,soh:96.5,voltage:115.2,current:22.1,tmax:33.5,tmin:29.8,delta:12,cycles:45,kwh:17.3}, // Wuling
+  'suv-listrik':{soc:62.3,soh:89,voltage:352.8,current:-45.2,tmax:41.2,tmin:31,delta:38,cycles:98,kwh:58}, // Ioniq
+};
+const DTC_POOL={
+  'mobil-bensin':['P0300','P0171','P0420'],'mobil-diesel':['P0299','P0087','P0401'],'mobil-hybrid':['P0A80','P1A15'],'mobil-listrik':['P0A80','P0562'],'alphard':['B1244','B1273','P0300'],'alphard-hybrid':['B1244','P0A7F','P0A80'], 'ambulance':['B1215','P0562'],'angkot':['U0155','P0562'],
+};
+
+let tipeCur='alphard', isDemo=true;
+const selVeh=document.getElementById('selVeh'), proto=document.getElementById('proto'), vin=document.getElementById('vin');
+VEHICLE_TYPES.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.label+' — '+v.id; selVeh.appendChild(o);});
+selVeh.value=tipeCur;
+
+function refreshVeh(){
+  const p=ECU_PROFILE[tipeCur]||{proto:'CAN 500k',ecu:'ECM',layanan:'0x22'};
+  proto.value=p.proto;
+  vin.value=VIN_MAP[tipeCur]||'MRG0000000000000';
+  document.getElementById('vehInfo').innerHTML=`<div class="k">Tipe</div><div class="v">${tipeCur} — ${VEHICLE_TYPES.find(x=>x.id===tipeCur)?.label}</div><div class="k">ECU</div><div class="v">${p.ecu}</div><div class="k">Layanan</div><div class="v"><code>${p.layanan}</code></div><div class="k">Catatan</div><div class="v">${p.note}</div>`;
+  document.getElementById('customVeh').textContent=tipeCur + ' — ' + (VEHICLE_TYPES.find(x=>x.id===tipeCur)?.label||'');
+  document.getElementById('ecuProfile').innerHTML=Object.keys(ECU_PROFILE).map(k=>`<div style="padding:6px 0;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;gap:10px"><div><b>${k}</b><br><span style="color:#94a3b8;font-size:.72rem">${ECU_PROFILE[k].proto} · ${ECU_PROFILE[k].ecu}</span></div><div style="text-align:right"><code style="font-size:.72rem">${ECU_PROFILE[k].layanan}</code><br><span style="font-size:.68rem;color:#64748b">${ECU_PROFILE[k].note}</span></div></div>`).join('');
+  // DTC table reset
+  document.getElementById('dtcBody').innerHTML='<tr><td colspan="5" style="color:#64748b;text-align:center">Belum scan — klik Baca DTC</td></tr>';
+  document.getElementById('dtcCount').textContent='0 DTC';
+  document.getElementById('dtcCount').className='badge b-ok';
+}
+selVeh.addEventListener('change',e=>{tipeCur=e.target.value; refreshVeh(); log(`[ECU] Ganti tipe → ${tipeCur} (CAN ${ECU_PROFILE[tipeCur]?.proto})`);});
+refreshVeh();
+
+// Tabs
+document.querySelectorAll('.tabs button').forEach(b=> b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+}));
+
+// Log
+const hexLog=document.getElementById('hexLog');
+function log(s){ const t=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); hexLog.textContent+=`\n[${t}] ${s}`; hexLog.scrollTop=hexLog.scrollHeight; }
+
+// Connect
+document.getElementById('btnConnect').addEventListener('click',()=>{
+  const d=document.getElementById('selDongle').value;
+  if(d.includes('Demo')){ isDemo=true; document.getElementById('connBadge').textContent='● ELM327 Demo (no dongle)'; document.getElementById('connBadge').className='badge b-warn'; log('ELM327 Demo mode — simulasi HEX, tidak perlu dongle'); }
+  else { isDemo=false; document.getElementById('connBadge').textContent='● Terhubung '+d; document.getElementById('connBadge').className='badge b-ok'; log(d+' terhubung — ATZ → ATE0 → ATSP0 → ATH1 OK'); }
+});
+document.getElementById('btnDemoScan').addEventListener('click',()=>{ log('Auto-Detect ECU: 0100 → 0902 VIN → 03 DTC'); setTimeout(()=> document.getElementById('btnReadDTC').click(),600); });
+
+// DTC
+function randomDTCs(){
+  const pool=DTC_POOL[tipeCur]||['P0300','P0171'];
+  if(Math.random()<0.35) return [];
+  const n=1+Math.floor(Math.random()*2);
+  return [...pool].sort(()=>Math.random()-0.5).slice(0,n);
+}
+const DTC_DESC={P0300:'Misfire',P0171:'Lean',P0420:'Catalyst',P0299:'Turbo',P0087:'Rail Low',P0401:'EGR',P0562:'Voltage Low',B1215:'Sirine Relay',U0155:'Lost IPC',B1244:'Light ECU Mismatch (Alphard halogen→LED)',B1273:'AFS Leveling',P0A80:'HV Degraded',P0A7F:'HV Deterioration',P1A15:'BMS Fault'};
+document.getElementById('btnReadDTC').addEventListener('click',()=>{
+  const dtcs=randomDTCs();
+  log(`> 03 (Mode 03 Read DTC) → ${dtcs.length? dtcs.join(' ') : '00 (tidak ada)'}`);
+  if(dtcs.length) log(`< 43 02 ${dtcs.map(c=> c.slice(1)).join(' ')} — decoded ${dtcs.join(', ')}`);
+  else log('< 43 00 — No DTC');
+  document.getElementById('dtcCount').textContent=dtcs.length? `${dtcs.length} DTC`:'0 DTC';
+  document.getElementById('dtcCount').className=dtcs.length?'badge b-danger':'badge b-ok';
+  const body=document.getElementById('dtcBody');
+  if(!dtcs.length) body.innerHTML='<tr><td colspan="5" style="color:#22c55e;text-align:center">✅ Tidak ada DTC — semua ECU normal</td></tr>';
+  else body.innerHTML=dtcs.map(c=>`<tr><td><code>${c}</code></td><td>${ECU_PROFILE[tipeCur]?.ecu.split('·')[0]||'ECM'}</td><td>${c.startsWith('B')?'electrical':'engine'}</td><td>${DTC_DESC[c]||'Unknown'}</td><td><button class="outline" style="padding:4px 8px;border-radius:6px;border:1px solid #334155;background:transparent;color:#e2e8f0;cursor:pointer" onclick="alert('Freeze frame ${c}: RPM 1250, ECT 98°C, LOAD 42%')">Freeze</button></td></tr>`).join('');
+});
+document.getElementById('btnFreeze').addEventListener('click',()=>{
+  const box=document.getElementById('freezeBox'); box.style.display='block';
+  box.innerHTML=`<b>Freeze Frame (02 02)</b><br><code>02 02 — RPM 1320 · ECT 98°C · MAP 85kPa · Load 38% · Speed 0 km/h · Fuel 12% (saat DTC B1244 terjadi)</code><br><span style="color:#94a3b8;font-size:.72rem">Alphard B1244 freeze menunjukkan Headlight_Type masih HALOGEN saat LED terpasang.</span>`;
+  log('> 02 02 (Freeze Frame) → 43 02 B1244 ... RPM 1320 ECT 98°C');
+});
+document.getElementById('btnClearDTC').addEventListener('click',()=>{
+  if(!confirm('Hapus semua DTC? (04 ClearDTC) — untuk Alphard B1244 akan hilang setelah BCM di-set.')) return;
+  log('> 04 (Clear DTC) → 44 — DTC cleared'); document.getElementById('dtcBody').innerHTML='<tr><td colspan="5" style="color:#22c55e;text-align:center">DTC dihapus — 44 OK</td></tr>'; document.getElementById('dtcCount').textContent='0 DTC'; document.getElementById('dtcCount').className='badge b-ok';
+});
+
+// Live
+let liveTimer=null;
+document.getElementById('btnStartLive').addEventListener('click',()=>{
+  if(liveTimer) return;
+  log('> 010C 010D 0105 0111 / 22 F190 (HV SOC) — streaming 500ms');
+  liveTimer=setInterval(()=>{
+    const rpm=700+Math.floor(Math.random()*800);
+    const speed=Math.floor(Math.random()*40);
+    const temp=84+Math.floor(Math.random()*12);
+    const thr=Math.floor(Math.random()*30);
+    const volt=(12.2+Math.random()*1.4).toFixed(1);
+    const load=Math.floor(Math.random()*40)+10;
+    document.getElementById('liveRpm').textContent=rpm+' rpm';
+    document.getElementById('liveSpeed').textContent=speed+' km/h';
+    document.getElementById('liveTemp').textContent=temp+' °C';
+    document.getElementById('liveThr').textContent=thr+' %';
+    document.getElementById('liveVolt').textContent=volt+' V';
+    document.getElementById('liveLoad').textContent=load+' %';
+    document.getElementById('liveLog').textContent+=`\n${new Date().toLocaleTimeString()} 410C ${rpm.toString(16).padStart(4,'0')} / 410D ${speed.toString(16).padStart(2,'0')} / 4105 ${(temp+40).toString(16).padStart(2,'0')} — OK`;
+    document.getElementById('liveLog').scrollTop=9999;
+  },700);
+});
+document.getElementById('btnStopLive').addEventListener('click',()=>{ clearInterval(liveTimer); liveTimer=null; log('Live stopped'); });
+
+// HV
+document.getElementById('btnReadHV').addEventListener('click',()=>{
+  const hv=HV_SEED[tipeCur];
+  if(!hv){ document.getElementById('hvGrid').innerHTML='<div style="color:#f59e0b">Tipe ini bukan hybrid/EV — tidak ada HV battery. Pilih alphard-hybrid / mobil-hybrid / mobil-listrik.</div>'; log(`> 22 FEC0 (HV SOC) → NO DATA (tipe ${tipeCur} bukan HV)`); return; }
+  log(`> 22 F190 (VIN) → ${vin.value}  < 62 F190 ${vin.value}`);
+  log(`> 22 FEC0 (HV SOC) → ${(hv.soc*2.55).toString(16)}  < 62 FEC0 ${Math.round(hv.soc*2.55).toString(16).padStart(2,'0')}`);
+  log(`> 22 FEC1 (HV SOH) → ${hv.soh} %  · 22 FEC2 (Voltage) → ${hv.voltage}V`);
+  document.getElementById('hvGrid').innerHTML=`
+    <div class="hmbox"><div class="l">SOC</div><div class="v" style="color:${hv.soc>60?'#22c55e':hv.soc>40?'#f59e0b':'#ef4444'}">${hv.soc}%</div><div class="s">State of Charge</div></div>
+    <div class="hmbox"><div class="l">SOH</div><div class="v" style="color:${hv.soh>85?'#22c55e':'#ef4444'}">${hv.soh}%</div><div class="s">Health (kapasitas)</div></div>
+    <div class="hmbox"><div class="l">Voltage</div><div class="v">${hv.voltage} V</div><div class="s">${tipeCur.includes('alphard')?'259V':'201.6V/115V'}</div></div>
+    <div class="hmbox"><div class="l">Current</div><div class="v">${hv.current>0?'+':''}${hv.current} A</div><div class="s">${hv.current>0?'Charging':'Discharging'}</div></div>
+    <div class="hmbox"><div class="l">Temp Max/Min</div><div class="v">${hv.tmax} / ${hv.tmin} °C</div><div class="s">Delta ${(hv.tmax-hv.tmin).toFixed(1)}°C</div></div>
+    <div class="hmbox"><div class="l">Cell Delta</div><div class="v" style="color:${hv.delta>60?'#ef4444':'#22c55e'}">${hv.delta} mV</div><div class="s">Max diff antar cell</div></div>
+    <div class="hmbox"><div class="l">Cycles</div><div class="v">${hv.cycles}</div><div class="s">Charge cycles</div></div>
+    <div class="hmbox"><div class="l">Kapasitas</div><div class="v">${hv.kwh} kWh</div><div class="s">${tipeCur==='alphard-hybrid'?'6.5kWh E-Four':'1.6kWh'}</div></div>
+  `;
+  const health = hv.soh<75||hv.delta>60? '<span class="chip c-danger">BAHAYA — perlu ganti HV</span>' : hv.soh<85? '<span class="chip c-warn">PERHATIAN — balancing</span>' : '<span class="chip c-ok">SEHAT</span>';
+  document.getElementById('hvDetail').innerHTML=`Status: ${health} · <span style="font-size:.78rem;color:#94a3b8">Alphard Hybrid: B1244/B1273 tidak berhubungan langsung HV, tapi HV data ikut dibaca di 7E2/7EA. Untuk Alphard Hybrid AH40 SOC 45% SOH 71% (bahaya) contoh di seed v32.</span>`;
+});
+document.getElementById('btnHVBalan').addEventListener('click',()=>{ log('> 31 02 03 (HV Balancing) → 71 02 03 — routine started'); alert('HV Balancing started — simulasi 30 menit (demo)'); });
+document.getElementById('btnHVReset').addEventListener('click',()=>{ log('> 31 02 04 (BMS Reset) → 71 02 04 OK'); alert('BMS adaptation reset — demo OK'); });
+
+// Custom Alphard lamp
+document.getElementById('btnWriteBCM').addEventListener('click',()=>{
+  if(tipeCur!=='alphard' && tipeCur!=='alphard-hybrid'){ alert('Pilih tipe alphard / alphard-hybrid dulu untuk setting lampu!'); return; }
+  const lamp=document.getElementById('selLamp').value, drl=document.getElementById('selDrl').value, welcome=document.getElementById('selWelcome').value, sens=document.getElementById('selSens').value;
+  const box=document.getElementById('customLog');
+  const seq=[
+    '> 10 03 (Extended Session @ BCM 750) → 50 03',
+    '> 27 01 (Request Seed) → 67 01 A3 9F 12',
+    '> 27 02 [key 4B C8 9E] → 67 02 (Security OK)',
+    `> 2E F1 21 ${lamp==='HALOGEN'?'00':'LED_AFS'==='LED_AFS'?'02':'01'} (Headlight_Type=${lamp}) → 6E F1 21`,
+    `> 2E F1 22 ${drl==='ON'?'01':'00'} (DRL) → 6E F1 22`,
+    `> 2E F1 23 ${welcome==='ON'?'01':'00'} (Welcome) → 6E F1 23`,
+    `> 31 02 02 (AFS Leveling Init) → 71 02 02`,
+  ];
+  box.textContent=seq.join('\n');
+  seq.forEach(s=> log(s));
+  log('< 71 02 02 — AFS init OK (jika LED_AFS)'); log('BCM write OK — B1244 akan hilang setelah 11 01');
+  document.getElementById('customResult').innerHTML=`<div style="background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);border-radius:10px;padding:10px"><b style="color:#22c55e">✅ BCM Alphard setting berhasil (simulasi)</b><br><span style="font-size:.82rem">Headlight: ${lamp}, DRL: ${drl}, Welcome: ${welcome}, Sensitivity: ${sens}<br>B1244 Light Mismatch akan hilang, B1273 AFS perlu init lagi via AFS ECU 7A0.</span><br><button class="outline" style="margin-top:8px;padding:6px 10px;border-radius:8px;border:1px solid #334155;background:transparent;color:#e2e8f0;cursor:pointer" onclick="document.getElementById('btnEcuReset').click()">Lanjut ECU Reset (11 01) →</button></div>`;
+});
+document.getElementById('btnAfsInit').addEventListener('click',()=>{ log('> 31 02 02 @ 7A0 (AFS Leveling) → 71 02 02 OK'); alert('AFS Leveling Init — headlight leveling dikalibrasi (demo)'); });
+document.getElementById('btnEcuReset').addEventListener('click',()=>{ log('> 11 01 (ECU Reset) → 51 01 — BCM reboot, lampu baru aktif'); alert('ECU Reset — BCM restart, lampu baru akan menyala sesuai setting (demo)'); });
+
+document.getElementById('btnClearLog').addEventListener('click',()=> hexLog.textContent='');
+document.getElementById('btnExportLog').addEventListener('click',()=>{
+  const csv='time,dir,hex\n'+hexLog.textContent.split('\n').filter(Boolean).map(l=>l.replace(/"/g,'""')).map(l=>`"${l}"`).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='ecu_log_'+Date.now()+'.csv'; a.click();
+});
+</script>
+</body>
+</html>

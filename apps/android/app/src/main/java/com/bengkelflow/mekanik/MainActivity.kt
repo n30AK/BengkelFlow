@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
         "mobil-bensin" to "Mobil Bensin", "mobil-diesel" to "Mobil Diesel",
         "mobil-hybrid" to "Mobil Hybrid", "mobil-listrik" to "Mobil Listrik",
         "suv" to "SUV", "mpv" to "MPV",
+        "alphard" to "Alphard", "alphard-hybrid" to "Alphard Hybrid",
         "motor" to "Motor", "motor-listrik" to "Motor Listrik",
         "pickup" to "Pickup", "truk-ringan" to "Truk Ringan",
         "truk-berat" to "Truk Berat", "bus" to "Bus",
@@ -48,6 +49,7 @@ class MainActivity : AppCompatActivity() {
         "mobil-bensin" to "mobil-penumpang", "mobil-diesel" to "mobil-penumpang",
         "mobil-hybrid" to "mobil-penumpang", "mobil-listrik" to "mobil-penumpang",
         "suv" to "mobil-penumpang", "mpv" to "mobil-penumpang",
+        "alphard" to "mobil-penumpang", "alphard-hybrid" to "mobil-penumpang",
         "motor" to "motor", "motor-listrik" to "motor",
         "pickup" to "niaga", "truk-ringan" to "niaga", "truk-berat" to "niaga", "bus" to "niaga",
         "ambulance" to "khusus", "angkot" to "khusus"
