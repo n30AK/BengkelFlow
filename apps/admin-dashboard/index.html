@@ -22,7 +22,7 @@
     </nav>
     <div class="sidebar-foot">
       Enterprise System Management<br>
-      BengkelFlow · v1.0 (demo)
+      BengkelFlow · v1.1 (24 armada · 12 tipe)
     </div>
   </aside>
 
@@ -33,14 +33,21 @@
         <div class="page-sub" id="pageSub">Ringkasan enterprise sistem BengkelFlow</div>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="badge-mode"><span class="dot"></span> DEMO — data lokal</span>
-        <button class="btn outline sm" id="btnReset" type="button">↺ Reset data</button>
+        <span class="badge-mode"><span class="dot"></span> DEMO — 24 kendaraan</span>
+        <button class="btn amber sm" id="btnAutoDetect" type="button">🔍 Scan Otomatis</button>
+        <button class="btn outline sm" id="btnReset" type="button">↺ Reset</button>
       </div>
     </div>
 
     <!-- OVERVIEW -->
     <section id="page-overview" class="page active">
       <div class="kpi-grid" id="kpiCards"></div>
+      <!-- Grup summary -->
+      <div class="kpi-grid" id="grupCards" style="margin-bottom:18px"></div>
+      <div class="panel" id="autoPanel" style="display:none">
+        <div class="panel-head"><div class="panel-title"><span class="ico">🔍</span> Hasil Scan Otomatis (ELM327)</div><button class="btn sm outline" id="btnCloseAuto">Tutup</button></div>
+        <div id="autoResult"></div>
+      </div>
       <div class="panel">
         <div class="panel-head"><div class="panel-title"><span class="ico">🆕</span> Laporan Terbaru</div></div>
         <div id="recentRepairs"></div>
@@ -53,17 +60,23 @@
         <div class="panel-head"><div class="panel-title"><span class="ico">🌐</span> Status Armada</div></div>
         <div id="fleetSummary"></div>
       </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="ico">🚗</span> Armada per Grup</div></div>
+        <div id="grupBars"></div>
+      </div>
     </section>
 
     <!-- ARMADA -->
     <section id="page-armada" class="page">
       <div class="panel-head" style="margin-bottom:12px">
-        <div class="panel-title"><span class="ico">🚗</span> Kendaraan · <span id="vehicleCount" style="color:#fbbf24">0</span></div>
-        <div class="panel-note">Klik "Ganti status" untuk ubah status kendaraan</div>
+        <div class="panel-title"><span class="ico">🚗</span> Kendaraan · <span id="vehicleCount" style="color:#fbbf24">0</span> <span style="font-size:.7rem;color:#64748b;font-weight:600;letter-spacing:.5px" id="vehicleSubCount"></span></div>
+        <div class="panel-note">Filter per grup & tipe — klik badge untuk scan otomatis</div>
       </div>
+      <div class="filters" style="margin-bottom:14px" id="grupFilters"></div>
+      <div class="filters" style="margin-bottom:14px" id="tipeFilters"></div>
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>Kendaraan</th><th>Tahun</th><th>Status</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>Kendaraan</th><th>Tipe / Grup</th><th>Tahun</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody id="vehicleTableBody"></tbody>
         </table>
       </div>
@@ -74,7 +87,7 @@
       <div class="panel-head" style="margin-bottom:12px">
         <div>
           <div class="panel-title"><span class="ico">🛠️</span> Laporan Perbaikan · <span id="reportCount" style="color:#fbbf24">0</span></div>
-          <div class="panel-note">Data tersimpan lokal (offline) — sinkronkan via backend setelah menu Supabase</div>
+          <div class="panel-note">Auto-detect dari ELM327 akan masuk sebagai laporan baru (pending)</div>
         </div>
         <div class="filters">
           <input type="search" id="reportSearch" placeholder="Cari kendaraan, mekanik, komponen...">
@@ -85,12 +98,12 @@
             <option value="verifikasi">Verifikasi</option>
             <option value="ditolak">Ditolak</option>
           </select>
-          <button class="btn green" id="btnNewReport" type="button">➕ Tambah Laporan</button>
+          <button class="btn green" id="btnNewReport" type="button">➕ Tambah</button>
         </div>
       </div>
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>Tanggal</th><th>Kendaraan</th><th>Komponen &amp; Skenario</th><th>Mekanik</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Tanggal</th><th>Kendaraan</th><th>Komponen & Skenario</th><th>Mekanik</th><th>Status</th><th></th></tr></thead>
           <tbody id="reportTableBody"></tbody>
         </table>
       </div>
@@ -106,6 +119,10 @@
 
     <!-- ANALITIK -->
     <section id="page-analitik" class="page">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="ico">🏷️</span> Armada per Tipe (12 tipe)</div></div>
+        <div id="tipeBars"></div>
+      </div>
       <div class="panel">
         <div class="panel-head"><div class="panel-title"><span class="ico">🔥</span> Kerusakan per komponen</div></div>
         <div id="compBars2"></div>
@@ -127,7 +144,7 @@
   </main>
 </div>
 
-<!-- RESET MODAL -->
+<!-- MODAL -->
 <div class="modal-backdrop" id="modal">
   <div class="modal" role="dialog" aria-modal="true">
     <div id="modalBody"></div>
@@ -136,12 +153,10 @@
 
 <div class="toast" id="toast"></div>
 
-<!-- footer action -->
 <div style="text-align:center;padding:20px;color:#64748b;font-size:.72rem">
-  BengkelFlow v1.0 · Enterprise System Management (demo — offline) · Buka <a href="../packages/core/system-flow/index.html" style="color:#38bdf8">simulasi sistem</a>
+  BengkelFlow v1.1 · 24 armada · 12 tipe dalam 3 grup (mobil-penumpang / motor / niaga) · <a href="../packages/core/system-flow/index.html" style="color:#38bdf8">simulasi sistem</a>
 </div>
 
-<!-- Hidden: reset button trigger is in armada/laporan via event binding, plus global click on nav -->
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

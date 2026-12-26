@@ -9,10 +9,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:spacing="14dp">
+        android:orientation="vertical">
 
-        <!-- Header -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -24,9 +22,10 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Diagnostik kendaraan dengan dongle ELM327"
+            android:text="@string/lbl_auto_title"
             android:textColor="@color/txt_muted"
-            android:textSize="13sp"/>
+            android:textSize="13sp"
+            android:layout_marginTop="2dp"/>
 
         <!-- Status card -->
         <FrameLayout
@@ -34,8 +33,7 @@
             android:layout_height="wrap_content"
             android:background="@color/bg_navy_light"
             android:padding="16dp"
-            android:layout_marginTop="4dp"
-            android:elevation="2dp">
+            android:layout_marginTop="12dp">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -53,11 +51,27 @@
                     android:layout_height="wrap_content"
                     android:text="@string/lbl_ready"
                     android:textColor="@color/txt_primary"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     android:textStyle="bold"
                     android:layout_marginTop="4dp"/>
             </LinearLayout>
         </FrameLayout>
+
+        <!-- Jenis kendaraan -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/lbl_vehicle_type"
+            android:textColor="@color/txt_muted"
+            android:textSize="11sp"
+            android:letterSpacing="0.12"
+            android:layout_marginTop="14dp"/>
+        <Spinner
+            android:id="@+id/spVehicleType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/bg_navy_light"
+            android:layout_marginTop="6dp"/>
 
         <!-- Buttons -->
         <Button
@@ -67,53 +81,104 @@
             android:text="@string/btn_connect"
             android:textColor="#0f172a"
             android:textStyle="bold"
-            android:background="@color/amber"
+            android:backgroundTint="@color/amber"
             android:textSize="15sp"
-            android:padding="14dp"/>
+            android:layout_marginTop="12dp"/>
 
         <Button
-            android:id="@+id/btnReadDtc"
+            android:id="@+id/btnAutoScan"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/bg_navy_light"
-            android:textColor="@color/txt_primary"
-            android:text="@string/btn_read_dtc"
-            android:padding="12dp"/>
+            android:text="@string/btn_auto_scan"
+            android:textColor="#0f172a"
+            android:textStyle="bold"
+            android:backgroundTint="@color/sky"
+            android:layout_marginTop="8dp"/>
 
-        <Button
-            android:id="@+id/btnLiveData"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/bg_navy_light"
-            android:textColor="@color/txt_primary"
-            android:text="@string/btn_live_data"
-            android:padding="12dp"/>
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp"
+            android:weightSum="2">
+            <Button
+                android:id="@+id/btnReadDtc"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:backgroundTint="@color/bg_navy_light"
+                android:textColor="@color/txt_primary"
+                android:text="@string/btn_read_dtc"
+                android:layout_marginEnd="4dp"/>
+            <Button
+                android:id="@+id/btnLiveData"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:backgroundTint="@color/bg_navy_light"
+                android:textColor="@color/txt_primary"
+                android:text="@string/btn_live_data"
+                android:layout_marginStart="4dp"/>
+        </LinearLayout>
 
         <Button
             android:id="@+id/btnClearDtc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#3f3d1c"
+            android:backgroundTint="#3f3d1c"
             android:textColor="#fde68a"
             android:text="@string/btn_clear_dtc"
-            android:padding="12dp"/>
+            android:layout_marginTop="8dp"/>
 
         <Button
             android:id="@+id/btnBagan"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/sky"
+            android:backgroundTint="@color/sky"
             android:textColor="#0f172a"
             android:textStyle="bold"
             android:text="@string/btn_open_bagan"
-            android:padding="12dp"/>
+            android:layout_marginTop="8dp"/>
 
-        <!-- Result card -->
+        <!-- Auto detect result -->
+        <FrameLayout
+            android:id="@+id/cardAuto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/bg_navy_light"
+            android:padding="14dp"
+            android:layout_marginTop="14dp"
+            android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🔍 Hasil Deteksi Otomatis"
+                    android:textColor="@color/amber"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.08"/>
+                <TextView
+                    android:id="@+id/tvAutoResult"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textColor="@color/txt_primary"
+                    android:textSize="13sp"
+                    android:layout_marginTop="8dp"/>
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Raw DTC card -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/bg_navy_light"
-            android:padding="14dp">
+            android:padding="14dp"
+            android:layout_marginTop="14dp">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -140,10 +205,10 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="BengkelFlow v1.0 · Offline · Mode Demo jika dongle tidak terhubung"
+            android:text="BengkelFlow v1.1 · 24 armada · 12 tipe (mobil-penumpang/motor/niaga) · Auto-detect saat ELM327 terhubung"
             android:textColor="@color/txt_muted"
             android:textSize="11sp"
             android:gravity="center"
-            android:layout_marginTop="8dp"/>
+            android:layout_marginTop="10dp"/>
     </LinearLayout>
 </ScrollView>

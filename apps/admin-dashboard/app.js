@@ -1,13 +1,15 @@
-// BengkelFlow Admin Dashboard — app controller
+// BengkelFlow Admin Dashboard — app controller v1.1 (grup + auto-detect)
 const App = (function(){
   const $ = id => document.getElementById(id);
-  const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
+
+  let armadaGrupFilter = 'all';
+  let armadaTipeFilter = 'all';
 
   function badgeHtml(obj){
     const m = obj.meta;
     return `<span class="badge" style="color:${m.color};background:${m.bg};border-color:${m.border}">${m.label}</span>`;
   }
-
   function vehicleBadge(s){ return badgeHtml({ meta: STATUS_META[s] || STATUS_META.normal }); }
   function repairBadge(s){ return badgeHtml({ meta: REPAIR_META[s] || REPAIR_META.pending }); }
 
@@ -19,16 +21,22 @@ const App = (function(){
     t._timer = setTimeout(() => t.classList.remove('show'), 2400);
   }
 
+  function grupInfo(tipe){
+    const vt = VEHICLE_TYPES.find(x=>x.id===tipe);
+    if(!vt) return { grup:'lainnya', label: tipe, icon:'🚗' };
+    return { grup: vt.grup, icon: vt.icon, label: vt.label };
+  }
+
   // ---------- Navigation ----------
   function activate(pageId){
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + pageId));
     document.querySelectorAll('.nav-link').forEach(n => n.classList.toggle('active', n.dataset.page === pageId));
     const titles = {
-      overview: ['Dashboard', 'Ringkasan enterprise sistem BengkelFlow'],
-      armada:   ['Armada', 'Daftar kendaraan + status armada'],
-      laporan:  ['Laporan Perbaikan', 'Semua laporan perbaikan + aksi'],
-      mekanik:  ['Mekanik', 'Daftar mekanik + peran + statistik'],
-      analitik: ['Analitik', 'Statistik kerusakan + perbandingan'],
+      overview: ['Dashboard', 'Ringkasan 24 armada dalam 3 grup'],
+      armada:   ['Armada', '24 kendaraan · 12 tipe · kelompok per grup'],
+      laporan:  ['Laporan Perbaikan', 'Laporan auto-detect + manual'],
+      mekanik:  ['Mekanik', 'Tim + statistik per mekanik'],
+      analitik: ['Analitik', 'Sebaran tipe & kerusakan'],
     };
     const t = titles[pageId] || titles.overview;
     $('pageTitle').innerHTML = t[0].replace(/\b(Admin|Mekanik|Armada)\b/, '<span>$1</span>');
@@ -52,12 +60,23 @@ const App = (function(){
     const topComp = counts[0] ? counts[0][0] : '—';
     const topCompCount = counts[0] ? counts[0][1] : 0;
     const total = store.repairs.length;
+
     $('kpiCards').innerHTML = `
-      <div class="kpi k-sky"><div class="kpi-ico">🚗</div><div class="kpi-label">Total Kendaraan</div><div class="kpi-value">${store.vehicles.length}</div><div class="kpi-sub">armada aktif</div></div>
+      <div class="kpi k-sky"><div class="kpi-ico">🚗</div><div class="kpi-label">Total Kendaraan</div><div class="kpi-value">${store.vehicles.length}</div><div class="kpi-sub">12 tipe · 3 grup</div></div>
       <div class="kpi k-amber"><div class="kpi-ico">🛠️</div><div class="kpi-label">Total Perbaikan</div><div class="kpi-value">${total}</div><div class="kpi-sub">${done} selesai · ${pending} pending · ${verifikasi} verifikasi</div></div>
       <div class="kpi k-green"><div class="kpi-ico">✅</div><div class="kpi-label">Selesai</div><div class="kpi-value">${done}</div><div class="kpi-sub">${total ? Math.round(done/total*100) : 0}% dari total</div></div>
       <div class="kpi k-red"><div class="kpi-ico">🔥</div><div class="kpi-label">Komponen Sering Rusak</div><div class="kpi-value" style="font-size:1.15rem;text-transform:capitalize">${topComp}</div><div class="kpi-sub">${topCompCount}× dari semua laporan</div></div>
     `;
+
+    // grup cards
+    const gCounts = grupCounts(store);
+    const grupOrder = ['mobil-penumpang','motor','niaga'];
+    $('grupCards').innerHTML = grupOrder.map(g=>{
+      const meta = GRUP_META[g];
+      const n = gCounts[g]||0;
+      const tipeInGrup = VEHICLE_TYPES.filter(t=>t.grup===g).length;
+      return `<div class="kpi" style="border-left:4px solid ${meta.color}"><div class="kpi-ico">${meta.icon}</div><div class="kpi-label">${meta.label}</div><div class="kpi-value">${n}</div><div class="kpi-sub">${tipeInGrup} tipe · ${n} kendaraan</div></div>`;
+    }).join('');
 
     const recent = [...store.repairs].sort((a,b) => (b.tanggal + b.dt).localeCompare(a.tanggal + a.dt)).slice(0, 5);
     $('recentRepairs').innerHTML = recent.map(r => `
@@ -65,7 +84,7 @@ const App = (function(){
         <div class="rc-ico">🛠️</div>
         <div class="rc-body">
           <div class="rc-title">${esc(vehicleName(store, r.kendaraanId))} — ${esc(r.komponen.toUpperCase())}</div>
-          <div class="rc-sub">${esc(r.skenario)} · ${mechanicName(store, r.mekanikId)} · ${esc(r.tanggal)} ${esc(r.dt)}</div>
+          <div class="rc-sub">${esc(r.skenario)} · ${mechanicName(store, r.mekanikId)} · ${esc(r.tanggal)} ${esc(r.dt)} · DTC ${esc(r.dtc.join(', '))}</div>
         </div>
         ${repairBadge(r.status)}
       </div>
@@ -87,18 +106,67 @@ const App = (function(){
           return `<div class="kpi"><div class="kpi-label">${STATUS_META[s].label}</div><div class="kpi-value" style="color:${STATUS_META[s].color}">${n}</div><div class="kpi-sub">kendaraan berstatus ini</div></div>`;
         }).join('')}
       </div>`;
+
+    // grup bars
+    const maxG = Math.max(...Object.values(gCounts),1);
+    $('grupBars').innerHTML = grupOrder.map(g=>{
+      const meta = GRUP_META[g];
+      const n = gCounts[g]||0;
+      const cls = g==='mobil-penumpang'?'':g==='motor'?'purple':'amber';
+      return `<div class="bar-row"><div class="bar-label"><span>${meta.icon}</span> ${meta.label}</div><div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.round(n/maxG*100)}%"></div></div><div class="bar-val">${n}</div></div>`;
+    }).join('');
   }
 
   function renderArmada(store){
-    $('vehicleCount').textContent = store.vehicles.length;
-    $('vehicleTableBody').innerHTML = store.vehicles.map(v => `
+    // filters
+    const grups = ['all', ...Object.keys(GRUP_META)];
+    $('grupFilters').innerHTML = grups.map(g=>{
+      const label = g==='all' ? 'Semua Grup' : GRUP_META[g].label;
+      const icon = g==='all' ? '🌐' : GRUP_META[g].icon;
+      const active = armadaGrupFilter===g ? 'active' : '';
+      return `<span class="chip ${active}" data-grup="${g}">${icon} ${label}</span>`;
+    }).join('');
+
+    const tipesInGrup = armadaGrupFilter==='all' ? VEHICLE_TYPES : VEHICLE_TYPES.filter(t=>t.grup===armadaGrupFilter);
+    $('tipeFilters').innerHTML = ['all', ...tipesInGrup.map(t=>t.id)].map(t=>{
+      const label = t==='all' ? 'Semua Tipe' : tipeLabel(t);
+      const active = armadaTipeFilter===t ? 'active' : '';
+      return `<span class="chip ${active}" data-tipe="${t}">${esc(label)}</span>`;
+    }).join('');
+
+    document.querySelectorAll('[data-grup]').forEach(el=> el.addEventListener('click', ()=>{ armadaGrupFilter=el.dataset.grup; armadaTipeFilter='all'; renderArmada(getStore()); }));
+    document.querySelectorAll('[data-tipe]').forEach(el=> el.addEventListener('click', ()=>{ armadaTipeFilter=el.dataset.tipe; renderArmada(getStore()); }));
+
+    let list = store.vehicles;
+    if(armadaGrupFilter!=='all'){
+      list = list.filter(v=>{
+        const vt = VEHICLE_TYPES.find(x=>x.id===v.tipe);
+        return vt && vt.grup===armadaGrupFilter;
+      });
+    }
+    if(armadaTipeFilter!=='all'){
+      list = list.filter(v=>v.tipe===armadaTipeFilter);
+    }
+
+    const totalInFilter = list.length;
+    const totalAll = store.vehicles.length;
+    $('vehicleCount').textContent = totalAll;
+    $('vehicleSubCount').textContent = armadaGrupFilter!=='all' || armadaTipeFilter!=='all' ? `· tampil ${totalInFilter}` : '';
+
+    $('vehicleTableBody').innerHTML = list.map(v => {
+      const gi = grupInfo(v.tipe);
+      return `
       <tr class="tr-hover">
-        <td><div class="td-strong">${esc(v.nama)}</div><div class="td-sub">${esc(v.tipe)} · ${esc(v.nopol)}</div></td>
+        <td><div class="td-strong">${esc(v.nama)}</div><div class="td-sub">${esc(v.nopol)} · ${v.tahun}</div></td>
+        <td><div class="td-strong" style="font-size:.8rem">${esc(tipeLabel(v.tipe))}</div><div class="td-sub">${gi.icon} ${esc(grupLabel(gi.grup))}</div></td>
         <td>${esc(v.tahun)}</td>
         <td>${vehicleBadge(v.status)}</td>
-        <td><button class="btn sm outline" data-cycle="${esc(v.id)}">Ganti status</button></td>
-      </tr>`).join('');
-    document.querySelectorAll('[data-cycle]').forEach(b => b.addEventListener('click', () => cycleStatus(store, b.dataset.cycle)));
+        <td><div style="display:flex;gap:6px"><button class="btn sm outline" data-cycle="${esc(v.id)}">Ganti status</button><button class="btn sm amber" data-scan="${esc(v.id)}">🔍 Scan</button></div></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="5"><div class="empty"><div class="ico">🔍</div>Tidak ada kendaraan di filter ini.</div></td></tr>';
+
+    document.querySelectorAll('[data-cycle]').forEach(b => b.addEventListener('click', () => cycleStatus(getStore(), b.dataset.cycle)));
+    document.querySelectorAll('[data-scan]').forEach(b => b.addEventListener('click', () => triggerAutoDetect(getStore(), b.dataset.scan)));
   }
 
   function cycleStatus(store, vehicleId){
@@ -107,8 +175,61 @@ const App = (function(){
     const order = ['normal','perhatian','bahaya','servis'];
     v.status = order[(order.indexOf(v.status)+1) % order.length];
     saveStore(store);
-    toast(`Status kendaraan diubah menjadi ${STATUS_META[v.status].label}`);
+    toast(`Status ${v.nama} → ${STATUS_META[v.status].label}`);
     render('armada');
+  }
+
+  function triggerAutoDetect(store, vehicleId){
+    const v = store.vehicles.find(x=>x.id===vehicleId);
+    if(!v) return;
+    const result = simulateAutoDetect(v.tipe);
+    showAutoResult(store, v, result);
+    if(!result.sehat){
+      // buat laporan pending otomatis
+      const codes = result.dtc;
+      const first = result.details[0];
+      const now = new Date();
+      const repair = {
+        id: 'r' + Date.now(),
+        kendaraanId: v.id,
+        komponen: first.komponen,
+        skenario: first.skenario,
+        mekanikId: store.mechanics[1]?.id || store.mechanics[0].id,
+        status: 'pending',
+        dt: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        tanggal: now.toISOString().slice(0,10),
+        diagnostik: result.details.map(d=>`${d.code}: ${d.diagnostik}`).join(' | ') + ` | Live: RPM ${result.live.rpm}, ${result.live.speed} km/h, ${result.live.temp}°C`,
+        dtc: codes,
+      };
+      store.repairs.push(repair);
+      saveStore(store);
+      toast(`Auto-detect: ${codes.join(', ')} → laporan pending dibuat`);
+    } else {
+      toast(`Auto-detect: ${v.nama} sehat — tidak ada DTC`);
+    }
+  }
+
+  function showAutoResult(store, vehicle, result){
+    $('autoPanel').style.display='block';
+    const gi = grupInfo(vehicle.tipe);
+    let html = `<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><span style="font-size:1.4rem">${gi.icon}</span><div><div style="font-weight:800">${esc(vehicle.nama)} — ${esc(tipeLabel(vehicle.tipe))} (${esc(grupLabel(gi.grup))})</div><div style="color:var(--muted);font-size:.8rem">${esc(vehicle.nopol)} · ${vehicle.tahun} · Status ${STATUS_META[vehicle.status].label}</div></div></div>`;
+    html += `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">`;
+    html += `<div class="kpi" style="padding:12px"><div class="kpi-label">RPM</div><div class="kpi-value" style="font-size:1.3rem">${result.live.rpm}</div></div>`;
+    html += `<div class="kpi" style="padding:12px"><div class="kpi-label">Speed</div><div class="kpi-value" style="font-size:1.3rem">${result.live.speed} km/h</div></div>`;
+    html += `<div class="kpi" style="padding:12px"><div class="kpi-label">Temp</div><div class="kpi-value" style="font-size:1.3rem">${result.live.temp}°C</div></div>`;
+    html += `<div class="kpi" style="padding:12px"><div class="kpi-label">Throttle</div><div class="kpi-value" style="font-size:1.3rem">${result.live.throttle}%</div></div>`;
+    html += `</div>`;
+    if(result.sehat){
+      html += `<div style="background:#052e16;border:1px solid #22c55e;border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center"><span style="font-size:1.6rem">✅</span><div><div style="font-weight:800;color:#22c55e">Tidak ada masalah terdeteksi</div><div style="color:var(--muted);font-size:.82rem">Semua DTC clear — kendaraan sehat. Live data dalam rentang normal.</div></div></div>`;
+    } else {
+      html += `<div style="background:#450a0a;border:1px solid #ef4444;border-radius:12px;padding:14px;margin-bottom:10px"><div style="font-weight:800;color:#f87171;margin-bottom:8px">⚠️ ${result.dtc.length} DTC terdeteksi — masalah otomatis</div>`;
+      result.details.forEach(d=>{
+        html += `<div style="background:rgba(0,0,0,.2);border-radius:8px;padding:10px;margin-bottom:8px"><div style="font-weight:800">${esc(d.code)} — ${esc(d.skenario)} <span style="font-weight:600;color:var(--muted)">(${esc(d.komponen)})</span></div><div style="color:var(--muted);font-size:.82rem;margin-top:4px">${esc(d.diagnostik)}</div></div>`;
+      });
+      html += `<div style="color:#fbbf24;font-size:.78rem;margin-top:8px">→ Laporan pending otomatis dibuat di tab Laporan. Hubungkan ELM327 asli untuk data real-time; ini simulasi sesuai tipe ${esc(tipeLabel(vehicle.tipe))}.</div></div>`;
+    }
+    $('autoResult').innerHTML = html;
+    $('autoPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function renderLaporan(store){
@@ -125,7 +246,7 @@ const App = (function(){
       <tr class="tr-hover">
         <td><div class="td-strong">${esc(r.tanggal)}</div><div class="td-sub">${esc(r.dt)}</div></td>
         <td>${esc(vehicleName(store, r.kendaraanId))}</td>
-        <td>${esc(r.komponen.toUpperCase())}<div class="td-sub">${esc(r.skenario)}</div></td>
+        <td>${esc(r.komponen.toUpperCase())}<div class="td-sub">${esc(r.skenario)}</div><div class="td-sub" style="color:#fbbf24">${esc(r.dtc.join(', '))}</div></td>
         <td>${esc(mechanicName(store, r.mekanikId))}</td>
         <td>${repairBadge(r.status)}</td>
         <td><button class="btn sm outline" data-export="${esc(r.id)}">⬇️</button></td>
@@ -138,20 +259,11 @@ const App = (function(){
     if (!r) return;
     const v = store.vehicles.find(x => x.id === r.kendaraanId);
     const m = store.mechanics.find(x => x.id === r.mekanikId);
-    const data = {
-      generatedAt: new Date().toLocaleString('id-ID'),
-      vehicle: v ? v.nama : '—',
-      mechanic: m ? m.nama : '—',
-      component: r.komponen, skenario: r.skenario, diagnostik: r.diagnostik,
-      dtc: r.dtc, status: r.status, tanggal: r.tanggal, dt: r.dt,
-    };
+    const data = { generatedAt: new Date().toLocaleString('id-ID'), vehicle: v ? v.nama : '—', tipe: v ? tipeLabel(v.tipe) : '—', mechanic: m ? m.nama : '—', component: r.komponen, skenario: r.skenario, diagnostik: r.diagnostik, dtc: r.dtc, status: r.status, tanggal: r.tanggal, dt: r.dt };
     const json = JSON.stringify(data, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `laporan-${r.id}-${r.komponen}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 300);
+    const a = document.createElement('a'); a.href = url; a.download = `laporan-${r.id}-${r.komponen}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 300);
     toast('Laporan diunduh (JSON)');
   }
 
@@ -196,17 +308,27 @@ const App = (function(){
 
     $('mechanicStats').innerHTML = store.mechanics.map(m => {
       const my = store.repairs.filter(r => r.mekanikId === m.id);
-      return `
-        <tr><td class="td-strong">${esc(m.nama)}</td><td>${esc(m.peran)}</td><td>${my.length}</td><td>${my.filter(r => r.status === 'selesai').length}</td></tr>`;
+      return `<tr><td class="td-strong">${esc(m.nama)}</td><td>${esc(m.peran)}</td><td>${my.length}</td><td>${my.filter(r => r.status === 'selesai').length}</td></tr>`;
     }).join('');
+
+    // tipe bars 12 tipe
+    const tCounts = tipeCounts(store);
+    const maxT = tCounts.length ? tCounts[0][1] : 1;
+    $('tipeBars').innerHTML = tCounts.map(([t,n])=>{
+      const vt = VEHICLE_TYPES.find(x=>x.id===t);
+      const grup = vt? vt.grup : 'lainnya';
+      const cls = grup==='mobil-penumpang' ? '' : grup==='motor' ? 'purple' : 'amber';
+      return `<div class="bar-row"><div class="bar-label"><span>${vt?vt.icon:'🚗'}</span> ${esc(tipeLabel(t))} <span style="color:var(--muted);font-weight:400;font-size:.72rem">(${esc(grupLabel(grup))})</span></div><div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.round(n/maxT*100)}%"></div></div><div class="bar-val">${n}</div></div>`;
+    }).join('') || '<div class="empty">Belum ada data tipe.</div>';
   }
 
   // ---------- Add repair modal ----------
   function openModal(){
     const store = getStore();
-    const vOpts = store.vehicles.map(v => `<option value="${esc(v.id)}">${esc(v.nama)}</option>`).join('');
+    const vOpts = store.vehicles.map(v => `<option value="${esc(v.id)}">${esc(v.nama)} — ${esc(tipeLabel(v.tipe))}</option>`).join('');
     const mOpts = store.mechanics.map(m => `<option value="${esc(m.id)}">${esc(m.nama)}</option>`).join('');
     $('modalBody').innerHTML = `
+      <h3>Tambah Laporan</h3><div class="sub">Untuk backend live, laporan akan sync ke Supabase <code>perbaikan</code>.</div>
       <div class="field-row">
         <div class="field"><label>Kendaraan</label><select id="mVehicle">${vOpts}</select></div>
         <div class="field"><label>Mekanik</label><select id="mMechanic">${mOpts}</select></div>
@@ -219,7 +341,7 @@ const App = (function(){
       <div class="field"><label>Diagnosa / catatan</label><textarea id="mNote" placeholder="Hasil diagnosa..."></textarea></div>
       <div class="modal-actions">
         <button class="btn outline" id="mCancel" type="button">Batal</button>
-        <button class="btn green" id="mSave" type="button">💾 Simpan Laporan</button>
+        <button class="btn green" id="mSave" type="button">💾 Simpan</button>
       </div>`;
     $('modal').classList.add('open');
     $('mCancel').addEventListener('click', () => $('modal').classList.remove('open'));
@@ -235,18 +357,7 @@ const App = (function(){
     const note = $('mNote').value.trim();
     if (!comp){ toast('Isi komponen dulu'); return; }
     const now = new Date();
-    const repair = {
-      id: 'r' + Date.now(),
-      kendaraanId: vId,
-      komponen: comp.toLowerCase(),
-      skenario: scen,
-      mekanikId: mId,
-      status: 'pending',
-      dt: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-      tanggal: now.toISOString().slice(0, 10),
-      diagnostik: note || '(belum diisi)',
-      dtc: dtc,
-    };
+    const repair = { id: 'r' + Date.now(), kendaraanId: vId, komponen: comp.toLowerCase(), skenario: scen, mekanikId: mId, status: 'pending', dt: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), tanggal: now.toISOString().slice(0, 10), diagnostik: note || '(belum diisi)', dtc: dtc };
     store.repairs.push(repair);
     saveStore(store);
     $('modal').classList.remove('open');
@@ -254,15 +365,26 @@ const App = (function(){
     render('laporan');
   }
 
+  function randomAutoDetect(){
+    const store = getStore();
+    const v = store.vehicles[Math.floor(Math.random()*store.vehicles.length)];
+    triggerAutoDetect(store, v.id);
+    activate('overview');
+  }
+
   // ---------- init & events ----------
   function init(){
     document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', e => { e.preventDefault(); activate(n.dataset.page); }));
     $('btnNewReport').addEventListener('click', openModal);
+    $('btnAutoDetect').addEventListener('click', randomAutoDetect);
+    $('btnCloseAuto').addEventListener('click', ()=> $('autoPanel').style.display='none');
+    $('modal').addEventListener('click', e=>{ if(e.target===$('modal')) $('modal').classList.remove('open'); });
     $('btnReset').addEventListener('click', () => {
-      if (confirm('Reset semua data ke seed bawaan? Data yang ditambahkan akan hilang.')){
+      if (confirm('Reset semua data ke seed baru 24 kendaraan? Data tambahan akan hilang.')){
         localStorage.removeItem(STORAGE_KEY);
+        armadaGrupFilter='all'; armadaTipeFilter='all';
         render('overview');
-        toast('Data direset ke bawaan');
+        toast('Data direset ke 24 kendaraan');
       }
     });
     $('reportSearch').addEventListener('input', () => renderLaporan(getStore()));

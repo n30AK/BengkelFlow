@@ -14,13 +14,56 @@ data class LiveData(
     val rawPacket: String = ""
 )
 
-data class DtcCode(val rawHex: String, val decoded: String)
+data class DtcCode(val rawHex: String, val decoded: String, val komponen: String = "engine", val skenario: String = "")
+
+// Katalog DTC → komponen/skenario/diagnostik (mirror data.js DTC_CATALOG)
+object DtcCatalog {
+    private val map = mapOf(
+        "P0300" to Triple("engine","Misfire Random","Misfire terdeteksi — cek busi/koil/injektor."),
+        "P0301" to Triple("engine","Misfire Silinder 1","Silinder 1 misfire."),
+        "P0302" to Triple("engine","Misfire Silinder 2","Silinder 2 misfire."),
+        "P0171" to Triple("fuelpump","System Too Lean","Campuran terlalu kurus — cek injektor/pump."),
+        "P0172" to Triple("fuelpump","System Too Rich","Campuran terlalu kaya."),
+        "P0087" to Triple("injector","Fuel Rail Pressure Low","Tekanan rail turun."),
+        "P0117" to Triple("radiator","ECT Low","Sensor suhu rendah."),
+        "P0118" to Triple("radiator","ECT High","Overheat — cek radiator/thermostat."),
+        "P0401" to Triple("egr","EGR Insufficient","EGR aliran kurang."),
+        "P0400" to Triple("egr","EGR Malfunction","EGR macet."),
+        "P0299" to Triple("turbo","Turbo Underboost","Boost turbo kurang."),
+        "P0562" to Triple("battery","Voltage Low","Aki lemah — 11.2V."),
+        "P0563" to Triple("battery","Voltage High","Tegangan tinggi — cek alternator."),
+        "P0620" to Triple("alternator","Alternator Control","Alternator kontrol gagal."),
+        "P0420" to Triple("catalyst","Catalyst Low Efficiency","Katalis efisiensi turun."),
+        "P0442" to Triple("evap","EVAP Small Leak","Bocor kecil EVAP."),
+        "P0507" to Triple("idle","Idle High","Idle tinggi — cek throttle body."),
+        "P0335" to Triple("sensor","CKP Sensor","Sensor CKP bermasalah."),
+        "P0340" to Triple("sensor","CMP Sensor","Sensor CMP bermasalah."),
+        "P0131" to Triple("oxygen","O2 Low Voltage","Sensor O2 low."),
+        "P0A80" to Triple("battery-hv","HV Battery Degraded","Baterai HV degradasi."),
+        "P1A15" to Triple("bms","BMS Fault","BMS error — cek kelistrikan HV.")
+    )
+    fun lookup(code: String): Triple<String,String,String> = map[code.uppercase()] ?: Triple("engine","Unknown","Kode tidak dikenal")
+    fun poolsForTipe(tipe: String): List<String> = when(tipe) {
+        "mobil-bensin" -> listOf("P0300","P0171","P0420","P0442","P0507")
+        "mobil-diesel" -> listOf("P0299","P0087","P0401","P0400","P0118")
+        "mobil-hybrid" -> listOf("P0A80","P1A15","P0300")
+        "mobil-listrik" -> listOf("P0A80","P1A15","P0562")
+        "motor" -> listOf("P0335","P0340","P0507","P0131")
+        "motor-listrik" -> listOf("P0A80","P1A15")
+        "suv" -> listOf("P0300","P0171","P0420")
+        "mpv" -> listOf("P0300","P0118")
+        "pickup" -> listOf("P0401","P0087")
+        "truk-ringan" -> listOf("P0620","P0563","P0299")
+        "truk-berat" -> listOf("P0401","P0299","P0087")
+        "bus" -> listOf("P0401","P0118")
+        else -> listOf("P0300","P0171")
+    }
+}
 
 object ObdParser {
 
     fun parseRpm(response: String): Int? {
         val hex = extractData(response)?.filter { it.isDigit() || it in 'A'..'F' || it in 'a'..'f' }
-        // "10C1" -> A 4B 2D -> rpm = (A*256 + B) / 4
         val bytes = hex?.let { h ->
             val clean = h.filter { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }.uppercase()
             clean.chunked(2).mapNotNull { try { it.toInt(16) } catch (e: Exception) { null } }
@@ -54,16 +97,13 @@ object ObdParser {
         return bytes?.firstOrNull()?.let { (it * 100.0 / 255.0).roundToInt() }
     }
 
-    // DTC: "03" -> "43" + 2-4 byte data
     fun parseDtcs(response: String): List<DtcCode> {
         val hex = extractData(response)?.uppercase() ?: return emptyList()
         val bytes = hex.filter { it.isDigit() || it in 'A'..'F' }.uppercase()
             .chunked(2).mapNotNull { try { it.toInt(16) } catch (e: Exception) { null } }
         if (bytes.isEmpty()) return emptyList()
-
         val codes = mutableListOf<DtcCode>()
         var i = 0
-        // Format DTC: 2 byte per code -> prefix digit (P1/P2/C/B/U) + 3 digit
         while (i < bytes.size) {
             val hi = bytes[i]
             val lo = if (i + 1 < bytes.size) bytes[i + 1] else 0
@@ -75,13 +115,20 @@ object ObdParser {
                 else -> "P"
             }
             val dtc = "${prefix}${hi % 16}${lo / 16}${lo % 16}"
-            codes.add(DtcCode("$prefix${hi % 16}${lo / 16}${lo % 16}", "DTC $dtc"))
+            val cat = DtcCatalog.lookup(dtc)
+            codes.add(DtcCode(dtc, "DTC $dtc — ${cat.second}", cat.first, cat.second))
             i += 2
         }
         return codes
     }
 
-    /** Abaikan header "NO DATA", "SEARCHING", "STOPPED", "OK", dll. */
+    fun decodeDtcList(codes: List<String>): List<DtcCode> {
+        return codes.map { c ->
+            val cat = DtcCatalog.lookup(c)
+            DtcCode(c, "DTC $c — ${cat.second}", cat.first, cat.second)
+        }
+    }
+
     private fun extractData(response: String): String? {
         val cleaned = response.uppercase()
             .replace("\r", "\n")
@@ -90,7 +137,6 @@ object ObdParser {
             .filter { it.isNotEmpty() }
             .filter { it !in listOf("OK", "SEARCHING", "STOPPED", "NO DATA", "ERROR", "?", "") }
             .lastOrNull() ?: return null
-        // "10C1 1F" -> take after last space
         val token = cleaned.split(' ').last()
         return token.filter { it.isDigit() || it.isLetter() }
     }

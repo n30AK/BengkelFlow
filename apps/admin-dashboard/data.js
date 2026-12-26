@@ -1,17 +1,60 @@
-// BengkelFlow Admin Dashboard — data seed + store
-// Mode DEMO (offline): data tersimpan di localStorage. Untuk backend live,
-// lihat supabase/README.md — tabel-schemanya di migrations/0001_schema.sql.
+// BengkelFlow Admin Dashboard — data seed + store + auto-detect
+// Mode DEMO (offline): localStorage bf_admin_v1
 
 const STORAGE_KEY = 'bf_admin_v1';
 
+const VEHICLE_TYPES = [
+  { id: 'mobil-bensin', label: 'Mobil Bensin', grup: 'mobil-penumpang', icon: '🚗' },
+  { id: 'mobil-diesel', label: 'Mobil Diesel', grup: 'mobil-penumpang', icon: '🚙' },
+  { id: 'mobil-hybrid', label: 'Mobil Hybrid', grup: 'mobil-penumpang', icon: '🔋' },
+  { id: 'mobil-listrik', label: 'Mobil Listrik', grup: 'mobil-penumpang', icon: '⚡' },
+  { id: 'suv', label: 'SUV', grup: 'mobil-penumpang', icon: '🚐' },
+  { id: 'mpv', label: 'MPV', grup: 'mobil-penumpang', icon: '🚐' },
+  { id: 'motor', label: 'Motor', grup: 'motor', icon: '🏍️' },
+  { id: 'motor-listrik', label: 'Motor Listrik', grup: 'motor', icon: '🛵' },
+  { id: 'pickup', label: 'Pickup', grup: 'niaga', icon: '🛻' },
+  { id: 'truk-ringan', label: 'Truk Ringan', grup: 'niaga', icon: '🚚' },
+  { id: 'truk-berat', label: 'Truk Berat', grup: 'niaga', icon: '🚛' },
+  { id: 'bus', label: 'Bus', grup: 'niaga', icon: '🚌' },
+];
+
+const GRUP_META = {
+  'mobil-penumpang': { label: 'Mobil Penumpang', color: '#38bdf8', bg: '#0c4a6e', icon: '🚗' },
+  'motor': { label: 'Motor', color: '#a78bfa', bg: '#2e1065', icon: '🏍️' },
+  'niaga': { label: 'Niaga', color: '#fbbf24', bg: '#422006', icon: '🚚' },
+};
+
+function tipeLabel(id){
+  const t = VEHICLE_TYPES.find(x=>x.id===id);
+  return t ? t.label : id;
+}
+function grupLabel(g){ return GRUP_META[g]?.label || g; }
+
 const SEED_VEHICLES = [
-  { id: 'v1', nama: 'Toyota Avanza 1.5 G', tipe: 'Mobil Bensin', nopol: 'B 1234 XY', tahun: 2022, status: 'normal' },
-  { id: 'v2', nama: 'Honda Brio RS 1.2',    tipe: 'Mobil Bensin', nopol: 'B 2456 AB', tahun: 2021, status: 'normal' },
-  { id: 'v3', nama: 'Toyota Innova 2.4 Diesel', tipe: 'Mobil Diesel', nopol: 'B 3456 CD', tahun: 2020, status: 'perhatian' },
-  { id: 'v4', nama: 'Hino Deutro Euro4',     tipe: 'Truk Ringan', nopol: 'B 4567 EF', tahun: 2022, status: 'bahaya' },
-  { id: 'v5', nama: 'Yamaha NMAX 155',       tipe: 'Motor Injeksi', nopol: 'B 5678 GH', tahun: 2023, status: 'normal' },
-  { id: 'v6', nama: 'Honda Beat 110',        tipe: 'Motor Injeksi', nopol: 'B 6789 IJ', tahun: 2022, status: 'normal' },
-  { id: 'v7', nama: 'Suzuki Ertiga 1.5',     tipe: 'Mobil Bensin', nopol: 'B 7890 KL', tahun: 2021, status: 'servis' },
+  { id: 'v1', nama: 'Toyota Avanza 1.5 G', tipe: 'mobil-bensin', nopol: 'B 1234 XY', tahun: 2022, status: 'normal' },
+  { id: 'v2', nama: 'Honda Brio RS 1.2', tipe: 'mobil-bensin', nopol: 'B 2456 AB', tahun: 2021, status: 'normal' },
+  { id: 'v3', nama: 'Honda Civic 1.5 Turbo', tipe: 'mobil-bensin', nopol: 'B 1111 AA', tahun: 2023, status: 'normal' },
+  { id: 'v4', nama: 'Daihatsu Xenia 1.3', tipe: 'mobil-bensin', nopol: 'B 2222 BB', tahun: 2022, status: 'perhatian' },
+  { id: 'v5', nama: 'Suzuki Ertiga 1.5', tipe: 'mobil-bensin', nopol: 'B 7890 KL', tahun: 2021, status: 'normal' },
+  { id: 'v6', nama: 'Toyota Innova 2.4 Diesel', tipe: 'mobil-diesel', nopol: 'B 3456 CD', tahun: 2020, status: 'perhatian' },
+  { id: 'v7', nama: 'Toyota Fortuner 2.4 Diesel', tipe: 'mobil-diesel', nopol: 'B 3333 CC', tahun: 2021, status: 'normal' },
+  { id: 'v8', nama: 'Mitsubishi Pajero Sport', tipe: 'mobil-diesel', nopol: 'B 4444 DD', tahun: 2022, status: 'bahaya' },
+  { id: 'v9', nama: 'Toyota Prius Hybrid', tipe: 'mobil-hybrid', nopol: 'B 5555 EE', tahun: 2023, status: 'normal' },
+  { id: 'v10', nama: 'Wuling Air EV', tipe: 'mobil-listrik', nopol: 'B 6666 FF', tahun: 2023, status: 'normal' },
+  { id: 'v11', nama: 'Hyundai Ioniq 5', tipe: 'mobil-listrik', nopol: 'B 7777 GG', tahun: 2023, status: 'perhatian' },
+  { id: 'v12', nama: 'Honda CR-V 1.5 Turbo', tipe: 'suv', nopol: 'B 1212 KK', tahun: 2022, status: 'normal' },
+  { id: 'v13', nama: 'Mitsubishi Xpander Cross', tipe: 'mpv', nopol: 'B 1313 LL', tahun: 2021, status: 'perhatian' },
+  { id: 'v14', nama: 'Yamaha NMAX 155', tipe: 'motor', nopol: 'B 5678 GH', tahun: 2023, status: 'normal' },
+  { id: 'v15', nama: 'Honda Beat 110', tipe: 'motor', nopol: 'B 6789 IJ', tahun: 2022, status: 'normal' },
+  { id: 'v16', nama: 'Honda Vario 160', tipe: 'motor', nopol: 'B 8888 HH', tahun: 2023, status: 'normal' },
+  { id: 'v17', nama: 'Yamaha Aerox 155', tipe: 'motor', nopol: 'B 9999 II', tahun: 2022, status: 'normal' },
+  { id: 'v18', nama: 'Gesits G1', tipe: 'motor-listrik', nopol: 'B 1010 JJ', tahun: 2023, status: 'normal' },
+  { id: 'v19', nama: 'Toyota Hilux 2.4', tipe: 'pickup', nopol: 'B 1414 MM', tahun: 2020, status: 'bahaya' },
+  { id: 'v20', nama: 'Suzuki Carry 1.5', tipe: 'pickup', nopol: 'B 1515 NN', tahun: 2021, status: 'normal' },
+  { id: 'v21', nama: 'Hino Deutro Euro4', tipe: 'truk-ringan', nopol: 'B 4567 EF', tahun: 2022, status: 'bahaya' },
+  { id: 'v22', nama: 'Mitsubishi Canter 136PS', tipe: 'truk-ringan', nopol: 'B 1616 OO', tahun: 2021, status: 'servis' },
+  { id: 'v23', nama: 'Hino 500 FG', tipe: 'truk-berat', nopol: 'B 1717 PP', tahun: 2020, status: 'perhatian' },
+  { id: 'v24', nama: 'Mercedes OH 1626 Bus', tipe: 'bus', nopol: 'B 1818 QQ', tahun: 2019, status: 'normal' },
 ];
 
 const SEED_MECHANICS = [
@@ -23,14 +66,14 @@ const SEED_MECHANICS = [
 ];
 
 const SEED_REPAIRS = [
-  { id: 'r1', kendaraanId: 'v4', komponen: 'alternator', skenario: 'Alternator Rusak', mekanikId: 'm2', status: 'selesai',     dt: '14:32', tanggal: '2026-12-24', diagnostik: 'Alternator gagal mengisi — 11.8V saat jalan.', dtc: ['P0563','P0620'] },
-  { id: 'r2', kendaraanId: 'v4', komponen: 'turbo',      skenario: 'Turbo VNT Macet',  mekanikId: 'm5', status: 'selesai',     dt: '09:15', tanggal: '2026-12-23', diagnostik: 'Boost turun ke 1.3 bar.', dtc: ['P0299'] },
-  { id: 'r3', kendaraanId: 'v3', komponen: 'radiator',   skenario: 'Overheat',         mekanikId: 'm3', status: 'verifikasi',  dt: '16:05', tanggal: '2026-12-22', diagnostik: 'Radiator/pendingin overheat — suhu naik ke 112°C.', dtc: ['P0117','P0118'] },
+  { id: 'r1', kendaraanId: 'v21', komponen: 'alternator', skenario: 'Alternator Rusak', mekanikId: 'm2', status: 'selesai',     dt: '14:32', tanggal: '2026-12-24', diagnostik: 'Alternator gagal mengisi — 11.8V saat jalan.', dtc: ['P0563','P0620'] },
+  { id: 'r2', kendaraanId: 'v21', komponen: 'turbo',      skenario: 'Turbo VNT Macet',  mekanikId: 'm5', status: 'selesai',     dt: '09:15', tanggal: '2026-12-23', diagnostik: 'Boost turun ke 1.3 bar.', dtc: ['P0299'] },
+  { id: 'r3', kendaraanId: 'v6', komponen: 'radiator',   skenario: 'Overheat',         mekanikId: 'm3', status: 'verifikasi',  dt: '16:05', tanggal: '2026-12-22', diagnostik: 'Radiator/pendingin overheat — suhu naik ke 112°C.', dtc: ['P0117','P0118'] },
   { id: 'r4', kendaraanId: 'v1', komponen: 'engine',     skenario: 'Misfire',          mekanikId: 'm4', status: 'pending',     dt: '11:48', tanggal: '2026-12-21', diagnostik: 'Engine misfire — busi/koil lemah.', dtc: ['P0300','P0302'] },
   { id: 'r5', kendaraanId: 'v2', komponen: 'battery',    skenario: 'Aki Lemah',        mekanikId: 'm3', status: 'selesai',     dt: '08:20', tanggal: '2026-12-20', diagnostik: 'Aki lemah — 11.2V saat diam.', dtc: ['P0562'] },
-  { id: 'r6', kendaraanId: 'v4', komponen: 'injector',   skenario: 'Common Rail Pressure Drop', mekanikId: 'm5', status: 'pending', dt: '13:30', tanggal: '2026-12-24', diagnostik: 'Rail pressure turun ke 420 bar.', dtc: ['P0087'] },
-  { id: 'r7', kendaraanId: 'v7', komponen: 'fuelpump',   skenario: 'Injektor Kotor / Fuel Pump', mekanikId: 'm4', status: 'selesai', dt: '10:02', tanggal: '2026-12-19', diagnostik: 'Injektor kotor / pump lemah.', dtc: ['P0171'] },
-  { id: 'r8', kendaraanId: 'v3', komponen: 'egr',        skenario: 'EGR Macet',        mekanikId: 'm2', status: 'verifikasi',  dt: '15:00', tanggal: '2026-12-24', diagnostik: 'Katup EGR macet — aliran turun.', dtc: ['P0401','P0400'] },
+  { id: 'r6', kendaraanId: 'v21', komponen: 'injector',   skenario: 'Common Rail Pressure Drop', mekanikId: 'm5', status: 'pending', dt: '13:30', tanggal: '2026-12-24', diagnostik: 'Rail pressure turun ke 420 bar.', dtc: ['P0087'] },
+  { id: 'r7', kendaraanId: 'v5', komponen: 'fuelpump',   skenario: 'Injektor Kotor / Fuel Pump', mekanikId: 'm4', status: 'selesai', dt: '10:02', tanggal: '2026-12-19', diagnostik: 'Injektor kotor / pump lemah.', dtc: ['P0171'] },
+  { id: 'r8', kendaraanId: 'v6', komponen: 'egr',        skenario: 'EGR Macet',        mekanikId: 'm2', status: 'verifikasi',  dt: '15:00', tanggal: '2026-12-24', diagnostik: 'Katup EGR macet — aliran turun.', dtc: ['P0401','P0400'] },
 ];
 
 const STATUS_META = {
@@ -47,10 +90,44 @@ const REPAIR_META = {
   ditolak:     { label: 'DITOLAK',     color: '#f87171', bg: '#450a0a', border: '#ef4444' },
 };
 
+// DTC → diagnosis otomatis (dipakai simulasi deteksi)
+const DTC_CATALOG = {
+  'P0300': { komponen: 'engine', skenario: 'Misfire Random', diagnostik: 'Misfire terdeteksi — cek busi/koil/injektor.' },
+  'P0301': { komponen: 'engine', skenario: 'Misfire Silinder 1', diagnostik: 'Silinder 1 misfire.' },
+  'P0302': { komponen: 'engine', skenario: 'Misfire Silinder 2', diagnostik: 'Silinder 2 misfire.' },
+  'P0171': { komponen: 'fuelpump', skenario: 'System Too Lean', diagnostik: 'Campuran terlalu kurus — cek injektor/pump.' },
+  'P0172': { komponen: 'fuelpump', skenario: 'System Too Rich', diagnostik: 'Campuran terlalu kaya.' },
+  'P0087': { komponen: 'injector', skenario: 'Fuel Rail Pressure Low', diagnostik: 'Tekanan rail turun.' },
+  'P0117': { komponen: 'radiator', skenario: 'ECT Low', diagnostik: 'Sensor suhu rendah.' },
+  'P0118': { komponen: 'radiator', skenario: 'ECT High', diagnostik: 'Overheat — cek radiator/thermostat.' },
+  'P0401': { komponen: 'egr', skenario: 'EGR Insufficient', diagnostik: 'EGR aliran kurang.' },
+  'P0400': { komponen: 'egr', skenario: 'EGR Malfunction', diagnostik: 'EGR macet.' },
+  'P0299': { komponen: 'turbo', skenario: 'Turbo Underboost', diagnostik: 'Boost turbo kurang.' },
+  'P0562': { komponen: 'battery', skenario: 'Voltage Low', diagnostik: 'Aki lemah — 11.2V.' },
+  'P0563': { komponen: 'battery', skenario: 'Voltage High', diagnostik: 'Tegangan tinggi — cek alternator.' },
+  'P0620': { komponen: 'alternator', skenario: 'Alternator Control', diagnostik: 'Alternator kontrol gagal.' },
+  'P0420': { komponen: 'catalyst', skenario: 'Catalyst Low Efficiency', diagnostik: 'Katalis efisiensi turun.' },
+  'P0442': { komponen: 'evap', skenario: 'EVAP Small Leak', diagnostik: 'Bocor kecil EVAP.' },
+  'P0507': { komponen: 'idle', skenario: 'Idle High', diagnostik: 'Idle tinggi — cek throttle body.' },
+  'P0335': { komponen: 'sensor', skenario: 'CKP Sensor', diagnostik: 'Sensor CKP bermasalah.' },
+  'P0340': { komponen: 'sensor', skenario: 'CMP Sensor', diagnostik: 'Sensor CMP bermasalah.' },
+  'P0131': { komponen: 'oxygen', skenario: 'O2 Low Voltage', diagnostik: 'Sensor O2 low.' },
+  // motor listrik / EV
+  'P0A80': { komponen: 'battery-hv', skenario: 'HV Battery Degraded', diagnostik: 'Baterai HV degradasi.' },
+  'P1A15': { komponen: 'bms', skenario: 'BMS Fault', diagnostik: 'BMS error — cek kelistrikan HV.' },
+};
+
 function loadStore(){
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      // migrasi: jika vehicles masih 7, paksa reset ke seed baru 24
+      if (parsed.vehicles && parsed.vehicles.length < 12) {
+        return { vehicles: SEED_VEHICLES.map(v => ({...v})), mechanics: SEED_MECHANICS.map(m=>({...m})), repairs: parsed.repairs || SEED_REPAIRS.map(r=>({...r})) };
+      }
+      return parsed;
+    }
   } catch (e) {}
   return {
     vehicles: SEED_VEHICLES.map(v => ({ ...v })),
@@ -84,4 +161,46 @@ function statusCount(store, key){
   const counts = {};
   store.repairs.forEach(r => { counts[r[key]] = (counts[r[key]] || 0) + 1; });
   return counts;
+}
+
+// Grup kendaraan
+function grupCounts(store){
+  const out = {};
+  store.vehicles.forEach(v=>{
+    const t = VEHICLE_TYPES.find(x=>x.id===v.tipe);
+    const g = t ? t.grup : 'lainnya';
+    out[g] = (out[g]||0)+1;
+  });
+  return out;
+}
+function tipeCounts(store){
+  const out={};
+  store.vehicles.forEach(v=>{ out[v.tipe]=(out[v.tipe]||0)+1; });
+  return Object.entries(out).sort((a,b)=>b[1]-a[1]);
+}
+
+// Simulasi deteksi otomatis — seperti ELM327 asli: baca DTC + Live Data lalu mapping
+function simulateAutoDetect(vehicleTipe){
+  // peluang masalah tergantung tipe
+  const pools = {
+    'mobil-bensin': ['P0300','P0171','P0420','P0442','P0507'],
+    'mobil-diesel': ['P0299','P0087','P0401','P0400','P0118'],
+    'mobil-hybrid': ['P0A80','P1A15','P0300'],
+    'mobil-listrik': ['P0A80','P1A15','P0562'],
+    'motor': ['P0335','P0340','P0507','P0131'],
+    'motor-listrik': ['P0A80','P1A15'],
+    'suv': ['P0300','P0171','P0420'],
+    'mpv': ['P0300','P0118'],
+    'pickup': ['P0401','P0087'],
+    'truk-ringan': ['P0620','P0563','P0299'],
+    'truk-berat': ['P0401','P0299','P0087'],
+    'bus': ['P0401','P0118'],
+  };
+  const list = pools[vehicleTipe] || ['P0300','P0171'];
+  // 60% ada masalah, 40% sehat
+  if (Math.random() < 0.4) return { sehat: true, dtc: [], live: { rpm: 800+Math.floor(Math.random()*600), speed: 0, temp: 85+Math.floor(Math.random()*8), throttle: 0 } };
+  const n = 1 + Math.floor(Math.random()*2);
+  const picked = [...list].sort(()=>Math.random()-0.5).slice(0,n);
+  const details = picked.map(code=> ({ code, ...(DTC_CATALOG[code]||{komponen:'engine', skenario:'Unknown', diagnostik:'Kode tidak dikenal'}) }));
+  return { sehat: false, dtc: picked, details, live: { rpm: 650+Math.floor(Math.random()*900), speed: Math.floor(Math.random()*60), temp: 88+Math.floor(Math.random()*20), throttle: Math.floor(Math.random()*40) } };
 }

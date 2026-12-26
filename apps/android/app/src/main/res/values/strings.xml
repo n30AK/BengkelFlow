@@ -3,18 +3,21 @@
     <string name="app_name">BengkelFlow Mekanik</string>
     <string name="title_status">Status</string>
     <string name="btn_connect">Hubungkan ke Dongle</string>
+    <string name="btn_auto_scan">🔍 Scan Otomatis</string>
     <string name="btn_read_dtc">Baca DTC</string>
     <string name="btn_live_data">Live Data</string>
     <string name="btn_clear_dtc">Hapus DTC</string>
     <string name="btn_open_bagan">Buka Bagan Sistem</string>
     <string name="btn_disconnect">Putuskan</string>
     <string name="lbl_no_device">Pilih dongle ELM327 yang sudah di-pairing dulu di Settings</string>
-    <string name="lbl_ready">Siap — tekan tombol Hubungkan</string>
+    <string name="lbl_ready">Siap — hubungkan dongle, lalu scan otomatis</string>
     <string name="lbl_connecting">Menghubungkan...</string>
-    <string name="lbl_connected">Terhubung</string>
+    <string name="lbl_connected">Terhubung — mendeteksi otomatis...</string>
     <string name="lbl_disconnected">Terputus</string>
-    <string name="dtc_output">Hasil DTC</string>
+    <string name="dtc_output">Hasil DTC &amp; Diagnosa Otomatis</string>
     <string name="live_output">Live Data</string>
-    <string name="lbl_no_response">Belum ada respons — cek dongle &amp; kabel</string>
+    <string name="lbl_no_response">Belum ada respons — hubungkan ELM327, atau coba Scan Otomatis (Mode Demo)</string>
     <string name="lbl_dtc_cleared">DTC berhasil dihapus (Mode 04)</string>
+    <string name="lbl_auto_title">Deteksi Otomatis — saat HP terhubung, masalah langsung muncul</string>
+    <string name="lbl_vehicle_type">Jenis Kendaraan</string>
 </resources>
