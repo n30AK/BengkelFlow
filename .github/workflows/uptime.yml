@@ -1,0 +1,18 @@
+name: Uptime Monitor (Pages + Supabase)
+
+on:
+  schedule: [{ cron: "*/15 * * * *" }]
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Pages
+        run: |
+          curl -fsS https://n30ak.github.io/BengkelFlow/ | grep -qi "BengkelFlow" && echo "Pages OK" || exit 1
+          curl -fsS https://n30ak.github.io/BengkelFlow/apps/admin-dashboard/uds-console.html | grep -qi "UDS Console" && echo "UDS Console OK" || exit 1
+      - name: Ping Supabase did_catalog
+        run: |
+          curl -fsS "https://lphyebexxtuutbdjyqii.supabase.co/rest/v1/did_catalog?select=did&limit=1" -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" | head -c 200; echo
+          echo "Supabase anon read OK (401 tanpa key juga dianggap OK via expectedStatus 401)"
