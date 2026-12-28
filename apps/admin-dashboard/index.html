@@ -16,13 +16,23 @@
     <nav id="nav">
       <a class="nav-link active" data-page="overview" href="#"><span class="ico">📊</span> Overview</a>
       <a class="nav-link" data-page="armada" href="#"><span class="ico">🚗</span> Armada</a>
-      <a class="nav-link" href="ecu-reader.html" target="_blank" style="background:#0284c7;color:#fff">🔌 ECU Reader</a><a class="nav-link" data-page="laporan" href="#"><span class="ico">🛠️</span> Laporan</a>
+      <a class="nav-link" href="ecu-reader.html" target="_blank" style="background:#0284c7;color:#fff">🔌 ECU Reader</a>
+      <a class="nav-link" data-page="laporan" href="#"><span class="ico">🛠️</span> Laporan</a>
       <a class="nav-link" data-page="mekanik" href="#"><span class="ico">👷</span> Mekanik</a>
-      <a class="nav-link" data-page="billing" onclick="App.activate('billing')">💳 Billing</a><a class="nav-link" data-page="analitik" href="#"><span class="ico">📈</span> Analitik</a>
+      <a class="nav-link" data-page="billing" onclick="App.activate('billing')">💳 Billing</a>
+      <a class="nav-link" data-page="analitik" href="#"><span class="ico">📈</span> Analitik</a>
+      <div class="nav-section">🏢 ENTERPRISE</div>
+      <a class="nav-link" data-page="erp" href="#"><span class="ico">🏭</span> ERP</a>
+      <a class="nav-link" data-page="crm" href="#"><span class="ico">🤝</span> CRM</a>
+      <a class="nav-link" data-page="hrd" href="#"><span class="ico">👥</span> HRD & Payroll</a>
+      <a class="nav-link" data-page="accounting" href="#"><span class="ico">📒</span> Accounting</a>
+      <a class="nav-link" data-page="inventory" href="#"><span class="ico">📦</span> Inventory</a>
+      <a class="nav-link" data-page="master" href="#"><span class="ico">📚</span> Master Data</a>
+      <a class="nav-link" data-page="reports" href="#"><span class="ico">📑</span> Laporan</a>
     </nav>
     <div class="sidebar-foot">
-      Enterprise System Management<br>
-      BengkelFlow · v1.1 (24 armada · 12 tipe)
+      Enterprise Management System<br>
+      BengkelFlow · v2.0 (ERP · CRM · HRD · Accounting · Inventory · Master · Reports)
     </div>
   </aside>
 
@@ -165,6 +175,63 @@
         </div>
       </div>
     </section>
+
+    <!-- ═══════ ENTERPRISE MODULES ═══════ -->
+    <section id="page-erp" class="page">
+      <div class="panel-head" style="margin-bottom:12px">
+        <div class="panel-title"><span class="ico">🏭</span> ERP — Enterprise Resource Planning</div>
+        <div class="panel-note">Work Order · Penjadwalan · Job Costing</div>
+      </div>
+      <div id="ent-erp"></div>
+    </section>
+
+    <section id="page-crm" class="page">
+      <div class="panel-head" style="margin-bottom:12px">
+        <div class="panel-title"><span class="ico">🤝</span> CRM — Customer Relationship Management</div>
+        <div class="panel-note">Pelanggan · Pipeline · Komunikasi · Kepuasan</div>
+      </div>
+      <div id="ent-crm"></div>
+    </section>
+
+    <section id="page-hrd" class="page">
+      <div class="panel-head" style="margin-bottom:12px">
+        <div class="panel-title"><span class="ico">👥</span> HRD & Payroll</div>
+        <div class="panel-note">Karyawan · Absensi · Cuti · Payroll · Rekrutmen · KPI</div>
+      </div>
+      <div id="ent-hrd"></div>
+    </section>
+
+    <section id="page-accounting" class="page">
+      <div class="panel-head" style="margin-bottom:12px">
+        <div class="panel-title"><span class="ico">📒</span> Accounting</div>
+        <div class="panel-note">Jurnal · Neraca · Laba Rugi · Piutang · Utang · Pajak</div>
+      </div>
+      <div id="ent-acc"></div>
+    </section>
+
+    <section id="page-inventory" class="page">
+      <div class="panel-head" style="margin-bottom:12px">
+        <div class="panel-title"><span class="ico">📦</span> Inventory</div>
+        <div class="panel-note">Stok · Barang Masuk/Keluar · Opname · Pemasok · PO</div>
+      </div>
+      <div id="ent-inv"></div>
+    </section>
+
+    <section id="page-master" class="page">
+      <div class="panel-head" style="margin-bottom:12px">
+        <div class="panel-title"><span class="ico">📚</span> Master Data</div>
+        <div class="panel-note">Kendaraan · Komponen · DTC · Jasa · Cabang · Pajak</div>
+      </div>
+      <div id="ent-master"></div>
+    </section>
+
+    <section id="page-reports" class="page">
+      <div class="panel-head" style="margin-bottom:12px">
+        <div class="panel-title"><span class="ico">📑</span> Laporan</div>
+        <div class="panel-note">Keuangan · Operasional · Inventori · SDM · Penjualan · Perbaikan</div>
+      </div>
+      <div id="ent-laporan"></div>
+    </section>
   </main>
 </div>
 
@@ -178,7 +245,7 @@
 <div class="toast" id="toast"></div>
 
 <div style="text-align:center;padding:20px;color:#64748b;font-size:.72rem">
-  BengkelFlow v1.1 · 24 armada · 12 tipe dalam 3 grup (mobil-penumpang / motor / niaga) · <a href="../packages/core/system-flow/index.html" style="color:#38bdf8">simulasi sistem</a>
+  BengkelFlow v2.0 Enterprise · ERP · CRM · HRD & Payroll · Accounting · Inventory · Master Data · Laporan · <a href="../packages/core/system-flow/index.html" style="color:#38bdf8">simulasi sistem</a>
 </div>
 
 
@@ -186,6 +253,7 @@
 <script src="https://browser.sentry-cdn.com/8.24.0/bundle.min.js" crossorigin="anonymous"></script>
 <script>window.SENTRY_DSN = window.SENTRY_DSN || ""; window.SENTRY_DSN && Sentry.init({dsn: window.SENTRY_DSN, tracesSampleRate: 0.1});</script>
 <script src="data.js"></script>
+<script src="enterprise.js"></script>
 <script src="app.js"></script>
 
 <script>

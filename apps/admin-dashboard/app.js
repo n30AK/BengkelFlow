@@ -17,7 +17,7 @@ const App = (function(){
   function activate(pageId){
     document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+pageId));
     document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.page===pageId));
-    const titles={ overview:['Dashboard','32 armada · 16 tipe · 4 grup · tracer + ECU Reader'], armada:['Armada','32 kendaraan · 16 tipe — filter grup & scan tracer + Alphard'], laporan:['Laporan Perbaikan','Auto-detect + multi-agent'], mekanik:['Mekanik','Tim & performa'], analitik:['Analitik','Sebaran tipe & kerusakan'] };
+    const titles={ overview:['Dashboard','32 armada · 16 tipe · 4 grup · tracer + ECU Reader'], armada:['Armada','32 kendaraan · 16 tipe — filter grup & scan tracer + Alphard'], laporan:['Laporan Perbaikan','Auto-detect + multi-agent'], mekanik:['Mekanik','Tim & performa'], analitik:['Analitik','Sebaran tipe & kerusakan'], erp:['ERP','Enterprise Resource Planning — Work Order · Penjadwalan · Job Costing'], crm:['CRM','Customer Relationship Management — Pelanggan · Pipeline · Komunikasi · Kepuasan'], hrd:['HRD & Payroll','Karyawan · Absensi · Cuti · Payroll · Rekrutmen · KPI'], accounting:['Accounting','Jurnal · Neraca · Laba Rugi · Piutang · Utang · Pajak'], inventory:['Inventory','Stok · Barang Masuk/Keluar · Opname · Pemasok · PO'], master:['Master Data','Kendaraan · Komponen · DTC · Jasa · Cabang · Pajak'], reports:['Laporan','Keuangan · Operasional · Inventori · SDM · Penjualan · Perbaikan'] };
     const t=titles[pageId]||titles.overview;
     $('pageTitle').innerHTML=t[0].replace(/\b(Admin|Mekanik|Armada)\b/,'<span>$1</span>');
     $('pageSub').textContent=t[1];
@@ -25,6 +25,12 @@ const App = (function(){
   }
   function render(pageId){
     const store=getStore();
+    // Enterprise modules use window.Enterprise renderers (no store arg)
+    const entMap={ erp:'renderERP', crm:'renderCRM', hrd:'renderHRD', accounting:'renderAccounting', inventory:'renderInventory', master:'renderMaster', reports:'renderReports' };
+    if(entMap[pageId] && window.Enterprise){
+      window.Enterprise[entMap[pageId]]();
+      return;
+    }
     const fn={overview:renderOverview, armada:renderArmada, laporan:renderLaporan, mekanik:renderMekanik, analitik:renderAnalitik, billing:renderBilling}[pageId];
     // expose for inline onclick
     window.App = window.App || {};
