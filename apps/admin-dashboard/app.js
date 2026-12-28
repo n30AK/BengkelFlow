@@ -20,8 +20,28 @@ const App = (function(){
   function closeModal(){ $('modal').classList.remove('open'); }
 
   function activate(pageId){
+    if(!pageId || !document.getElementById('page-'+pageId)) pageId='executive';
     document.querySelectorAll('.page').forEach(p=> p.classList.toggle('active', p.id==='page-'+pageId));
     document.querySelectorAll('.nav-link').forEach(n=> n.classList.toggle('active', n.dataset.page===pageId));
+    // auto-expand parent group of active link & ensure visible
+    try{
+      const activeLink=document.querySelector('.nav-link[data-page="'+pageId+'"]');
+      if(activeLink){
+        const groupItems=activeLink.closest('.nav-group-items');
+        if(groupItems){
+          const group=groupItems.previousElementSibling;
+          if(group && group.classList.contains('nav-group') && group.classList.contains('collapsed')){
+            group.classList.remove('collapsed');
+            group.setAttribute('aria-expanded','true');
+            groupItems.style.maxHeight=groupItems.scrollHeight+'px';
+          }
+          try{ activeLink.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(_){}
+        }
+      }
+    }catch(_){}
+    // persist & hash
+    try{ localStorage.setItem('bf_page', pageId); }catch(e){}
+    try{ if(location.hash !== '#'+pageId) history.replaceState(null,'','#'+pageId); }catch(e){}
     const titles={
       executive:['Dashboard <span>Executive</span>','Enterprise ERP — 32 armada · 16 tipe · 3 cabang · Revenue vs Target'],
       'master-kendaraan':['Master <span>Kendaraan</span>','32 armada · VIN mask · histori WO — 16 tipe dalam 4 grup'],
@@ -972,9 +992,23 @@ const App = (function(){
       const page=a.dataset.page;
       let hide=false;
       if(role==='Mekanik' && !['executive','erp-wo','ecu','armada','laporan','mekanik'].includes(page)) hide=true;
-      if(role==='Kasir' && !['executive','master-pelanggan','master-sparepart','crm','crm-booking','erp-wo','inv-gr','billing'].includes(page)) hide=false; // Kasir still see but limited write
-      if(role==='Auditor') a.style.opacity='0.9';
+      // Kasir sees all but limited write - no hide
+      if(role==='Auditor') a.style.opacity='0.9'; else a.style.opacity='1';
       a.style.display = hide ? 'none' : 'flex';
+    });
+    // hide empty nav-group headers when all its items are hidden
+    document.querySelectorAll('.nav-group').forEach(g=>{
+      const items=g.nextElementSibling;
+      if(items && items.classList.contains('nav-group-items')){
+        const visibleLinks=Array.from(items.querySelectorAll('.nav-link')).filter(a=> a.style.display!=='none');
+        const shouldHide = visibleLinks.length===0 && (getRole().role==='Mekanik');
+        g.style.display = shouldHide ? 'none' : 'flex';
+        items.style.display = shouldHide ? 'none' : 'flex';
+        if(!shouldHide && !g.classList.contains('collapsed') && window.innerWidth>1024){
+          // recalc maxHeight after RBAC visibility change
+          items.style.maxHeight=items.scrollHeight+'px';
+        }
+      }
     });
   }
   function openLogin(){ $('loginModal').classList.add('open'); }
@@ -1062,20 +1096,49 @@ const App = (function(){
     // Prefill Supabase URL from storage
     setTimeout(()=>{ const u=localStorage.getItem('bf_supabase_url'), k=localStorage.getItem('bf_supabase_key'); const iu=$('supaUrl'), ik=$('supaKey'); if(iu&&u) iu.value=u; if(ik&&k) ik.value=k; }, 300);
 
+    // restore last page from hash or localStorage
+    let startPage='executive';
+    try{
+      const saved=localStorage.getItem('bf_page');
+      const hash=location.hash ? location.hash.replace('#','').trim() : '';
+      if(hash && document.getElementById('page-'+hash)) startPage=hash;
+      else if(saved && document.getElementById('page-'+saved)) startPage=saved;
+    }catch(e){}
+
     document.querySelectorAll('.nav-link[data-page]').forEach(n=> n.addEventListener('click', e=>{ e.preventDefault(); activate(n.dataset.page); }));
-    // nav-group collapse
+    // nav-group collapse - accurate with aria and resize handling
     document.querySelectorAll('.nav-group').forEach(g=>{
-      g.addEventListener('click', ()=>{
-        g.classList.toggle('collapsed');
-        const items=g.nextElementSibling;
-        if(items && items.classList.contains('nav-group-items')){
-          if(g.classList.contains('collapsed')) items.style.maxHeight='0';
+      const items=g.nextElementSibling;
+      if(items && items.classList.contains('nav-group-items')){
+        g.setAttribute('role','button');
+        g.setAttribute('tabindex','0');
+        g.setAttribute('aria-expanded', g.classList.contains('collapsed') ? 'false' : 'true');
+        // init maxHeight
+        if(!g.classList.contains('collapsed')) items.style.maxHeight=items.scrollHeight+'px';
+        else items.style.maxHeight='0';
+        const toggle=()=>{
+          const isCollapsed=g.classList.toggle('collapsed');
+          g.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+          if(isCollapsed) items.style.maxHeight='0';
           else items.style.maxHeight=items.scrollHeight+'px';
+        };
+        g.addEventListener('click', toggle);
+        g.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggle(); }});
+      }
+    });
+    // responsive reset on resize
+    window.addEventListener('resize', ()=>{
+      document.querySelectorAll('.nav-group').forEach(g=>{
+        const items=g.nextElementSibling;
+        if(items && items.classList.contains('nav-group-items') && !g.classList.contains('collapsed')){
+          if(window.innerWidth > 1024) items.style.maxHeight=items.scrollHeight+'px';
+          else items.style.maxHeight='none';
         }
       });
-      // init expanded maxHeight for animation
-      const items=g.nextElementSibling;
-      if(items) items.style.maxHeight=items.scrollHeight+'px';
+    });
+    window.addEventListener('hashchange', ()=>{
+      const h=(location.hash||'').replace('#','').trim();
+      if(h && document.getElementById('page-'+h) && h!==getCurrentPage()) activate(h);
     });
     const btnNew=$('btnNewReport'); if(btnNew) btnNew.addEventListener('click', openModal);
     const btnAuto=$('btnAutoDetect'); if(btnAuto) btnAuto.addEventListener('click', randomAutoDetect);
@@ -1085,8 +1148,11 @@ const App = (function(){
     const btnReset=$('btnReset'); if(btnReset) btnReset.addEventListener('click', ()=>{ if(confirm('Reset ke seed 32 kendaraan (16 tipe)?')){ localStorage.removeItem(STORAGE_KEY); armadaGrupFilter='all'; armadaTipeFilter='all'; render('executive'); toast('Data direset 32 kendaraan'); }});
     const sel=$('branchSel'); if(sel) sel.addEventListener('change', ()=> toast('Cabang aktif: '+sel.value+' — filter diterapkan (demo: semua data tetap tampil)'));
     // legacy search listeners delegated inside renderers
-    activate('executive'); setTimeout(applyRBAC, 200);
+    activate(startPage); setTimeout(applyRBAC, 200);
+    // ensure active sidebar link visible after RBAC
+    setTimeout(()=>{ try{ const cur=getCurrentPage(); const al=document.querySelector('.nav-link[data-page="'+cur+'"]'); if(al) al.scrollIntoView({block:'nearest'}); }catch(_){} }, 350);
   }
-  return { activate, closeModal, showVehicle, showPelanggan, toast, checkoutPro, downloadInvoice, exportCSV, exportPDF, exportExcel, openLogin, closeLogin, login, logout, saveSupa, testSupa, syncToSupabase, syncFromSupabase, openReceipt, openLabel, init };
+  return { activate, closeModal, showVehicle, showPelanggan, toast, checkoutPro, downloadInvoice, exportCSV, exportPDF, exportExcel, openLogin, closeLogin, login, logout, saveSupa, testSupa, syncToSupabase, syncFromSupabase, openReceipt, openLabel, init, getCurrentPage };
 })();
+window.App = App;
 document.addEventListener('DOMContentLoaded', ()=> App.init());

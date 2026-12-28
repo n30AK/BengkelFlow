@@ -8,18 +8,18 @@
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Sidebar Enterprise">
     <div class="brand">
       <div class="brand-ico">🔧</div>
       <div class="brand-name">BengkelFlow<small>Enterprise ERP · v2.0</small></div>
     </div>
 
-    <div class="nav-group" data-group="executive">Executive <span class="arrow">▼</span></div>
+    <div class="nav-group" data-group="executive" aria-expanded="true">Executive <span class="arrow">▼</span></div>
     <div class="nav-group-items">
       <a class="nav-link active" data-page="executive" href="#"><span class="ico">📊</span> Dashboard Executive <span class="count">LIVE</span></a>
     </div>
 
-    <div class="nav-group" data-group="master">Master Data <span class="arrow">▼</span></div>
+    <div class="nav-group" data-group="master" aria-expanded="true">Master Data <span class="arrow">▼</span></div>
     <div class="nav-group-items">
       <a class="nav-link" data-page="master-kendaraan" href="#"><span class="ico">🚗</span> Kendaraan & VIN <span class="count">32</span></a>
       <a class="nav-link" data-page="master-pelanggan" href="#"><span class="ico">👥</span> Pelanggan <span class="count">7</span></a>
@@ -30,14 +30,14 @@
       <a class="nav-link" data-page="master-user" href="#"><span class="ico">🔐</span> User & Hak Akses <span class="count">6</span></a>
     </div>
 
-    <div class="nav-group" data-group="crm">CRM <span class="arrow">▼</span></div>
+    <div class="nav-group" data-group="crm" aria-expanded="true">CRM <span class="arrow">▼</span></div>
     <div class="nav-group-items">
       <a class="nav-link" data-page="crm" href="#"><span class="ico">💎</span> 360° & Loyalty</a>
       <a class="nav-link" data-page="crm-booking" href="#"><span class="ico">📅</span> Booking & Antrian <span class="count">4</span></a>
       <a class="nav-link" data-page="crm-komplain" href="#"><span class="ico">🛎️</span> Komplain & CSAT <span class="count">2</span></a>
     </div>
 
-    <div class="nav-group" data-group="erp">Operasional (ERP) <span class="arrow">▼</span></div>
+    <div class="nav-group" data-group="erp" aria-expanded="true">Operasional (ERP) <span class="arrow">▼</span></div>
     <div class="nav-group-items">
       <a class="nav-link" data-page="erp-wo" href="#"><span class="ico">📋</span> Work Order / SPK <span class="count">5</span></a>
       <a class="nav-link" data-page="erp-estimasi" href="#"><span class="ico">🧾</span> Estimasi & Quotation</a>
@@ -47,7 +47,7 @@
       <a class="nav-link" data-page="laporan" href="#"><span class="ico">🛠️</span> Laporan Perbaikan <span class="count">8</span></a>
     </div>
 
-    <div class="nav-group" data-group="inventory">Inventory <span class="arrow">▼</span></div>
+    <div class="nav-group" data-group="inventory" aria-expanded="true">Inventory <span class="arrow">▼</span></div>
     <div class="nav-group-items">
       <a class="nav-link" data-page="inv-stok" href="#"><span class="ico">📦</span> Stok Real-time</a>
       <a class="nav-link" data-page="inv-po" href="#"><span class="ico">🛒</span> Pembelian / PO <span class="count">4</span></a>
@@ -55,7 +55,7 @@
       <a class="nav-link" data-page="inv-opname" href="#"><span class="ico">📝</span> Opname & Adjustment</a>
     </div>
 
-    <div class="nav-group" data-group="hrd">HRD & Payroll <span class="arrow">▼</span></div>
+    <div class="nav-group" data-group="hrd" aria-expanded="true">HRD & Payroll <span class="arrow">▼</span></div>
     <div class="nav-group-items">
       <a class="nav-link" data-page="hrd-karyawan" href="#"><span class="ico">👷</span> Karyawan <span class="count">7</span></a>
       <a class="nav-link" data-page="hrd-absensi" href="#"><span class="ico">⏰</span> Absensi & Cuti</a>
@@ -63,7 +63,7 @@
       <a class="nav-link" data-page="hrd-kpi" href="#"><span class="ico">⭐</span> KPI & Penilaian</a>
     </div>
 
-    <div class="nav-group" data-group="accounting">Keuangan & Accounting <span class="arrow">▼</span></div>
+    <div class="nav-group" data-group="accounting" aria-expanded="true">Keuangan & Accounting <span class="arrow">▼</span></div>
     <div class="nav-group-items">
       <a class="nav-link" data-page="acc-coa" href="#"><span class="ico">📚</span> COA & Saldo</a>
       <a class="nav-link" data-page="acc-jurnal" href="#"><span class="ico">📒</span> Jurnal & Buku Besar <span class="count">5</span></a>
@@ -72,7 +72,7 @@
       <a class="nav-link" data-page="acc-pajak" href="#"><span class="ico">🧮</span> Pajak (PPN/PPh)</a>
     </div>
 
-    <div class="nav-group" data-group="laporan">Laporan Enterprise <span class="arrow">▼</span></div>
+    <div class="nav-group" data-group="laporan" aria-expanded="true">Laporan Enterprise <span class="arrow">▼</span></div>
     <div class="nav-group-items">
       <a class="nav-link" data-page="laporan-eksekutif" href="#"><span class="ico">📈</span> Eksekutif & Keuangan</a>
       <a class="nav-link" data-page="laporan-operasional" href="#"><span class="ico">📊</span> Operasional & Inventory</a>
@@ -80,7 +80,7 @@
       <a class="nav-link" data-page="analitik" href="#"><span class="ico">📉</span> Analitik Legacy</a>
     </div>
 
-    <div class="nav-group" data-group="billing">Billing <span class="arrow">▼</span></div>
+    <div class="nav-group" data-group="billing" aria-expanded="true">Billing <span class="arrow">▼</span></div>
     <div class="nav-group-items">
       <a class="nav-link" data-page="billing" href="#"><span class="ico">💎</span> Billing Pro</a>
       <a class="nav-link" href="ecu-reader.html" target="_blank" style="background:#0284c7;color:#fff"><span class="ico">🔌</span> ECU Reader ↗</a>
