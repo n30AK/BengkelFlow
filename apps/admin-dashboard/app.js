@@ -62,7 +62,7 @@ const App = (function(){
     const t=titles[pageId]||titles.executive;
     $('pageTitle').innerHTML=t[0];
     $('pageSub').textContent=t[1];
-    render(pageId);
+    render(pageId); setTimeout(applyRBAC, 80);
     $('main').scrollTop=0;
     window.scrollTo(0,0);
   }
@@ -229,7 +229,7 @@ const App = (function(){
     }
     $('vehicleTableBody').innerHTML=list.map(v=>{
       const gi=grupInfo(v.tipe);
-      return `<tr class="tr-hover"><td><div class="td-strong">${esc(v.nama)}</div><div class="td-sub">${esc(v.nopol)} · ${v.tahun} · ${Number(v.km).toLocaleString('id-ID')} km</div></td><td><div class="td-strong" style="font-size:.8rem">${esc(tipeLabel(v.tipe))}</div><div class="td-sub">${gi.icon} ${esc(grupLabel(gi.grup))}</div></td><td class="td-mono" title="${esc(v.vin)}">${esc(vinMask(v.vin))}</td><td>${Number(v.km).toLocaleString('id-ID')}</td><td style="font-size:.80rem">${pelangganOf(v.id)}</td><td>${vehicleBadge(v.status)}</td><td><div style="display:flex;gap:6px"><button class="btn xs outline" onclick="App.showVehicle('${v.id}')">Detail</button><button class="btn xs amber" data-scan2="${esc(v.id)}">🔍 Tracer</button></div></td></tr>`;
+      const isAud = getRole().role==='Auditor'; const vinDisp = isAud ? esc(vinMask(v.vin)) : esc(v.vin); const vinTitle = isAud ? 'VIN masked untuk Auditor (RLS)' : esc(v.vin); return `<tr class="tr-hover"><td><div class="td-strong">${esc(v.nama)}</div><div class="td-sub">${esc(v.nopol)} · ${v.tahun} · ${Number(v.km).toLocaleString('id-ID')} km</div></td><td><div class="td-strong" style="font-size:.8rem">${esc(tipeLabel(v.tipe))}</div><div class="td-sub">${gi.icon} ${esc(grupLabel(gi.grup))}</div></td><td class="td-mono" title="${vinTitle}">${vinDisp}</td><td>${Number(v.km).toLocaleString('id-ID')}</td><td style="font-size:.80rem">${pelangganOf(v.id)}</td><td>${vehicleBadge(v.status)}</td><td><div style="display:flex;gap:6px"><button class="btn xs outline" onclick="App.showVehicle('${v.id}')">Detail</button><button class="btn xs amber" data-scan2="${esc(v.id)}">🔍 Tracer</button></div></td></tr>`;
     }).join('')||'<tr><td colspan="7"><div class="empty"><div class="ico">🔍</div>Tidak ada kendaraan di filter ini.</div></td></tr>';
     document.querySelectorAll('[data-scan2]').forEach(b=> b.addEventListener('click', ()=> triggerAutoDetect(getStore(), b.dataset.scan2)));
   }
@@ -931,9 +931,137 @@ const App = (function(){
     $('modal').classList.add('open'); $('mSave').addEventListener('click', ()=> saveRepair(store));
   }
   function saveRepair(store){ const vId=$('mVehicle').value; const mId=$('mMechanic').value; const comp=$('mComponent').value.trim(); const scen=$('mScenario').value.trim()||'-'; const dtc=$('mDTC').value.split(',').map(s=>s.trim()).filter(Boolean); const note=$('mNote').value.trim(); if(!comp){ toast('Isi komponen dulu'); return; } const now=new Date(); const repair={ id:'r'+Date.now(), kendaraanId:vId, komponen:comp.toLowerCase(), skenario:scen, mekanikId:mId, status:'pending', dt:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}), tanggal:now.toISOString().slice(0,10), diagnostik:note||'(belum diisi)', dtc:dtc, biaya: 500000 }; store.repairs.push(repair); saveStore(store); closeModal(); toast('Laporan baru disimpan'); render('laporan'); }
-  function randomAutoDetect(){ const store=getStore(); const v=store.vehicles[Math.floor(Math.random()*store.vehicles.length)]; const res=simulateAutoDetect(v.tipe); showTraceAnimation(v,res); if(!res.sehat){ const first=res.details[0]; const now=new Date(); const rep={ id:'r'+Date.now(), kendaraanId:v.id, komponen:first.komponen, skenario:first.skenario, mekanikId:store.mechanics[1]?.id||store.mechanics[0].id, status:'pending', dt:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}), tanggal:now.toISOString().slice(0,10), diagnostik: res.details.map(d=>`${d.code}: ${d.diagnostik}`).join(' | ')+` | Live: RPM ${res.live.rpm}`, dtc:res.dtc, biaya: 750000 }; store.repairs.push(rep); saveStore(store); } try{ activate('executive'); }catch(_){} }
+  function randomAutoDetect(){ const store=getStore(); const v=store.vehicles[Math.floor(Math.random()*store.vehicles.length)]; const res=simulateAutoDetect(v.tipe); showTraceAnimation(v,res); if(!res.sehat){ const first=res.details[0]; const now=new Date(); const rep={ id:'r'+Date.now(), kendaraanId:v.id, komponen:first.komponen, skenario:first.skenario, mekanikId:store.mechanics[1]?.id||store.mechanics[0].id, status:'pending', dt:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}), tanggal:now.toISOString().slice(0,10), diagnostik: res.details.map(d=>`${d.code}: ${d.diagnostik}`).join(' | ')+` | Live: RPM ${res.live.rpm}`, dtc:res.dtc, biaya: 750000 }; store.repairs.push(rep); saveStore(store); } try{ activate('executive'); setTimeout(applyRBAC, 200); }catch(_){} }
+
+
+  // ---------- RBAC & Login ----------
+  const ROLE_PERMS = {
+    'Super Admin': { all:true, label:'👑 Super Admin' },
+    'Kepala Cabang': { master:false, crm:true, erp:true, inv:true, hrd:true, acc:'read', reports:true, billing:false, ecu:true },
+    'Finance': { master:false, crm:false, erp:'read', inv:'approve', hrd:true, acc:true, reports:true, billing:true, ecu:false },
+    'Kasir': { master:false, crm:true, erp:['billing','wo-read'], inv:'gr', hrd:false, acc:false, reports:false, billing:true, ecu:false },
+    'Mekanik': { master:false, crm:false, erp:true, inv:false, hrd:false, acc:false, reports:false, billing:false, ecu:true },
+    'Auditor': { readOnly:true, master:'read', crm:'read', erp:'read', inv:'read', hrd:'read', acc:'read', reports:'read', billing:'read', ecu:'read' }
+  };
+  function getRole(){ try{ const r=localStorage.getItem('bf_role'); return r? JSON.parse(r) : {role:'Super Admin', branch:'CB01'}; }catch(e){ return {role:'Super Admin', branch:'CB01'}; } }
+  function setRole(o){ try{ localStorage.setItem('bf_role', JSON.stringify(o)); }catch(e){} }
+  function isReadOnly(){ const r=getRole().role; return r==='Auditor'; }
+  function canWrite(pageId){
+    const role=getRole().role;
+    if(role==='Super Admin') return true;
+    if(role==='Auditor') return false;
+    if(role==='Mekanik') return ['erp-wo','ecu','armada','laporan'].includes(pageId);
+    if(role==='Kasir') return ['erp-wo','billing','inv-gr','crm-booking'].includes(pageId);
+    if(role==='Finance') return ['acc-coa','acc-jurnal','acc-apar','acc-aset','acc-pajak','inv-po','hrd-payroll','laporan-eksekutif'].includes(pageId);
+    return true;
+  }
+  function applyRBAC(){
+    const cur=getRole();
+    const badge=$('roleBadge'); if(badge) badge.textContent=`👤 ${cur.role} (${cur.branch})`;
+    // Mask VIN for Auditor
+    // Disable Add buttons for readOnly
+    const readOnly=isReadOnly();
+    document.querySelectorAll('button').forEach(b=>{
+      if(readOnly && (b.textContent.includes('Tambah')||b.textContent.includes('Buat')||b.textContent.includes('Closing')||b.textContent.includes('Approve'))){
+        b.disabled=true; b.title='Read-only (Auditor)'; b.style.opacity='.5';
+      } else { b.disabled=false; b.style.opacity='1'; }
+    });
+    // Hide nav per role for Mekanik/Kasir
+    const role=cur.role;
+    document.querySelectorAll('.nav-link[data-page]').forEach(a=>{
+      const page=a.dataset.page;
+      let hide=false;
+      if(role==='Mekanik' && !['executive','erp-wo','ecu','armada','laporan','mekanik'].includes(page)) hide=true;
+      if(role==='Kasir' && !['executive','master-pelanggan','master-sparepart','crm','crm-booking','erp-wo','inv-gr','billing'].includes(page)) hide=false; // Kasir still see but limited write
+      if(role==='Auditor') a.style.opacity='0.9';
+      a.style.display = hide ? 'none' : 'flex';
+    });
+  }
+  function openLogin(){ $('loginModal').classList.add('open'); }
+  function closeLogin(){ $('loginModal').classList.remove('open'); applyRBAC(); toast('Role: '+getRole().role+' ('+getRole().branch+')'); }
+  function login(role,branch){ setRole({role,branch}); const sel=$('branchSel'); if(sel) sel.value=branch; closeLogin(); render(getCurrentPage()); }
+  function logout(){ localStorage.removeItem('bf_role'); toast('Logout — kembali ke Super Admin'); setRole({role:'Super Admin', branch:'CB01'}); applyRBAC(); }
+  function getCurrentPage(){ const active=document.querySelector('.page.active'); return active? active.id.replace('page-','') : 'executive'; }
+
+  // ---------- Export PDF/Excel ----------
+  function exportPDF(kind){
+    try{
+      const {jsPDF} = window.jspdf || {};
+      if(!jsPDF){ toast('jsPDF belum load — pakai Export JSON'); return exportCSV(kind); }
+      const doc=new jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
+      doc.setFontSize(14); doc.text('BengkelFlow Enterprise — '+kind.toUpperCase()+' — 28 Dec 2026', 14, 14);
+      doc.setFontSize(8); doc.setTextColor(100);
+      doc.text('PT BengkelFlow Digital · CB01 Mojokerto · PPN 11% · PSAK · 32 armada · Dicetak '+new Date().toLocaleString('id-ID')+' oleh '+getRole().role, 14, 20);
+      let y=28; const line=(txt)=>{ doc.text(txt,14,y); y+=6; if(y>190){doc.addPage(); y=14;} };
+      // Add content per kind
+      if(kind==='labarugi'){
+        const keu=SEED_LAPORAN.keuangan;
+        doc.setFontSize(10); doc.setTextColor(0); line('LABA RUGI Des 2026 MTD');
+        doc.setFontSize(8); line('Pendapatan Jasa: '+rupiah(keu.pendapatanJasa)); line('Pendapatan Part: '+rupiah(keu.pendapatanPart)); line('Total: '+rupiah(keu.pendapatanJasa+keu.pendapatanPart));
+        line('HPP: ('+rupiah(keu.hpp)+')'); line('Laba Kotor: '+rupiah(keu.labaKotor)); line('Beban Gaji: ('+rupiah(keu.bebanGaji)+')'); line('Laba Bersih: '+rupiah(keu.labaBersih));
+      } else if(kind==='stok'){
+        doc.setFontSize(10); line('STOK REAL-TIME — 12 SKU — Nilai '+rupiah(SEED_SPAREPART.reduce((a,p)=>a+p.hpp*p.stok,0)));
+        SEED_SPAREPART.slice(0,12).forEach(p=> line(p.sku+' — '+p.nama.slice(0,40)+' — '+p.gudang+' — '+p.stok+'/'+p.min+' — '+rupiah(p.hpp)));
+      } else if(kind==='payroll'){
+        doc.setFontSize(10); line('PAYROLL Des 2026 — Draft');
+        SEED_PAYROLL.forEach(p=> line(p.periode+' — '+p.karyawan+' — Brutto '+rupiah(p.brutto)+' → Netto '+rupiah(p.netto)+' — '+p.status));
+      } else {
+        doc.setFontSize(8); line('Export '+kind+' — data JSON terlampir di Excel');
+      }
+      doc.save('BengkelFlow-'+kind+'-28Des2026.pdf');
+      toast('📄 PDF '+kind+' diunduh');
+    }catch(e){ toastErr('Export PDF gagal',e); exportCSV(kind); }
+  }
+  function exportExcel(kind){
+    try{
+      if(!window.XLSX){ toast('XLSX belum load — pakai JSON'); return exportCSV(kind); }
+      let data=[] , sheetName=kind;
+      if(kind==='stok') data=SEED_SPAREPART.map(p=>({SKU:p.sku, Nama:p.nama, Kategori:p.kategori, Gudang:p.gudang, Stok:p.stok, Min:p.min, HPP:p.hpp, Jual:p.jual}));
+      else if(kind==='pelanggan') data=SEED_PELANGGAN.map(c=>({Nama:c.nama, Tipe:c.tipe, NPWP:c.npwp, Telp:c.telp, Tier:c.tier, Piutang:c.piutang, Lifetime:c.lifetime}));
+      else if(kind==='wo') data=SEED_WO.map(w=>({ID:w.id, Nopol:w.nopol, Pelanggan:w.pelanggan, Layanan:w.layanan, Mekanik:w.mekanik, Status:w.status, Biaya:w.biaya}));
+      else if(kind==='payroll') data=SEED_PAYROLL.map(p=>({Periode:p.periode, Karyawan:p.karyawan, Brutto:p.brutto, Netto:p.netto, Status:p.status}));
+      else data=[{kind, note:'export generic', date:new Date().toISOString()}];
+      const ws=XLSX.utils.json_to_sheet(data); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0,31));
+      XLSX.writeFile(wb, 'BengkelFlow-'+kind+'-28Des2026.xlsx');
+      toast('📊 Excel '+kind+' diunduh');
+    }catch(e){ toastErr('Export Excel gagal',e); }
+  }
+  // Override exportCSV to offer choice
+  const _origExportCSV = exportCSV;
+  exportCSV = function(kind){
+    // Show choice: PDF / Excel / JSON
+    const choice = prompt('Export '+kind+' — pilih: 1=PDF, 2=Excel, 3=JSON (default 1)','1');
+    if(choice==='2') return exportExcel(kind);
+    if(choice==='3') return _origExportCSV(kind);
+    return exportPDF(kind);
+  };
+
+  // ---------- Supabase Sync Adapter ----------
+  function saveSupa(){ const u=$('supaUrl')?.value?.trim(), k=$('supaKey')?.value?.trim(); if(!u||!k){ toast('Isi URL & Key dulu'); return; } localStorage.setItem('bf_supabase_url', u); localStorage.setItem('bf_supabase_key', k); toast('✅ Supabase config disimpan (local)'); }
+  async function testSupa(){ const url=localStorage.getItem('bf_supabase_url')||$('supaUrl')?.value; const key=localStorage.getItem('bf_supabase_key')||$('supaKey')?.value; if(!url||!key){ toast('Set URL & Key dulu'); return; } toast('🔍 Test '+url.slice(0,28)+'...'); try{ const r=await fetch(url+'/rest/v1/pelanggan?select=*&limit=1', {headers:{apikey:key, Authorization:'Bearer '+key}}); const j=await r.json(); toast(r.ok?'✅ Supabase OK — '+JSON.stringify(j).slice(0,80):'⚠️ '+r.status+' '+JSON.stringify(j).slice(0,80)); }catch(e){ toast('❌ CORS/network — fallback local: '+e.message.slice(0,60)); } }
+  async function syncToSupabase(table, data){
+    const url=localStorage.getItem('bf_supabase_url') || window.SUPABASE_URL;
+    const key=localStorage.getItem('bf_supabase_key') || window.SUPABASE_ANON_KEY;
+    if(!url || !key){ console.log('Supabase not configured — local only', table); return {ok:false, reason:'no_config'}; }
+    try{
+      const r=await fetch(url+'/rest/v1/'+table, {method:'POST', headers:{apikey:key, Authorization:'Bearer '+key, 'Content-Type':'application/json', Prefer:'return=representation'}, body: JSON.stringify(data)});
+      const j=await r.json(); return {ok:r.ok, data:j};
+    }catch(e){ return {ok:false, error:e}; }
+  }
+  async function syncFromSupabase(table){
+    const url=localStorage.getItem('bf_supabase_url') || window.SUPABASE_URL;
+    const key=localStorage.getItem('bf_supabase_key') || window.SUPABASE_ANON_KEY;
+    if(!url || !key) return null;
+    try{ const r=await fetch(url+'/rest/v1/'+table+'?select=*', {headers:{apikey:key, Authorization:'Bearer '+key}}); return await r.json(); }catch(e){ return null; }
+  }
+  function openReceipt(){ window.open('assets/print/receipt-58mm.html','_blank'); }
+  function openLabel(){ window.open('assets/print/label-sparepart.html','_blank'); }
+
 
   function init(){
+    // Prefill Supabase URL from storage
+    setTimeout(()=>{ const u=localStorage.getItem('bf_supabase_url'), k=localStorage.getItem('bf_supabase_key'); const iu=$('supaUrl'), ik=$('supaKey'); if(iu&&u) iu.value=u; if(ik&&k) ik.value=k; }, 300);
+
     document.querySelectorAll('.nav-link[data-page]').forEach(n=> n.addEventListener('click', e=>{ e.preventDefault(); activate(n.dataset.page); }));
     // nav-group collapse
     document.querySelectorAll('.nav-group').forEach(g=>{
@@ -957,8 +1085,8 @@ const App = (function(){
     const btnReset=$('btnReset'); if(btnReset) btnReset.addEventListener('click', ()=>{ if(confirm('Reset ke seed 32 kendaraan (16 tipe)?')){ localStorage.removeItem(STORAGE_KEY); armadaGrupFilter='all'; armadaTipeFilter='all'; render('executive'); toast('Data direset 32 kendaraan'); }});
     const sel=$('branchSel'); if(sel) sel.addEventListener('change', ()=> toast('Cabang aktif: '+sel.value+' — filter diterapkan (demo: semua data tetap tampil)'));
     // legacy search listeners delegated inside renderers
-    activate('executive');
+    activate('executive'); setTimeout(applyRBAC, 200);
   }
-  return { activate, closeModal, showVehicle, showPelanggan, toast, checkoutPro, downloadInvoice, exportCSV, init };
+  return { activate, closeModal, showVehicle, showPelanggan, toast, checkoutPro, downloadInvoice, exportCSV, exportPDF, exportExcel, openLogin, closeLogin, login, logout, saveSupa, testSupa, syncToSupabase, syncFromSupabase, openReceipt, openLabel, init };
 })();
 document.addEventListener('DOMContentLoaded', ()=> App.init());

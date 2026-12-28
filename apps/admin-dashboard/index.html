@@ -110,7 +110,7 @@
         </select>
         <span class="badge-mode"><span class="dot"></span> ERP LIVE · 28 Dec 2026</span>
         <div class="top-icon" title="Notifikasi" onclick="App.toast('🔔 3 notifikasi: PO JPN menunggu approve, Stok harness 0, Payroll Dec draft')">🔔</div>
-        <div class="top-icon" title="User: Super Admin" onclick="App.activate('master-user')">👤</div>
+        <div style="display:flex;align-items:center;gap:6px"><span id="roleBadge" style="font-size:.70rem;background:#0c4a6e;color:#38bdf8;border:1px solid #0284c7;padding:4px 10px;border-radius:999px;font-weight:800">👤 Super Admin (CB01)</span><div class="top-icon" title="Ganti Role / Login" onclick="App.openLogin()">👤</div></div>
         <button class="btn amber sm" id="btnAutoDetect" type="button">🔍 Scan ELM327</button>
       </div>
     </div>
@@ -119,6 +119,15 @@
     <section id="page-executive" class="page active">
       <div class="kpi-grid" id="execKpi"></div>
       <div class="panel" id="execAlert" style="border-left:4px solid #f59e0b"></div>
+      <div class="panel" style="border:1px dashed #38bdf8;background:var(--navy-900)">
+        <div class="panel-head"><div class="panel-title"><span class="ico">🔗</span> Supabase Sync (RLS per-bengkel) — Config</div><span class="panel-note">Set URL & Anon Key lokal (localStorage) — sync ke tabel enterprise</span></div>
+        <div style="display:grid;grid-template-columns:1.2fr .8fr auto;gap:8px;align-items:end">
+          <div class="field" style="margin:0"><label>Supabase URL</label><input type="text" id="supaUrl" placeholder="https://xxx.supabase.co"></div>
+          <div class="field" style="margin:0"><label>Anon Key</label><input type="text" id="supaKey" placeholder="eyJ..."></div>
+          <div style="display:flex;gap:8px"><button class="btn sm green" onclick="App.saveSupa()">💾 Simpan</button><button class="btn sm outline" onclick="App.testSupa()">🔍 Test</button></div>
+        </div>
+        <div style="margin-top:8px;font-size:.72rem;color:var(--muted)">Migration <code>0010_enterprise_sync.sql</code> sudah di <code>supabase/migrations/</code> — jalankan di Dashboard SQL Editor jika project aktif. Offline → pakai localStorage, online → REST <code>/rest/v1/pelanggan,work_orders,inventory_stok</code> + RLS <code>per_bengkel_*</code> + VIN mask view.</div>
+      </div>
       <div style="display:grid;grid-template-columns:1.55fr .9fr;gap:14px;margin-bottom:16px">
         <div class="panel" style="margin:0">
           <div class="panel-head"><div class="panel-title"><span class="ico">💰</span> Revenue vs Target (Des 2026)</div><span class="panel-note">Bulan berjalan 28/31 hari</span></div>
@@ -223,6 +232,11 @@
       <div class="kpi-grid" id="woKpi"></div>
       <div class="panel"><div class="panel-head"><div><div class="panel-title"><span class="ico">📋</span> Work Order / SPK — 5 WO (Surat Perintah Kerja)</div><div class="panel-note">Progress, bayar (Belum/DP/Lunas), cabang, estimasi selesai. Klik ID untuk detail job + part & jasa.</div></div><div class="filters"><input type="search" id="woSearch" placeholder="Cari WO, nopol, pelanggan..."><select id="woStatus"><option value="all">Semua status</option><option value="Dikerjakan">Dikerjakan</option><option value="Menunggu Part">Menunggu Part</option><option value="QC">QC</option><option value="Selesai">Selesai</option></select><button class="btn green sm" onclick="App.toast('➕ WO baru — dari Booking/Estimasi, auto-assign mekanik')">➕ WO Baru</button></div></div><div class="table-wrap"><table class="data"><thead><tr><th>WO ID</th><th>Kendaraan / Pelanggan</th><th>Layanan</th><th>Mekanik</th><th>Progress</th><th>Masuk → Estimasi</th><th>Biaya</th><th>Bayar</th><th>Status</th></tr></thead><tbody id="woTable"></tbody></table></div></div>
       <div class="kanban" id="woKanban"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn sm outline" onclick="App.openReceipt()">🖨️ Cetak Struk 58mm (WO-001 Demo)</button>
+        <button class="btn sm outline" onclick="App.openLabel()">🏷️ Cetak Label Sparepart 50×30</button>
+        <button class="btn sm green" onclick="App.syncToSupabase('work_orders', SEED_WO[0]).then(r=>App.toast(r.ok?'✅ Sync WO ke Supabase':'⚠️ Offline — local only'))">🔄 Sync WO ke Supabase</button>
+      </div>
     </section>
 
     <!-- ERP ESTIMASI -->
@@ -269,7 +283,7 @@
     <section id="page-inv-stok" class="page">
       <div class="kpi-grid" id="invKpi"></div>
       <div class="panel"><div class="panel-head"><div><div class="panel-title"><span class="ico">📦</span> Stok Real-time per Gudang — FIFO & Kartu Stok</div><div class="panel-note">7 gudang (CB01 4, CB02 2, CB03 1). Klik SKU untuk kartu stok movement.</div></div><div class="filters"><input type="search" id="stokSearch" placeholder="Cari SKU/nama..."><select id="stokGudang"><option value="all">Semua gudang</option><option value="Gudang Oli">Gudang Oli</option><option value="Gudang HV (AC)">Gudang HV</option><option value="Rak B1">Rak B1</option><option value="Gudang Ban">Gudang Ban</option></select><button class="btn outline sm" onclick="App.exportCSV('stok')">⬇ Kartu Stok CSV</button></div></div><div class="table-wrap"><table class="data"><thead><tr><th>SKU</th><th>Nama</th><th>Gudang</th><th>Stok</th><th>Min</th><th>Status</th><th>HPP</th><th>Nilai Stok</th><th>Supplier</th></tr></thead><tbody id="stokTable"></tbody></table></div></div>
-      <div class="panel"><div class="panel-title"><span class="ico">📉</span> Fast vs Slow Moving (30 hari)</div><div id="invFastSlow"></div></div>
+      <div class="panel"><div class="panel-title"><span class="ico">📉</span> Fast vs Slow Moving (30 hari)</div><div id="invFastSlow"></div><div style="margin-top:10px;display:flex;gap:8px"><button class="btn sm outline" onclick="App.openLabel()">🏷️ Cetak Label</button><button class="btn sm outline" onclick="App.exportExcel('stok')">📊 Excel Stok</button><button class="btn sm outline" onclick="App.exportPDF('stok')">📄 PDF Stok</button></div></div>
     </section>
 
     <section id="page-inv-po" class="page">
@@ -342,7 +356,7 @@
     <section id="page-laporan-eksekutif" class="page">
       <div class="kpi-grid" id="lapEksekutifKpi"></div>
       <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:12px">
-        <div class="panel" style="margin:0"><div class="panel-head"><div class="panel-title"><span class="ico">💹</span> Laba Rugi (Des 2026 — MTD 28 hari)</div><button class="btn xs outline" onclick="App.exportCSV('labarugi')">⬇ PDF</button></div><div id="lapLabaRugi"></div></div>
+        <div class="panel" style="margin:0"><div class="panel-head"><div class="panel-title"><span class="ico">💹</span> Laba Rugi (Des 2026 — MTD 28 hari)</div><button class="btn xs outline" onclick="App.exportPDF('labarugi')">⬇ PDF</button></div><div id="lapLabaRugi"></div></div>
         <div class="panel" style="margin:0"><div class="panel-head"><div class="panel-title"><span class="ico">⚖️</span> Neraca (Per 28 Des 2026)</div></div><div id="lapNeraca"></div></div>
       </div>
       <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">💸</span> Arus Kas (Cash Flow) — Metode Tidak Langsung</div></div><div id="lapArusKas"></div></div>
@@ -350,7 +364,7 @@
     </section>
 
     <section id="page-laporan-operasional" class="page">
-      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🔧</span> Laporan Operasional — WO & Mekanik</div><button class="btn xs outline" onclick="App.exportCSV('operasional')">⬇ Excel</button></div><div id="lapOperasional"></div></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🔧</span> Laporan Operasional — WO & Mekanik</div><div style="display:flex;gap:6px"><button class="btn xs outline" onclick="App.exportExcel('wo')">📊 Excel</button><button class="btn xs outline" onclick="App.exportPDF('wo')">📄 PDF</button></div></div><div id="lapOperasional"></div></div>
       <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">📦</span> Laporan Inventory — Nilai Persediaan & Movement</div></div><div id="lapInventory"></div></div>
       <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">👷</span> Laporan HRD — Absensi & Payroll Summary</div></div><div id="lapHrd"></div></div>
     </section>
@@ -383,12 +397,34 @@
 </div>
 
 <div class="modal-backdrop" id="modal"><div class="modal" role="dialog" aria-modal="true"><button class="modal-close" onclick="App.closeModal()">✕</button><div id="modalBody"></div></div></div>
+
+<!-- RBAC Login Modal -->
+<div class="modal-backdrop" id="loginModal">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:480px">
+    <button class="modal-close" onclick="App.closeLogin()">✕</button>
+    <h3 style="margin-bottom:4px">🔐 Login — Pilih Role (RBAC Demo)</h3>
+    <div class="sub">Tanpa backend, role disimpan di localStorage. Auditor read-only, Kasir terbatas, Mekanik hanya WO/ECU.</div>
+    <div style="display:grid;gap:8px;margin-top:12px">
+      <button class="btn" style="justify-content:space-between" onclick="App.login('Super Admin','CB01')"><span>👑 Super Admin — Full Access</span><span style="opacity:.7">CB01</span></button>
+      <button class="btn outline" style="justify-content:space-between" onclick="App.login('Kepala Cabang','CB02')"><span>🏢 Kepala Cabang — Cabang only</span><span style="opacity:.7">CB02</span></button>
+      <button class="btn outline" style="justify-content:space-between" onclick="App.login('Finance','CB01')"><span>💰 Finance — Accounting & PO Approve</span><span style="opacity:.7">CB01</span></button>
+      <button class="btn outline" style="justify-content:space-between" onclick="App.login('Kasir','CB01')"><span>🧾 Kasir — Billing & WO Kasir</span><span style="opacity:.7">CB01</span></button>
+      <button class="btn outline" style="justify-content:space-between" onclick="App.login('Mekanik','CB01')"><span>🔧 Mekanik — WO & ECU only</span><span style="opacity:.7">CB01</span></button>
+      <button class="btn outline" style="justify-content:space-between" onclick="App.login('Auditor','CB01')"><span>👁️ Auditor — Read-Only + VIN Mask</span><span style="opacity:.7">CB01</span></button>
+    </div>
+    <div style="margin-top:12px;padding:10px;background:var(--navy-900);border:1px dashed var(--line-strong);border-radius:10px;font-size:.74rem;color:var(--muted)">RLS per-bengkel di Supabase: <code>per_bengkel_*</code> — VIN mask untuk Auditor via <code>v_kendaraan_masked</code></div>
+    <div class="modal-actions" style="margin-top:12px"><button class="btn ghost" onclick="App.logout()">Logout & Clear</button><button class="btn green" onclick="App.closeLogin()">Masuk</button></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <div style="text-align:center;padding:18px;color:#64748b;font-size:.70rem;border-top:1px solid #1e293b;margin-top:8px">
   BengkelFlow Enterprise v2.0 · ERP · CRM · HRD & Payroll · Accounting (PSAK) · Inventory (FIFO) · 32 armada · 16 tipe · 3 cabang · 7 gudang · <a href="../packages/core/system-flow/index.html" style="color:#38bdf8">simulasi sistem</a> · <a href="https://github.com/n30AK/BengkelFlow/releases/download/v1.0-commercial/BengkelFlow-v1.0-commercial-debug.apk" style="color:#22c55e">APK Debug 5.6MB</a>
 </div>
 <script src="https://browser.sentry-cdn.com/8.24.0/bundle.min.js" crossorigin="anonymous"></script>
 <script>window.SENTRY_DSN = window.SENTRY_DSN || ""; window.SENTRY_DSN && Sentry.init({dsn: window.SENTRY_DSN, tracesSampleRate: 0.1});</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

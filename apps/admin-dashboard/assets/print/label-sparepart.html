@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Label Sparepart 50x30mm</title><style>
+body{font-family:Arial,sans-serif;width:50mm;margin:0 auto;padding:4px}
+.label{width:50mm;height:30mm;border:1px solid #000;padding:4px;margin:4px 0;page-break-inside:avoid;display:flex;gap:4px;align-items:center}
+.info{flex:1}.sku{font-size:7px;font-weight:800}.name{font-size:6px;line-height:1.2}.price{font-size:7px;font-weight:800;color:#b45309}
+@media print{body{margin:0} .no-print{display:none}}
+</style></head><body>
+<div class="label"><div class="info"><div class="sku">SP-EL-001</div><div class="name">Aki GS Astra 12V 60Ah NS60 — Rak B1</div><div class="price">Rp1.350.000</div><div style="font-size:5px;color:#64748b">HPP 985K · FIFO · Supplier s4</div></div><svg id="bc1"></svg></div>
+<div class="label"><div class="info"><div class="sku">SP-LP-001</div><div class="name">Headlamp Assy Alphard LED AFS LH — Rak C1</div><div class="price">Rp9.850.000</div><div style="font-size:5px;color:#64748b">Indent JPN · HPP 7.85jt</div></div><svg id="bc2"></svg></div>
+<div class="no-print center"><button onclick="window.print()" style="padding:8px 16px;background:#000;color:#fff;border:none;border-radius:6px">🖨️ Cetak Label</button></div>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script>try{JsBarcode("#bc1","SP-EL-001",{format:"CODE128",width:1,height:28,displayValue:false});JsBarcode("#bc2","SP-LP-001",{format:"CODE128",width:1,height:28,displayValue:false});}catch(e){}</script>
+</body></html>
