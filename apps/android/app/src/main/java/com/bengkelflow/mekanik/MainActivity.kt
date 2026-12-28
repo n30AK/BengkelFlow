@@ -283,6 +283,13 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    private fun openEnterprise() {
+        val intent = Intent(this, BaganWebViewActivity::class.java)
+        intent.putExtra("url", "https://n30ak.github.io/BengkelFlow/apps/admin-dashboard/index.html")
+        intent.putExtra("title", "Enterprise Dashboard")
+        startActivity(intent)
+    }
+
     private fun appendOutput(text: String) {
         runOnUiThread {
             tvOutput.text = (tvOutput.text?.toString() ?: "") + text
