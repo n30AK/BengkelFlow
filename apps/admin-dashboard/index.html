@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BengkelFlow — Admin Dashboard</title>
+<title>BengkelFlow — Enterprise Management & Diagnostic Console</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,28 +11,33 @@
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-ico">🔧</div>
-      <div class="brand-name">BengkelFlow<small>Admin Console</small></div>
+      <div class="brand-name">BengkelFlow<small>Enterprise ERP · UDS</small></div>
     </div>
     <nav id="nav">
-      <a class="nav-link active" data-page="overview" href="#"><span class="ico">📊</span> Overview</a>
-      <a class="nav-link" data-page="armada" href="#"><span class="ico">🚗</span> Armada</a>
-      <a class="nav-link" href="ecu-reader.html" target="_blank" style="background:#0284c7;color:#fff">🔌 ECU Reader</a>
-      <a class="nav-link" data-page="laporan" href="#"><span class="ico">🛠️</span> Laporan</a>
-      <a class="nav-link" data-page="mekanik" href="#"><span class="ico">👷</span> Mekanik</a>
-      <a class="nav-link" data-page="billing" onclick="App.activate('billing')">💳 Billing</a>
-      <a class="nav-link" data-page="analitik" href="#"><span class="ico">📈</span> Analitik</a>
-      <div class="nav-section">🏢 ENTERPRISE</div>
-      <a class="nav-link" data-page="erp" href="#"><span class="ico">🏭</span> ERP</a>
-      <a class="nav-link" data-page="crm" href="#"><span class="ico">🤝</span> CRM</a>
-      <a class="nav-link" data-page="hrd" href="#"><span class="ico">👥</span> HRD & Payroll</a>
-      <a class="nav-link" data-page="accounting" href="#"><span class="ico">📒</span> Accounting</a>
-      <a class="nav-link" data-page="inventory" href="#"><span class="ico">📦</span> Inventory</a>
-      <a class="nav-link" data-page="master" href="#"><span class="ico">📚</span> Master Data</a>
-      <a class="nav-link" data-page="reports" href="#"><span class="ico">📑</span> Laporan</a>
+      <div class="nav-group">Operasional & Diagnostik</div>
+      <a class="nav-link active" data-page="overview" href="#overview"><span class="ico">📊</span> Overview</a>
+      <a class="nav-link" data-page="armada" href="#armada"><span class="ico">🚗</span> Armada (32)</a>
+      <a class="nav-link" data-page="laporan" href="#laporan"><span class="ico">🛠️</span> Perbaikan & DTC</a>
+      <a class="nav-link" data-page="mekanik" href="#mekanik"><span class="ico">👷</span> Mekanik</a>
+      <a class="nav-link" href="ecu-reader.html" target="_blank" style="background:#0284c7;color:#fff"><span class="ico">🔌</span> ECU Reader</a>
+      <a class="nav-link" href="uds-console.html" target="_blank"><span class="ico">🧪</span> UDS Console</a>
+
+      <div class="nav-group">Enterprise System</div>
+      <a class="nav-link" data-page="erp" href="#erp"><span class="ico">🏭</span> ERP & Work Order</a>
+      <a class="nav-link" data-page="crm" href="#crm"><span class="ico">🤝</span> CRM & Fleet</a>
+      <a class="nav-link" data-page="hrd" href="#hrd"><span class="ico">👥</span> HRD & Payroll</a>
+      <a class="nav-link" data-page="accounting" href="#accounting"><span class="ico">💰</span> Accounting & PSAK</a>
+      <a class="nav-link" data-page="inventory" href="#inventory"><span class="ico">📦</span> Inventory & Gudang</a>
+      <a class="nav-link" data-page="master" href="#master"><span class="ico">🗂️</span> Master Data</a>
+      <a class="nav-link" data-page="reports" href="#reports"><span class="ico">📑</span> Laporan Enterprise</a>
+
+      <div class="nav-group">Analitik & Lisensi</div>
+      <a class="nav-link" data-page="analitik" href="#analitik"><span class="ico">📈</span> Analitik Armada</a>
+      <a class="nav-link" data-page="billing" href="#billing"><span class="ico">💳</span> Billing Pro</a>
     </nav>
     <div class="sidebar-foot">
-      Enterprise Management System<br>
-      BengkelFlow · v2.0 (ERP · CRM · HRD · Accounting · Inventory · Master · Reports)
+      Enterprise System Management<br>
+      BengkelFlow · v2.0 (32 armada · 16 tipe · 7 modul EMS)
     </div>
   </aside>
 
@@ -40,19 +45,19 @@
     <div class="topbar">
       <div>
         <h1 class="page-title" id="pageTitle">Dashboard</h1>
-        <div class="page-sub" id="pageSub">Ringkasan enterprise sistem BengkelFlow</div>
+        <div class="page-sub" id="pageSub">Enterprise Management System & Diagnostik BengkelFlow (32 armada · 16 tipe)</div>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="badge-mode"><span class="dot"></span> DEMO — 24 kendaraan</span>
+        <span class="badge-mode"><span class="dot"></span> ENTERPRISE — 32 unit · 16 tipe</span>
         <button class="btn amber sm" id="btnAutoDetect" type="button">🔍 Scan Otomatis</button>
-        <button class="btn outline sm" id="btnReset" type="button">↺ Reset</button>
+        <button class="btn outline sm" id="btnReset" type="button">↺ Reset Data</button>
       </div>
     </div>
 
     <!-- OVERVIEW -->
     <section id="page-overview" class="page active">
+      <div id="emsOverviewStrip"></div>
       <div class="kpi-grid" id="kpiCards"></div>
-      <!-- Grup summary -->
       <div class="kpi-grid" id="grupCards" style="margin-bottom:18px"></div>
       <div class="panel" id="autoPanel" style="display:none">
         <div class="panel-head"><div class="panel-title"><span class="ico">🔍</span> Hasil Scan Otomatis (ELM327)</div><button class="btn sm outline" id="btnCloseAuto">Tutup</button></div>
@@ -92,7 +97,7 @@
       </div>
     </section>
 
-    <!-- LAPORAN -->
+    <!-- LAPORAN PERBAIKAN -->
     <section id="page-laporan" class="page">
       <div class="panel-head" style="margin-bottom:12px">
         <div>
@@ -127,34 +132,58 @@
       <div class="mech-grid" id="mechGrid"></div>
     </section>
 
-    <!-- ANALITIK -->
+    <!-- ENTERPRISE MODULES -->
+    <section id="page-erp" class="page"></section>
+    <section id="page-crm" class="page"></section>
+    <section id="page-hrd" class="page"></section>
+    <section id="page-accounting" class="page"></section>
+    <section id="page-inventory" class="page"></section>
+    <section id="page-master" class="page"></section>
+    <section id="page-reports" class="page"></section>
+
+    <!-- BILLING -->
     <section id="page-billing" class="page">
-<div class="card"><h2>💳 Billing Pro</h2><p style="color:var(--muted)">Free 5 kendaraan · Pro 32 kendaraan 16 tipe · 199k/bln <span style="font-size:11px;border:1px solid #334155;padding:2px 6px;border-radius:999px">Midtrans Snap live</span></p>
-<div class="grid" style="grid-template-columns:1fr 1fr">
-<div class="kpi" style="padding:16px;border:1px solid #334155"><h3>Free Trial</h3><div style="font-size:2rem;font-weight:800">Rp0</div><div>5 kendaraan · 20 UDS/hari</div><div style="font-size:11px;opacity:.7;margin:6px 0">Cocok untuk bengkel kecil. Trial 14 hari, tanpa kartu.</div><button class="sec" onclick="App.toast('Free aktif — tambah max 5 kendaraan')">Mulai Free</button><div style="font-size:11px;opacity:.6;margin-top:8px">Quota: <span id="freeQuota">-</span></div></div>
-<div class="kpi" style="padding:16px;border:2px solid #22c55e;background:linear-gradient(135deg,#052e16,#020617)"><h3>Pro ⭐ <span style="font-size:11px;background:#22c55e;color:#000;padding:2px 6px;border-radius:999px">Paling populer</span></h3><div style="font-size:2rem;font-weight:800">Rp199k<span style="font-size:1rem">/bln</span></div><div>32 kendaraan · unlimited UDS · PITR 30 hari · invoice PPN 11%</div>
-<div style="margin:12px 0;display:grid;gap:8px">
-<button id="btnCheckoutPro" onclick="App.checkoutPro()">💳 Bayar Pro via Midtrans</button>
-<button class="sec" onclick="window.open('../../docs/TERMS_PRIVACY_DISCLAIMER.md','_blank')">Lihat Terms</button>
-<button class="sec" onclick="App.downloadInvoice()">📄 Download Invoice PPN Sample</button>
-</div>
-<div style="font-size:11px;opacity:.7">Order: <span id="orderId">-</span> · Status: <span id="billingStatus" class="badge">-</span></div>
-<div style="font-size:11px;opacity:.6;margin-top:6px">Quota: <span id="billingQuota">loading…</span></div>
-</div>
-</div>
-<div style="margin-top:12px;padding:10px;background:#020617;border:1px solid #1e293b;border-radius:10px;font-size:12px">
-<div style="font-weight:700;margin-bottom:6px">🔗 Uptime & Sentry</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<span class="badge" style="border-color:#22c55e;color:#22c55e">Pages: n30ak.github.io/BengkelFlow ✓</span>
-<span class="badge" id="sentryBadge" style="border-color:#334155">Sentry: not configured</span>
-<span class="badge" id="uptimeBadge" style="border-color:#38bdf8;color:#38bdf8">Uptime: 15m cron</span>
-</div>
-<div style="opacity:.6;margin-top:6px">Set <code>window.SENTRY_DSN</code> & <code>SUPABASE_ANON_KEY</code> di <code>.env.example</code>. Monitor di <a href="https://github.com/n30AK/BengkelFlow/actions/workflows/uptime.yml" target="_blank">Actions → Uptime</a></div>
-</div>
-</div>
-</section><section id="page-analitik" class="page">
       <div class="panel">
-        <div class="panel-head"><div class="panel-title"><span class="ico">🏷️</span> Armada per Tipe (12 tipe)</div></div>
+        <h2>💳 Billing Pro</h2>
+        <p style="color:var(--muted);margin:6px 0 16px">Free 5 kendaraan · Pro 32 kendaraan 16 tipe + Full Enterprise ERP · Rp199k/bln <span style="font-size:11px;border:1px solid #334155;padding:2px 8px;border-radius:999px">Midtrans Snap live</span></p>
+        <div class="split-2">
+          <div class="kpi" style="padding:18px;border:1px solid #334155">
+            <h3>Free Trial</h3>
+            <div style="font-size:2rem;font-weight:800;margin:8px 0">Rp0</div>
+            <div>5 kendaraan · 20 UDS/hari</div>
+            <div style="font-size:12px;opacity:.7;margin:8px 0">Cocok untuk bengkel kecil. Trial 14 hari, tanpa kartu.</div>
+            <button class="btn outline sm" type="button" onclick="App.toast('Free aktif — tambah max 5 kendaraan')">Mulai Free</button>
+            <div style="font-size:11px;opacity:.6;margin-top:8px">Quota: <span id="freeQuota">-</span></div>
+          </div>
+          <div class="kpi" style="padding:18px;border:2px solid #22c55e;background:linear-gradient(135deg,#052e16,#020617)">
+            <h3>Pro Enterprise ⭐ <span style="font-size:11px;background:#22c55e;color:#000;padding:2px 8px;border-radius:999px">Paling populer</span></h3>
+            <div style="font-size:2rem;font-weight:800;margin:8px 0">Rp199k<span style="font-size:1rem">/bln</span></div>
+            <div>32 kendaraan · unlimited UDS · Full ERP/CRM/HRD/Accounting · PITR 30 hari · invoice PPN 11%</div>
+            <div style="margin:12px 0;display:grid;gap:8px">
+              <button class="btn green" id="btnCheckoutPro" type="button" onclick="App.checkoutPro()">💳 Bayar Pro via Midtrans</button>
+              <button class="btn outline sm" type="button" onclick="window.open('../../docs/TERMS_PRIVACY_DISCLAIMER.md','_blank')">Lihat Terms</button>
+              <button class="btn outline sm" type="button" onclick="App.downloadInvoice()">📄 Download Invoice PPN Sample</button>
+            </div>
+            <div style="font-size:11px;opacity:.7">Order: <span id="orderId">-</span> · Status: <span id="billingStatus" class="badge">-</span></div>
+            <div style="font-size:11px;opacity:.6;margin-top:6px">Quota: <span id="billingQuota">loading…</span></div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:12px;background:#020617;border:1px solid #1e293b;border-radius:10px;font-size:12px">
+          <div style="font-weight:700;margin-bottom:6px">🔗 Uptime & Sentry</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="badge" style="border-color:#22c55e;color:#22c55e">Pages: n30ak.github.io/BengkelFlow ✓</span>
+            <span class="badge" id="sentryBadge" style="border-color:#334155">Sentry: not configured</span>
+            <span class="badge" id="uptimeBadge" style="border-color:#38bdf8;color:#38bdf8">Uptime: 15m cron</span>
+          </div>
+          <div style="opacity:.6;margin-top:6px">Set <code>window.SENTRY_DSN</code> & <code>SUPABASE_ANON_KEY</code> di <code>.env.example</code>. Monitor di <a href="https://github.com/n30AK/BengkelFlow/actions/workflows/uptime.yml" target="_blank" style="color:#38bdf8">Actions → Uptime</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALITIK -->
+    <section id="page-analitik" class="page">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="ico">🏷️</span> Armada per Tipe (16 tipe)</div></div>
         <div id="tipeBars"></div>
       </div>
       <div class="panel">
@@ -175,63 +204,6 @@
         </div>
       </div>
     </section>
-
-    <!-- ═══════ ENTERPRISE MODULES ═══════ -->
-    <section id="page-erp" class="page">
-      <div class="panel-head" style="margin-bottom:12px">
-        <div class="panel-title"><span class="ico">🏭</span> ERP — Enterprise Resource Planning</div>
-        <div class="panel-note">Work Order · Penjadwalan · Job Costing</div>
-      </div>
-      <div id="ent-erp"></div>
-    </section>
-
-    <section id="page-crm" class="page">
-      <div class="panel-head" style="margin-bottom:12px">
-        <div class="panel-title"><span class="ico">🤝</span> CRM — Customer Relationship Management</div>
-        <div class="panel-note">Pelanggan · Pipeline · Komunikasi · Kepuasan</div>
-      </div>
-      <div id="ent-crm"></div>
-    </section>
-
-    <section id="page-hrd" class="page">
-      <div class="panel-head" style="margin-bottom:12px">
-        <div class="panel-title"><span class="ico">👥</span> HRD & Payroll</div>
-        <div class="panel-note">Karyawan · Absensi · Cuti · Payroll · Rekrutmen · KPI</div>
-      </div>
-      <div id="ent-hrd"></div>
-    </section>
-
-    <section id="page-accounting" class="page">
-      <div class="panel-head" style="margin-bottom:12px">
-        <div class="panel-title"><span class="ico">📒</span> Accounting</div>
-        <div class="panel-note">Jurnal · Neraca · Laba Rugi · Piutang · Utang · Pajak</div>
-      </div>
-      <div id="ent-acc"></div>
-    </section>
-
-    <section id="page-inventory" class="page">
-      <div class="panel-head" style="margin-bottom:12px">
-        <div class="panel-title"><span class="ico">📦</span> Inventory</div>
-        <div class="panel-note">Stok · Barang Masuk/Keluar · Opname · Pemasok · PO</div>
-      </div>
-      <div id="ent-inv"></div>
-    </section>
-
-    <section id="page-master" class="page">
-      <div class="panel-head" style="margin-bottom:12px">
-        <div class="panel-title"><span class="ico">📚</span> Master Data</div>
-        <div class="panel-note">Kendaraan · Komponen · DTC · Jasa · Cabang · Pajak</div>
-      </div>
-      <div id="ent-master"></div>
-    </section>
-
-    <section id="page-reports" class="page">
-      <div class="panel-head" style="margin-bottom:12px">
-        <div class="panel-title"><span class="ico">📑</span> Laporan</div>
-        <div class="panel-note">Keuangan · Operasional · Inventori · SDM · Penjualan · Perbaikan</div>
-      </div>
-      <div id="ent-laporan"></div>
-    </section>
   </main>
 </div>
 
@@ -245,23 +217,21 @@
 <div class="toast" id="toast"></div>
 
 <div style="text-align:center;padding:20px;color:#64748b;font-size:.72rem">
-  BengkelFlow v2.0 Enterprise · ERP · CRM · HRD & Payroll · Accounting · Inventory · Master Data · Laporan · <a href="../packages/core/system-flow/index.html" style="color:#38bdf8">simulasi sistem</a>
+  BengkelFlow Enterprise v2.0 · 32 armada · 16 tipe dalam 4 grup · ERP · CRM · HRD & Payroll · Accounting · Inventory · Master Data · <a href="../../packages/core/system-flow/index.html" style="color:#38bdf8">simulasi sistem</a>
 </div>
-
 
 <!-- Sentry — set window.SENTRY_DSN before this -->
 <script src="https://browser.sentry-cdn.com/8.24.0/bundle.min.js" crossorigin="anonymous"></script>
 <script>window.SENTRY_DSN = window.SENTRY_DSN || ""; window.SENTRY_DSN && Sentry.init({dsn: window.SENTRY_DSN, tracesSampleRate: 0.1});</script>
 <script src="data.js"></script>
-<script src="enterprise.js"></script>
+<script src="enterprise-data.js"></script>
+<script src="enterprise-app.js"></script>
 <script src="app.js"></script>
 
 <script>
-// Update Sentry badge
 document.addEventListener('DOMContentLoaded', ()=>{
   const b=document.getElementById('sentryBadge');
   if(b) b.textContent = window.SENTRY_DSN ? 'Sentry: configured' : 'Sentry: not configured (set .env)';
-  // Uptime badge
   const ub=document.getElementById('uptimeBadge');
   if(ub) ub.textContent = 'Uptime: 15m cron ✓';
 });

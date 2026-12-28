@@ -15,26 +15,35 @@ const App = (function(){
   function grupInfo(tipe){ const vt=VEHICLE_TYPES.find(x=>x.id===tipe); return vt?{grup:vt.grup,icon:vt.icon,label:vt.label}:{grup:'lainnya',icon:'🚗',label:tipe}; }
 
   function activate(pageId){
+    if(!pageId || !document.getElementById('page-'+pageId)) pageId='overview';
     document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+pageId));
-    document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.page===pageId));
-    const titles={ overview:['Dashboard','32 armada · 16 tipe · 4 grup · tracer + ECU Reader'], armada:['Armada','32 kendaraan · 16 tipe — filter grup & scan tracer + Alphard'], laporan:['Laporan Perbaikan','Auto-detect + multi-agent'], mekanik:['Mekanik','Tim & performa'], analitik:['Analitik','Sebaran tipe & kerusakan'], erp:['ERP','Enterprise Resource Planning — Work Order · Penjadwalan · Job Costing'], crm:['CRM','Customer Relationship Management — Pelanggan · Pipeline · Komunikasi · Kepuasan'], hrd:['HRD & Payroll','Karyawan · Absensi · Cuti · Payroll · Rekrutmen · KPI'], accounting:['Accounting','Jurnal · Neraca · Laba Rugi · Piutang · Utang · Pajak'], inventory:['Inventory','Stok · Barang Masuk/Keluar · Opname · Pemasok · PO'], master:['Master Data','Kendaraan · Komponen · DTC · Jasa · Cabang · Pajak'], reports:['Laporan','Keuangan · Operasional · Inventori · SDM · Penjualan · Perbaikan'] };
+    document.querySelectorAll('.nav-link[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===pageId));
+    const titles={
+      overview:['Dashboard','32 armada · 16 tipe · 4 grup · Enterprise Management System & UDS Tracer'],
+      armada:['Armada','32 kendaraan · 16 tipe — filter grup & scan tracer + Alphard'],
+      laporan:['Laporan Perbaikan','Auto-detect DTC + multi-agent AI'],
+      mekanik:['Mekanik','Tim & performa mekanik workshop'],
+      erp:['ERP & Operasional','Work Order, Service Bay Scheduling, Procurement (PO → GRN) & Multi-Cabang'],
+      crm:['CRM & Fleet Accounts','Pelanggan Korporat/Retail, Pipeline Kontrak SLA, Reminder Servis & Tiket CS'],
+      hrd:['HRD & Payroll','Master Karyawan, Absensi/Lembur, Komisi WO Otomatis, PPh 21, BPJS & Slip Gaji'],
+      accounting:['Accounting & Finance','COA PSAK, Jurnal Umum Double-Entry, Buku Besar, AR/AP, Laba Rugi & Neraca'],
+      inventory:['Inventory & Gudang','Master SKU Sparepart, Reorder Point (ROP), Kartu Stok IN/OUT & Stock Opname'],
+      master:['Master Data','Katalog Jasa Flat-Rate, Supplier Principal, Gudang/Bay, COA & Konfigurasi Pajak'],
+      reports:['Laporan Enterprise','Pusat Laporan Lintas Modul — Export CSV (Excel), JSON & Print PDF'],
+      billing:['Billing Pro','Paket Free Trial & Pro Enterprise Midtrans Snap'],
+      analitik:['Analitik Armada','Sebaran 16 tipe, komponen & performa mekanik']
+    };
     const t=titles[pageId]||titles.overview;
-    $('pageTitle').innerHTML=t[0].replace(/\b(Admin|Mekanik|Armada)\b/,'<span>$1</span>');
+    $('pageTitle').innerHTML=t[0].replace(/\b(Admin|Mekanik|Armada|ERP|CRM|HRD|Accounting|Inventory|Master|Laporan)\b/,'<span>$1</span>');
     $('pageSub').textContent=t[1];
+    if(location.hash !== '#'+pageId){ try{ history.replaceState(null,'','#'+pageId); }catch(_){} }
     render(pageId); $('main').scrollTop=0;
   }
   function render(pageId){
     const store=getStore();
-    // Enterprise modules use window.Enterprise renderers (no store arg)
-    const entMap={ erp:'renderERP', crm:'renderCRM', hrd:'renderHRD', accounting:'renderAccounting', inventory:'renderInventory', master:'renderMaster', reports:'renderReports' };
-    if(entMap[pageId] && window.Enterprise){
-      window.Enterprise[entMap[pageId]]();
-      return;
-    }
     const fn={overview:renderOverview, armada:renderArmada, laporan:renderLaporan, mekanik:renderMekanik, analitik:renderAnalitik, billing:renderBilling}[pageId];
-    // expose for inline onclick
-    window.App = window.App || {};
     if(fn) fn(store);
+    if(window.EMS && typeof window.EMS.render==='function') window.EMS.render(pageId);
   }
 
   // ---------- tracer helpers ----------
@@ -44,7 +53,7 @@ const App = (function(){
       const key=name.toLowerCase().replace(/[^a-z0-9]/g,'');
       const isFailed = failedModuls.has(name.toLowerCase()) || failedModuls.has(key) || Array.from(failedModuls).some(f=> name.toLowerCase().includes(f));
       const cls=isFailed?'failed':'ok';
-      return `<div class="trace-step ${cls}" data-modul="${esc(name)}" style="cursor:pointer" onclick="window.open('../packages/core/system-flow/component.html?modul=${encodeURIComponent(name)}','_blank')">
+      return `<div class="trace-step ${cls}" data-modul="${esc(name)}" style="cursor:pointer" onclick="window.open('../../packages/core/system-flow/component.html?modul=${encodeURIComponent(name)}','_blank')">
         <span class="trace-dot">${isFailed?'🔴':'🟢'}</span><span class="trace-name">${esc(name)}</span><span class="trace-arrow">→</span>
       </div>`;
     }).join('');
@@ -78,7 +87,7 @@ const App = (function(){
       });
       html+=`</div><div style="background:var(--navy-900);border:1px dashed #a78bfa;border-radius:10px;padding:12px;margin-top:10px;white-space:pre-wrap;font-size:.85rem;line-height:1.6">${esc(agent.solusi)}</div></div>`;
     }
-    html+=`<div style="text-align:center;margin-top:12px"><a href="../packages/core/system-flow/auto-trace.html?tipe=${encodeURIComponent(vehicle.tipe)}&nopol=${encodeURIComponent(vehicle.nopol)}" target="_blank" style="color:#38bdf8;font-size:.82rem">↗ Buka simulasi tracer full-screen + 3D realistis</a> · <a href="../packages/core/system-flow/index-3d-v2.html?tipe=${encodeURIComponent(vehicle.tipe)}" target="_blank" style="color:#fbbf24;font-size:.82rem">🎮 Buka 3D per-kendaraan</a></div>`;
+    html+=`<div style="text-align:center;margin-top:12px"><a href="../../packages/core/system-flow/auto-trace.html?tipe=${encodeURIComponent(vehicle.tipe)}&nopol=${encodeURIComponent(vehicle.nopol)}" target="_blank" style="color:#38bdf8;font-size:.82rem">↗ Buka simulasi tracer full-screen + 3D realistis</a> · <a href="../../packages/core/system-flow/index-3d-v2.html?tipe=${encodeURIComponent(vehicle.tipe)}" target="_blank" style="color:#fbbf24;font-size:.82rem">🎮 Buka 3D per-kendaraan</a></div>`;
     out.innerHTML=html;
     // animasi tracer: highlight berurutan
     setTimeout(()=> animateTracer(failedSet), 120);
@@ -104,7 +113,7 @@ const App = (function(){
   // ---------- Renderers ----------
   function renderOverview(store){
     const done=store.repairs.filter(r=>r.status==='selesai').length, pending=store.repairs.filter(r=>r.status==='pending').length, verifikasi=store.repairs.filter(r=>r.status==='verifikasi').length, counts=componentCounts(store), topComp=counts[0]?counts[0][0]:'—', topCompCount=counts[0]?counts[0][1]:0, total=store.repairs.length;
-    $('kpiCards').innerHTML=`<div class="kpi k-sky"><div class="kpi-ico">🚗</div><div class="kpi-label">Total Kendaraan</div><div class="kpi-value">${store.vehicles.length}</div><div class="kpi-sub">14 tipe · 4 grup</div></div><div class="kpi k-amber"><div class="kpi-ico">🛠️</div><div class="kpi-label">Total Perbaikan</div><div class="kpi-value">${total}</div><div class="kpi-sub">${done} selesai · ${pending} pending · ${verifikasi} verifikasi</div></div><div class="kpi k-green"><div class="kpi-ico">✅</div><div class="kpi-label">Selesai</div><div class="kpi-value">${done}</div><div class="kpi-sub">${total?Math.round(done/total*100):0}%</div></div><div class="kpi k-red"><div class="kpi-ico">🔥</div><div class="kpi-label">Komponen Sering Rusak</div><div class="kpi-value" style="font-size:1.15rem;text-transform:capitalize">${topComp}</div><div class="kpi-sub">${topCompCount}×</div></div>`;
+    $('kpiCards').innerHTML=`<div class="kpi k-sky"><div class="kpi-ico">🚗</div><div class="kpi-label">Total Kendaraan</div><div class="kpi-value">${store.vehicles.length}</div><div class="kpi-sub">16 tipe · 4 grup</div></div><div class="kpi k-amber"><div class="kpi-ico">🛠️</div><div class="kpi-label">Total Perbaikan</div><div class="kpi-value">${total}</div><div class="kpi-sub">${done} selesai · ${pending} pending · ${verifikasi} verifikasi</div></div><div class="kpi k-green"><div class="kpi-ico">✅</div><div class="kpi-label">Selesai</div><div class="kpi-value">${done}</div><div class="kpi-sub">${total?Math.round(done/total*100):0}%</div></div><div class="kpi k-red"><div class="kpi-ico">🔥</div><div class="kpi-label">Komponen Sering Rusak</div><div class="kpi-value" style="font-size:1.15rem;text-transform:capitalize">${topComp}</div><div class="kpi-sub">${topCompCount}×</div></div>`;
     const gCounts=grupCounts(store);
     const grupOrder=['mobil-penumpang','motor','niaga','khusus'];
     $('grupCards').innerHTML=grupOrder.map(g=>{
@@ -252,9 +261,32 @@ function renderAnalitik(store){
   function openModal(){ const store=getStore(); const vOpts=store.vehicles.map(v=>`<option value="${esc(v.id)}">${esc(v.nama)} — ${esc(tipeLabel(v.tipe))}</option>`).join(''); const mOpts=store.mechanics.map(m=>`<option value="${esc(m.id)}">${esc(m.nama)}</option>`).join(''); $('modalBody').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">Tambah Laporan</h3><button type="button" id="mX" style="background:transparent;border:1px solid #334155;color:#94a3b8;width:32px;height:32px;border-radius:8px;cursor:pointer">✕</button></div><div class="sub">Untuk backend live sync ke Supabase <code>perbaikan</code>.</div><div class="field-row"><div class="field"><label>Kendaraan</label><select id="mVehicle">${vOpts}</select></div><div class="field"><label>Mekanik</label><select id="mMechanic">${mOpts}</select></div></div><div class="field-row"><div class="field"><label>Komponen</label><input type="text" id="mComponent" placeholder="alternator, radiator, ..." value="alternator"></div><div class="field"><label>Skenario</label><input type="text" id="mScenario" placeholder="Alternator Rusak"></div></div><div class="field"><label>DTC (pisah koma)</label><input type="text" id="mDTC" placeholder="P0563, P0620"></div><div class="field"><label>Diagnosa / catatan</label><textarea id="mNote" placeholder="Hasil diagnosa..."></textarea></div><div class="modal-actions"><button class="btn outline" id="mCancel" type="button">Batal</button><button class="btn green" id="mSave" type="button">💾 Simpan</button></div>`; $('modal').classList.add('open'); $('mCancel').addEventListener('click', ()=> $('modal').classList.remove('open')); const mx=$('mX'); if(mx) mx.addEventListener('click', ()=> $('modal').classList.remove('open')); $('mSave').addEventListener('click', ()=> saveRepair(store)); }
   function saveRepair(store){ const vId=$('mVehicle').value; const mId=$('mMechanic').value; const comp=$('mComponent').value.trim(); const scen=$('mScenario').value.trim()||'-'; const dtc=$('mDTC').value.split(',').map(s=>s.trim()).filter(Boolean); const note=$('mNote').value.trim(); if(!comp){ toast('Isi komponen dulu'); return; } const now=new Date(); const repair={ id:'r'+Date.now(), kendaraanId:vId, komponen:comp.toLowerCase(), skenario:scen, mekanikId:mId, status:'pending', dt:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}), tanggal:now.toISOString().slice(0,10), diagnostik:note||'(belum diisi)', dtc:dtc }; store.repairs.push(repair); saveStore(store); $('modal').classList.remove('open'); toast('Laporan baru disimpan'); render('laporan'); }
   function randomAutoDetect(){ const store=getStore(); const v=store.vehicles[Math.floor(Math.random()*store.vehicles.length)]; const res=simulateAutoDetect(v.tipe); showTraceAnimation(v,res); if(!res.sehat){ const first=res.details[0]; const now=new Date(); const rep={ id:'r'+Date.now(), kendaraanId:v.id, komponen:first.komponen, skenario:first.skenario, mekanikId:store.mechanics[1]?.id||store.mechanics[0].id, status:'pending', dt:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}), tanggal:now.toISOString().slice(0,10), diagnostik: res.details.map(d=>`${d.code}: ${d.diagnostik}`).join(' | ')+` | Live: RPM ${res.live.rpm}`, dtc:res.dtc }; store.repairs.push(rep); saveStore(store); } activate('overview'); }
-  function init(){ document.querySelectorAll('.nav-link').forEach(n=> n.addEventListener('click', e=>{ e.preventDefault(); activate(n.dataset.page); })); $('btnNewReport').addEventListener('click', openModal); $('btnAutoDetect').addEventListener('click', randomAutoDetect); $('btnCloseAuto').addEventListener('click', ()=> $('autoPanel').style.display='none'); $('modal').addEventListener('click', e=>{ if(e.target===$('modal')) $('modal').classList.remove('open'); }); document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ $('modal').classList.remove('open'); const ro=document.getElementById('reportOverlay'); if(ro) ro.style.display='none'; const ap=document.getElementById('autoPanel'); if(ap) ap.style.display='none'; }}); $('btnReset').addEventListener('click', ()=>{ if(confirm('Reset ke seed 32 kendaraan (16 tipe)?')){ localStorage.removeItem(STORAGE_KEY); armadaGrupFilter='all'; armadaTipeFilter='all'; render('overview'); toast('Data direset 32 kendaraan'); }}); $('reportSearch').addEventListener('input', ()=> renderLaporan(getStore())); $('reportFilter').addEventListener('change', ()=> renderLaporan(getStore())); activate('overview'); }
-  return { checkoutPro, downloadInvoice, init, toast};
+  function init(){
+    document.querySelectorAll('.nav-link[data-page]').forEach(n=> n.addEventListener('click', e=>{ e.preventDefault(); activate(n.dataset.page); }));
+    window.addEventListener('hashchange', ()=>{ const h=(location.hash||'').replace('#',''); if(h && document.getElementById('page-'+h)) activate(h); });
+    $('btnNewReport').addEventListener('click', openModal);
+    $('btnAutoDetect').addEventListener('click', randomAutoDetect);
+    $('btnCloseAuto').addEventListener('click', ()=> $('autoPanel').style.display='none');
+    $('modal').addEventListener('click', e=>{ if(e.target===$('modal')) $('modal').classList.remove('open'); });
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ $('modal').classList.remove('open'); const ro=document.getElementById('reportOverlay'); if(ro) ro.style.display='none'; const ap=document.getElementById('autoPanel'); if(ap) ap.style.display='none'; }});
+    $('btnReset').addEventListener('click', ()=>{
+      if(confirm('Reset seluruh data Armada & Enterprise (ERP, CRM, HRD, Accounting, Inventory)?')){
+        localStorage.removeItem(STORAGE_KEY);
+        if(window.EMS && typeof window.EMS.reset==='function') window.EMS.reset();
+        armadaGrupFilter='all'; armadaTipeFilter='all';
+        const curHash=(location.hash||'').replace('#','')||'overview';
+        activate(curHash);
+        toast('Data Armada & Enterprise direset ke seed awal');
+      }
+    });
+    $('reportSearch').addEventListener('input', ()=> renderLaporan(getStore()));
+    $('reportFilter').addEventListener('change', ()=> renderLaporan(getStore()));
+    const initPage=(location.hash||'').replace('#','');
+    activate(initPage && document.getElementById('page-'+initPage) ? initPage : 'overview');
+  }
+  return { activate, checkoutPro, downloadInvoice, init, toast};
 })();
+window.App = App;
 document.addEventListener('DOMContentLoaded', ()=> App.init());
 
 // Uptime: https://stats.uptimerobot.com — monitor GET / & /rest/v1/did_catalog
