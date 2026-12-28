@@ -3,238 +3,393 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BengkelFlow — Enterprise Management & Diagnostic Console</title>
+<title>BengkelFlow — Enterprise Management System</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-ico">🔧</div>
-      <div class="brand-name">BengkelFlow<small>Enterprise ERP · UDS</small></div>
+      <div class="brand-name">BengkelFlow<small>Enterprise ERP · v2.0</small></div>
     </div>
-    <nav id="nav">
-      <div class="nav-group">Operasional & Diagnostik</div>
-      <a class="nav-link active" data-page="overview" href="#overview"><span class="ico">📊</span> Overview</a>
-      <a class="nav-link" data-page="armada" href="#armada"><span class="ico">🚗</span> Armada (32)</a>
-      <a class="nav-link" data-page="laporan" href="#laporan"><span class="ico">🛠️</span> Perbaikan & DTC</a>
-      <a class="nav-link" data-page="mekanik" href="#mekanik"><span class="ico">👷</span> Mekanik</a>
-      <a class="nav-link" href="ecu-reader.html" target="_blank" style="background:#0284c7;color:#fff"><span class="ico">🔌</span> ECU Reader</a>
-      <a class="nav-link" href="uds-console.html" target="_blank"><span class="ico">🧪</span> UDS Console</a>
 
-      <div class="nav-group">Enterprise System</div>
-      <a class="nav-link" data-page="erp" href="#erp"><span class="ico">🏭</span> ERP & Work Order</a>
-      <a class="nav-link" data-page="crm" href="#crm"><span class="ico">🤝</span> CRM & Fleet</a>
-      <a class="nav-link" data-page="hrd" href="#hrd"><span class="ico">👥</span> HRD & Payroll</a>
-      <a class="nav-link" data-page="accounting" href="#accounting"><span class="ico">💰</span> Accounting & PSAK</a>
-      <a class="nav-link" data-page="inventory" href="#inventory"><span class="ico">📦</span> Inventory & Gudang</a>
-      <a class="nav-link" data-page="master" href="#master"><span class="ico">🗂️</span> Master Data</a>
-      <a class="nav-link" data-page="reports" href="#reports"><span class="ico">📑</span> Laporan Enterprise</a>
+    <div class="nav-group" data-group="executive">Executive <span class="arrow">▼</span></div>
+    <div class="nav-group-items">
+      <a class="nav-link active" data-page="executive" href="#"><span class="ico">📊</span> Dashboard Executive <span class="count">LIVE</span></a>
+    </div>
 
-      <div class="nav-group">Analitik & Lisensi</div>
-      <a class="nav-link" data-page="analitik" href="#analitik"><span class="ico">📈</span> Analitik Armada</a>
-      <a class="nav-link" data-page="billing" href="#billing"><span class="ico">💳</span> Billing Pro</a>
-    </nav>
+    <div class="nav-group" data-group="master">Master Data <span class="arrow">▼</span></div>
+    <div class="nav-group-items">
+      <a class="nav-link" data-page="master-kendaraan" href="#"><span class="ico">🚗</span> Kendaraan & VIN <span class="count">32</span></a>
+      <a class="nav-link" data-page="master-pelanggan" href="#"><span class="ico">👥</span> Pelanggan <span class="count">7</span></a>
+      <a class="nav-link" data-page="master-supplier" href="#"><span class="ico">🏭</span> Supplier / Vendor <span class="count">6</span></a>
+      <a class="nav-link" data-page="master-sparepart" href="#"><span class="ico">🔩</span> Sparepart & Material <span class="count">12</span></a>
+      <a class="nav-link" data-page="master-layanan" href="#"><span class="ico">🧰</span> Layanan / Jasa <span class="count">11</span></a>
+      <a class="nav-link" data-page="master-cabang" href="#"><span class="ico">🏢</span> Cabang & Gudang <span class="count">3</span></a>
+      <a class="nav-link" data-page="master-user" href="#"><span class="ico">🔐</span> User & Hak Akses <span class="count">6</span></a>
+    </div>
+
+    <div class="nav-group" data-group="crm">CRM <span class="arrow">▼</span></div>
+    <div class="nav-group-items">
+      <a class="nav-link" data-page="crm" href="#"><span class="ico">💎</span> 360° & Loyalty</a>
+      <a class="nav-link" data-page="crm-booking" href="#"><span class="ico">📅</span> Booking & Antrian <span class="count">4</span></a>
+      <a class="nav-link" data-page="crm-komplain" href="#"><span class="ico">🛎️</span> Komplain & CSAT <span class="count">2</span></a>
+    </div>
+
+    <div class="nav-group" data-group="erp">Operasional (ERP) <span class="arrow">▼</span></div>
+    <div class="nav-group-items">
+      <a class="nav-link" data-page="erp-wo" href="#"><span class="ico">📋</span> Work Order / SPK <span class="count">5</span></a>
+      <a class="nav-link" data-page="erp-estimasi" href="#"><span class="ico">🧾</span> Estimasi & Quotation</a>
+      <a class="nav-link" data-page="erp-qc" href="#"><span class="ico">✅</span> QC Checklist (80+ poin)</a>
+      <a class="nav-link" data-page="ecu" href="#"><span class="ico">🔌</span> ECU Diagnostics</a>
+      <a class="nav-link" data-page="armada" href="#"><span class="ico">🚙</span> Armada (Legacy)</a>
+      <a class="nav-link" data-page="laporan" href="#"><span class="ico">🛠️</span> Laporan Perbaikan <span class="count">8</span></a>
+    </div>
+
+    <div class="nav-group" data-group="inventory">Inventory <span class="arrow">▼</span></div>
+    <div class="nav-group-items">
+      <a class="nav-link" data-page="inv-stok" href="#"><span class="ico">📦</span> Stok Real-time</a>
+      <a class="nav-link" data-page="inv-po" href="#"><span class="ico">🛒</span> Pembelian / PO <span class="count">4</span></a>
+      <a class="nav-link" data-page="inv-gr" href="#"><span class="ico">🚚</span> Penerimaan & Transfer</a>
+      <a class="nav-link" data-page="inv-opname" href="#"><span class="ico">📝</span> Opname & Adjustment</a>
+    </div>
+
+    <div class="nav-group" data-group="hrd">HRD & Payroll <span class="arrow">▼</span></div>
+    <div class="nav-group-items">
+      <a class="nav-link" data-page="hrd-karyawan" href="#"><span class="ico">👷</span> Karyawan <span class="count">7</span></a>
+      <a class="nav-link" data-page="hrd-absensi" href="#"><span class="ico">⏰</span> Absensi & Cuti</a>
+      <a class="nav-link" data-page="hrd-payroll" href="#"><span class="ico">💰</span> Payroll & THR</a>
+      <a class="nav-link" data-page="hrd-kpi" href="#"><span class="ico">⭐</span> KPI & Penilaian</a>
+    </div>
+
+    <div class="nav-group" data-group="accounting">Keuangan & Accounting <span class="arrow">▼</span></div>
+    <div class="nav-group-items">
+      <a class="nav-link" data-page="acc-coa" href="#"><span class="ico">📚</span> COA & Saldo</a>
+      <a class="nav-link" data-page="acc-jurnal" href="#"><span class="ico">📒</span> Jurnal & Buku Besar <span class="count">5</span></a>
+      <a class="nav-link" data-page="acc-apar" href="#"><span class="ico">💳</span> Hutang / Piutang</a>
+      <a class="nav-link" data-page="acc-aset" href="#"><span class="ico">🏗️</span> Aset Tetap</a>
+      <a class="nav-link" data-page="acc-pajak" href="#"><span class="ico">🧮</span> Pajak (PPN/PPh)</a>
+    </div>
+
+    <div class="nav-group" data-group="laporan">Laporan Enterprise <span class="arrow">▼</span></div>
+    <div class="nav-group-items">
+      <a class="nav-link" data-page="laporan-eksekutif" href="#"><span class="ico">📈</span> Eksekutif & Keuangan</a>
+      <a class="nav-link" data-page="laporan-operasional" href="#"><span class="ico">📊</span> Operasional & Inventory</a>
+      <a class="nav-link" data-page="mekanik" href="#"><span class="ico">👨‍🔧</span> Tim Mekanik</a>
+      <a class="nav-link" data-page="analitik" href="#"><span class="ico">📉</span> Analitik Legacy</a>
+    </div>
+
+    <div class="nav-group" data-group="billing">Billing <span class="arrow">▼</span></div>
+    <div class="nav-group-items">
+      <a class="nav-link" data-page="billing" href="#"><span class="ico">💎</span> Billing Pro</a>
+      <a class="nav-link" href="ecu-reader.html" target="_blank" style="background:#0284c7;color:#fff"><span class="ico">🔌</span> ECU Reader ↗</a>
+      <a class="nav-link" href="uds-console.html" target="_blank" style="background:#1e293b;color:#e2e8f0;border:1px solid #334155"><span class="ico">🧪</span> UDS Console ↗</a>
+    </div>
+
     <div class="sidebar-foot">
-      Enterprise System Management<br>
-      BengkelFlow · v2.0 (32 armada · 16 tipe · 7 modul EMS)
+      <b>PT BengkelFlow Digital</b><br>
+      HO: Mojokerto · CB02 Surabaya · CB03 Malang<br>
+      Enterprise ERP — PSAK · PPN 11% · BPJS · PPh21<br>
+      v2.0 · 32 armada · 16 tipe · 4 gudang
     </div>
   </aside>
 
   <main class="content" id="main">
     <div class="topbar">
-      <div>
-        <h1 class="page-title" id="pageTitle">Dashboard</h1>
-        <div class="page-sub" id="pageSub">Enterprise Management System & Diagnostik BengkelFlow (32 armada · 16 tipe)</div>
+      <div class="topbar-left">
+        <h1 class="page-title" id="pageTitle">Dashboard <span>Executive</span></h1>
+        <div class="page-sub" id="pageSub">Enterprise Management System — ERP · CRM · HRD · Accounting · Inventory — Live 32 armada</div>
       </div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="badge-mode"><span class="dot"></span> ENTERPRISE — 32 unit · 16 tipe</span>
-        <button class="btn amber sm" id="btnAutoDetect" type="button">🔍 Scan Otomatis</button>
-        <button class="btn outline sm" id="btnReset" type="button">↺ Reset Data</button>
+      <div class="topbar-right">
+        <select class="branch-sel" id="branchSel" title="Cabang aktif">
+          <option value="all">🏢 Semua Cabang</option>
+          <option value="CB01">CB01 — Pusat Mojokerto (HO)</option>
+          <option value="CB02">CB02 — Surabaya</option>
+          <option value="CB03">CB03 — Malang</option>
+        </select>
+        <span class="badge-mode"><span class="dot"></span> ERP LIVE · 28 Dec 2026</span>
+        <div class="top-icon" title="Notifikasi" onclick="App.toast('🔔 3 notifikasi: PO JPN menunggu approve, Stok harness 0, Payroll Dec draft')">🔔</div>
+        <div class="top-icon" title="User: Super Admin" onclick="App.activate('master-user')">👤</div>
+        <button class="btn amber sm" id="btnAutoDetect" type="button">🔍 Scan ELM327</button>
       </div>
     </div>
 
-    <!-- OVERVIEW -->
-    <section id="page-overview" class="page active">
-      <div id="emsOverviewStrip"></div>
-      <div class="kpi-grid" id="kpiCards"></div>
-      <div class="kpi-grid" id="grupCards" style="margin-bottom:18px"></div>
+    <!-- ========= EXECUTIVE DASHBOARD ========= -->
+    <section id="page-executive" class="page active">
+      <div class="kpi-grid" id="execKpi"></div>
+      <div class="panel" id="execAlert" style="border-left:4px solid #f59e0b"></div>
+      <div style="display:grid;grid-template-columns:1.55fr .9fr;gap:14px;margin-bottom:16px">
+        <div class="panel" style="margin:0">
+          <div class="panel-head"><div class="panel-title"><span class="ico">💰</span> Revenue vs Target (Des 2026)</div><span class="panel-note">Bulan berjalan 28/31 hari</span></div>
+          <div id="execRevBar"></div>
+          <div class="progress"><div class="progress-fill" id="execRevFill" style="width:0%"></div></div>
+          <div class="progress-meta"><span id="execRevMetaL">Rp0 / Rp0</span><span id="execRevMetaR">0%</span></div>
+        </div>
+        <div class="panel" style="margin:0">
+          <div class="panel-head"><div class="panel-title"><span class="ico">⚙️</span> Utilisasi Bengkel</div><span class="panel-note">WO / Kapasitas</span></div>
+          <div id="execUtil"></div>
+          <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="mini-kpi"><div class="label">On-Time Rate</div><div class="val" id="execOnTime">-</div><div class="sub">Target ≥90%</div></div>
+            <div class="mini-kpi"><div class="label">CSAT</div><div class="val" id="execCsat">-</div><div class="sub">NPS 0-10</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🧾</span> Piutang vs Hutang (Aging)</div><button class="btn xs outline" onclick="App.activate('acc-apar')">Buka AP/AR →</button></div><div id="execAging"></div></div>
+        <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">📦</span> Stok Kritis (≤ min)</div><button class="btn xs outline" onclick="App.activate('inv-stok')">Kelola Stok →</button></div><div id="execStokKritis"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="ico">🚗</span> Status Armada & Workload</div><span class="panel-note">32 kendaraan · 16 tipe · 4 grup</span></div>
+        <div id="execFleet"></div>
+      </div>
       <div class="panel" id="autoPanel" style="display:none">
-        <div class="panel-head"><div class="panel-title"><span class="ico">🔍</span> Hasil Scan Otomatis (ELM327)</div><button class="btn sm outline" id="btnCloseAuto">Tutup</button></div>
+        <div class="panel-head"><div class="panel-title"><span class="ico">🔍</span> Hasil Scan Otomatis (ELM327 Live)</div><button class="btn sm outline" id="btnCloseAuto">Tutup</button></div>
         <div id="autoResult"></div>
       </div>
+    </section>
+
+    <!-- ========= MASTER KENDARAAN ========= -->
+    <section id="page-master-kendaraan" class="page">
+      <div class="panel-head" style="margin-bottom:10px"><div><div class="panel-title"><span class="ico">🚗</span> Master Kendaraan — 32 Armada <span style="color:#fbbf24;font-size:.85rem" id="vehicleCount">0</span></div><div class="panel-note">VIN mask + histori servis + garansi — klik nopol untuk 3D/tracer. Filter grup & tipe.
+
+      </div></div><div class="filters"><button class="btn green sm" onclick="App.toast('➕ Tambah kendaraan — form VIN, tipe, pelanggan, cabang')">➕ Tambah</button><button class="btn outline sm" onclick="App.exportCSV('kendaraan')">⬇ Export CSV</button></div></div>
+      <div class="filters" style="margin-bottom:10px" id="grupFilters"></div>
+      <div class="filters" style="margin-bottom:12px" id="tipeFilters"></div>
+      <div class="table-wrap"><table class="data"><thead><tr><th>Kendaraan</th><th>Tipe / Grup</th><th>VIN (mask)</th><th>KM</th><th>Pelanggan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="vehicleTableBody"></tbody></table></div>
+    </section>
+
+    <!-- MASTER PELANGGAN -->
+    <section id="page-master-pelanggan" class="page">
+      <div class="kpi-grid" id="pelangganKpi"></div>
       <div class="panel">
-        <div class="panel-head"><div class="panel-title"><span class="ico">🆕</span> Laporan Terbaru</div></div>
-        <div id="recentRepairs"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title"><span class="ico">🔥</span> Komponen paling sering bermasalah</div></div>
-        <div id="compBars"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title"><span class="ico">🌐</span> Status Armada</div></div>
-        <div id="fleetSummary"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title"><span class="ico">🚗</span> Armada per Grup</div></div>
-        <div id="grupBars"></div>
+        <div class="panel-head"><div><div class="panel-title"><span class="ico">👥</span> Master Pelanggan — 7 Pelanggan (Perorangan, PT, Koperasi, Instansi)</div><div class="panel-note">NPWP/NIK, tier loyalty, piutang, histori kendaraan & WO. Klik nama untuk 360°.</div></div><div class="filters"><input type="search" id="pelangganSearch" placeholder="Cari nama, NPWP, telp..."><button class="btn green sm" onclick="App.toast('➕ Tambah pelanggan — validasi NIK/NPWP')">➕ Tambah</button><button class="btn outline sm" onclick="App.exportCSV('pelanggan')">⬇ CSV</button></div></div>
+        <div class="table-wrap"><table class="data"><thead><tr><th>Pelanggan</th><th>Tipe</th><th>NPWP / NIK</th><th>Kontak</th><th>Tier</th><th>Kendaraan</th><th>Piutang</th><th>Lifetime</th><th>Aksi</th></tr></thead><tbody id="pelangganTable"></tbody></table></div>
       </div>
     </section>
 
-    <!-- ARMADA -->
+    <!-- MASTER SUPPLIER -->
+    <section id="page-master-supplier" class="page">
+      <div class="kpi-grid" id="supplierKpi"></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🏭</span> Master Supplier / Vendor — 6 Vendor</div><div class="panel-note">Termin NET/COD, rating, hutang, alamat. Terhubung ke PO & GR.</div></div><div class="table-wrap"><table class="data"><thead><tr><th>Supplier</th><th>Kategori</th><th>Kontak</th><th>Termin</th><th>Rating</th><th>Hutang</th><th>Aksi</th></tr></thead><tbody id="supplierTable"></tbody></table></div></div>
+    </section>
+
+    <!-- MASTER SPAREPART -->
+    <section id="page-master-sparepart" class="page">
+      <div class="kpi-grid" id="sparepartKpi"></div>
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title"><span class="ico">🔩</span> Master Sparepart & Material — 12 SKU (Fast & Slow Moving)</div><div class="panel-note">SKU, HPP/FIFO, stok per gudang, min-stock alert, supplier. Merah = di bawah min.</div></div><div class="filters"><input type="search" id="partSearch" placeholder="Cari SKU, nama..."><select id="partKategori"><option value="all">Semua kategori</option><option value="Oli Mesin">Oli</option><option value="Hybrid">Hybrid</option><option value="Lampu">Lampu</option><option value="Ban">Ban</option></select><button class="btn green sm" onclick="App.toast('➕ Tambah SKU — HPP, supplier, gudang')">➕ SKU</button></div></div>
+        <div class="table-wrap"><table class="data"><thead><tr><th>SKU</th><th>Nama Part</th><th>Kategori</th><th>Gudang</th><th>Stok</th><th>HPP</th><th>Jual</th><th>Margin</th><th>Supplier</th></tr></thead><tbody id="sparepartTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- MASTER LAYANAN -->
+    <section id="page-master-layanan" class="page">
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🧰</span> Master Layanan / Jasa — 11 Paket Jasa Bengkel</div><div class="panel-note">Kode JAS, estimasi jam (untuk produktivitas & costing), harga jasa, kategori. Terpakai di WO & Estimasi.</div></div><div class="table-wrap"><table class="data"><thead><tr><th>Kode</th><th>Layanan</th><th>Kategori</th><th>Jam</th><th>Harga Jasa</th><th>Keterangan</th></tr></thead><tbody id="layananTable"></tbody></table></div></div>
+    </section>
+
+    <!-- MASTER CABANG -->
+    <section id="page-master-cabang" class="page">
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🏢</span> Master Cabang & Gudang — 3 Cabang, 7 Gudang</div><div class="panel-note">NPWP cabang, alamat, jam operasional, gudang per cabang. Stok terpisah per gudang.</div></div><div id="cabangCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px"></div></div>
+    </section>
+
+    <!-- MASTER USER -->
+    <section id="page-master-user" class="page">
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🔐</span> User & Hak Akses — 6 User (RBAC)</div><div class="panel-note">Role: Super Admin, Kepala Cabang, Finance, Kasir, Mekanik, Auditor (Read-Only). Cabang & last login.</div></div><div class="table-wrap"><table class="data"><thead><tr><th>User</th><th>Role</th><th>Cabang</th><th>Email</th><th>Status</th><th>Last Login</th><th>Aksi</th></tr></thead><tbody id="userTable"></tbody></table></div>
+      <div class="panel" style="margin-top:14px"><div class="panel-title"><span class="ico">🛡️</span> Matrix Hak Akses (RBAC)</div><div class="table-wrap" style="margin-top:10px"><table class="data"><thead><tr><th>Modul</th><th>Super Admin</th><th>Kepala Cabang</th><th>Finance</th><th>Kasir</th><th>Mekanik</th><th>Auditor</th></tr></thead><tbody><tr><td>Master Data</td><td>✓ Full</td><td>✓ Cabang</td><td>—</td><td>—</td><td>—</td><td>👁 Read</td></tr><tr><td>Work Order</td><td>✓</td><td>✓</td><td>👁</td><td>✓ Kasir</td><td>✓ Mekanik</td><td>👁</td></tr><tr><td>Inventory / PO</td><td>✓</td><td>✓</td><td>✓ Approve</td><td>✓ GR</td><td>👁</td><td>👁</td></tr><tr><td>HRD & Payroll</td><td>✓</td><td>✓ Cabang</td><td>✓</td><td>—</td><td>—</td><td>👁</td></tr><tr><td>Accounting / Pajak</td><td>✓</td><td>👁</td><td>✓ Full</td><td>—</td><td>—</td><td>👁</td></tr></tbody></table></div></div>
+    </section>
+
+    <!-- CRM -->
+    <section id="page-crm" class="page">
+      <div class="kpi-grid" id="crmKpi"></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">💎</span> CRM 360° — Pelanggan + Kendaraan + Histori + Loyalty</div><span class="panel-note">Tier, poin, voucher, CSAT/NPS, reminder servis</span></div><div id="crm360"></div></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🔔</span> Reminder Servis Berkala (Otomatis)</div><span class="panel-note">Hitung KM & waktu — broadcast WA template</span></div><div id="crmReminder"></div></div>
+    </section>
+
+    <section id="page-crm-booking" class="page">
+      <div class="kpi-grid" id="bookingKpi"></div>
+      <div class="panel"><div class="panel-head"><div><div class="panel-title"><span class="ico">📅</span> Booking & Antrian Bengkel — 4 Booking (WA/Telp/Aplikasi)</div><div class="panel-note">Channel, estimasi biaya, mekanik assign, status: Menunggu → Dikerjakan → Selesai</div></div><div class="filters"><button class="btn green sm" onclick="App.toast('➕ Booking baru — pilih pelanggan, kendaraan, layanan, slot jam')">➕ Booking</button><button class="btn outline sm" onclick="App.exportCSV('booking')">⬇ CSV</button></div></div><div class="table-wrap"><table class="data"><thead><tr><th>ID Booking</th><th>Pelanggan / Kendaraan</th><th>Layanan</th><th>Jadwal</th><th>Channel</th><th>Mekanik</th><th>Estimasi</th><th>Status</th></tr></thead><tbody id="bookingTable"></tbody></table></div></div>
+      <div class="panel"><div class="panel-title"><span class="ico">📋</span> Antrian Hari Ini (CB01)</div><div id="antrianBoard"></div></div>
+    </section>
+
+    <section id="page-crm-komplain" class="page">
+      <div class="kpi-grid" id="komplainKpi"></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🛎️</span> Komplain & Penyelesaian — 2 Kasus</div><span class="panel-note">Kategori, status Investigasi/Selesai, penanggung jawab, solusi & kompensasi</span></div><div class="table-wrap"><table class="data"><thead><tr><th>ID</th><th>Pelanggan</th><th>Tanggal</th><th>Keluhan</th><th>Kategori</th><th>Status</th><th>Penanggung</th><th>Solusi</th></tr></thead><tbody id="komplainTable"></tbody></table></div></div>
+      <div class="panel"><div class="panel-title"><span class="ico">⭐</span> Loyalty & Voucher Aktif</div><div id="loyaltyBoard"></div></div>
+    </section>
+
+    <!-- ERP WO -->
+    <section id="page-erp-wo" class="page">
+      <div class="kpi-grid" id="woKpi"></div>
+      <div class="panel"><div class="panel-head"><div><div class="panel-title"><span class="ico">📋</span> Work Order / SPK — 5 WO (Surat Perintah Kerja)</div><div class="panel-note">Progress, bayar (Belum/DP/Lunas), cabang, estimasi selesai. Klik ID untuk detail job + part & jasa.</div></div><div class="filters"><input type="search" id="woSearch" placeholder="Cari WO, nopol, pelanggan..."><select id="woStatus"><option value="all">Semua status</option><option value="Dikerjakan">Dikerjakan</option><option value="Menunggu Part">Menunggu Part</option><option value="QC">QC</option><option value="Selesai">Selesai</option></select><button class="btn green sm" onclick="App.toast('➕ WO baru — dari Booking/Estimasi, auto-assign mekanik')">➕ WO Baru</button></div></div><div class="table-wrap"><table class="data"><thead><tr><th>WO ID</th><th>Kendaraan / Pelanggan</th><th>Layanan</th><th>Mekanik</th><th>Progress</th><th>Masuk → Estimasi</th><th>Biaya</th><th>Bayar</th><th>Status</th></tr></thead><tbody id="woTable"></tbody></table></div></div>
+      <div class="kanban" id="woKanban"></div>
+    </section>
+
+    <!-- ERP ESTIMASI -->
+    <section id="page-erp-estimasi" class="page">
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🧾</span> Estimasi & Quotation — Penawaran Resmi ke Pelanggan</div><span class="panel-note">Rincian jasa + part + PPN 11% + diskon tier. Approve pelanggan → jadi WO.</span></div><div id="estimasiDemo"></div></div>
+      <div class="panel"><div class="panel-title"><span class="ico">📎</span> Template Quotation (Print/PDF)</div><div style="background:var(--navy-900);border:1px solid var(--line-strong);border-radius:12px;padding:16px;font-size:.82rem;line-height:1.6">
+        <b>PT BengkelFlow Digital — CB01 Mojokerto</b> · Jl. Raya Mojokerto No.88<br>
+        <span style="color:var(--muted)">NPWP 01.234.567.8-091.000 · Tel 0321-123456 · Email service@bengkelflow.id</span>
+        <hr style="border:none;border-top:1px dashed var(--line-strong);margin:12px 0">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><b>Pelanggan:</b> PT Sinar Armada — B 4567 EF Hino Deutro<br><b>Tanggal:</b> 2026-12-28 · <b>Berlaku 3 hari</b></div><div style="text-align:right"><b>No:</b> EST-20261228-001<br><b>Sales:</b> Rahmat Widodo</div></div>
+        <div class="table-wrap" style="margin-top:12px"><table class="data" style="min-width:560px"><thead><tr><th>Item</th><th>Qty</th><th>Harga</th><th>Subtotal</th></tr></thead><tbody><tr><td>Alternator Assy N04C 24V 60A</td><td>1</td><td>Rp5.450.000</td><td>Rp5.450.000</td></tr><tr><td>Jasa Alternator Test (0x31) + Pasang</td><td>1</td><td>Rp650.000</td><td>Rp650.000</td></tr><tr><td colspan="3" style="text-align:right">Subtotal</td><td><b>Rp6.100.000</b></td></tr><tr><td colspan="3" style="text-align:right">Diskon Platinum 15%</td><td style="color:#22c55e">-Rp915.000</td></tr><tr><td colspan="3" style="text-align:right">PPN 11%</td><td>Rp570.350</td></tr><tr><td colspan="3" style="text-align:right"><b>Grand Total</b></td><td><b>Rp5.755.350</b></td></tr></tbody></table></div>
+        <div style="color:var(--muted);font-size:.74rem;margin-top:8px">Syarat: DP 50% untuk part indent (Alphard/JPN). Garansi jasa 7 hari, part sesuai supplier. *Estimasi dapat berubah setelah bongkar.</div>
+      </div></div>
+    </section>
+
+    <!-- ERP QC -->
+    <section id="page-erp-qc" class="page">
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">✅</span> QC Checklist — 80+ Poin Inspeksi (Final Check sebelum Serah)</div><span class="panel-note">Kategori: Mesin, Electrical, Kaki-kaki, Rem, AC, Body, Test Drive. Kepala Bengkel approve.</span></div><div id="qcChecklist"></div></div>
+      <div class="panel"><div class="panel-title"><span class="ico">📸</span> Dokumentasi QC (Foto Sebelum/Sesudah)</div><div class="empty"><div class="ico">📷</div>Foto QC tersimpan per WO — bukti untuk pelanggan & audit.<br><button class="btn sm outline" onclick="App.toast('📸 Upload foto QC — terhubung ke WO')">Upload Foto</button></div></div>
+    </section>
+
+    <!-- ECU -->
+    <section id="page-ecu" class="page">
+      <div class="panel" style="border-left:4px solid #38bdf8"><div class="panel-title"><span class="ico">🔌</span> ECU Diagnostics — 16 Tipe · Full UDS Multi-Brand</div><div class="panel-note">Protokol CAN 500k / CAN-FD / J1939 / K-Line — Layanan 0x10/0x22/0x2E/0x31/0x27/0x14 — BCM 750/758 & AFS 7A0 leveling. Klik Scan di dashboard untuk tracer real-time. Full console di ECU Reader.</div></div>
+      <div class="kpi-grid" id="ecuKpi"></div>
+      <div class="panel"><div class="panel-title"><span class="ico">🧪</span> ECU Jobs — 9 Jobs (Lampu Alphard + semua skenario umum)</div><div class="table-wrap"><table class="data"><thead><tr><th>Job</th><th>Kendaraan</th><th>ECU</th><th>Parameter</th><th>DTC</th><th>Layanan</th><th>Status</th></tr></thead><tbody id="ecuJobsTable"></tbody></table></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="panel"><div class="panel-title"><span class="ico">⚡</span> HV Battery — 5 Unit Hybrid/EV</div><div id="hvBoard"></div></div><div class="panel"><div class="panel-title"><span class="ico">📡</span> DTC Catalog — 28 Kode</div><div id="dtcBoard" style="max-height:320px;overflow:auto"></div></div></div>
+    </section>
+
+    <!-- LEGACY ARMADA etc will be filled by legacy renderers -->
     <section id="page-armada" class="page">
-      <div class="panel-head" style="margin-bottom:12px">
-        <div class="panel-title"><span class="ico">🚗</span> Kendaraan · <span id="vehicleCount" style="color:#fbbf24">0</span> <span style="font-size:.7rem;color:#64748b;font-weight:600;letter-spacing:.5px" id="vehicleSubCount"></span></div>
-        <div class="panel-note">Filter per grup & tipe — klik badge untuk scan otomatis</div>
-      </div>
-      <div class="filters" style="margin-bottom:14px" id="grupFilters"></div>
-      <div class="filters" style="margin-bottom:14px" id="tipeFilters"></div>
-      <div class="table-wrap">
-        <table class="data">
-          <thead><tr><th>Kendaraan</th><th>Tipe / Grup</th><th>Tahun</th><th>Status</th><th>Aksi</th></tr></thead>
-          <tbody id="vehicleTableBody"></tbody>
-        </table>
-      </div>
+      <div class="panel-head" style="margin-bottom:12px"><div class="panel-title"><span class="ico">🚗</span> Armada (Legacy) · <span id="vehicleCount2" style="color:#fbbf24">0</span></div><div class="panel-note">Legacy view — gunakan Master Kendaraan untuk ERP</div></div>
+      <div class="filters" style="margin-bottom:10px" id="grupFilters2"></div>
+      <div class="filters" style="margin-bottom:12px" id="tipeFilters2"></div>
+      <div class="table-wrap"><table class="data"><thead><tr><th>Kendaraan</th><th>Tipe / Grup</th><th>Tahun</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="vehicleTableBody2"></tbody></table></div>
     </section>
 
-    <!-- LAPORAN PERBAIKAN -->
     <section id="page-laporan" class="page">
-      <div class="panel-head" style="margin-bottom:12px">
-        <div>
-          <div class="panel-title"><span class="ico">🛠️</span> Laporan Perbaikan · <span id="reportCount" style="color:#fbbf24">0</span></div>
-          <div class="panel-note">Auto-detect dari ELM327 akan masuk sebagai laporan baru (pending)</div>
-        </div>
-        <div class="filters">
-          <input type="search" id="reportSearch" placeholder="Cari kendaraan, mekanik, komponen...">
-          <select id="reportFilter">
-            <option value="all">Semua status</option>
-            <option value="pending">Pending</option>
-            <option value="selesai">Selesai</option>
-            <option value="verifikasi">Verifikasi</option>
-            <option value="ditolak">Ditolak</option>
-          </select>
-          <button class="btn green" id="btnNewReport" type="button">➕ Tambah</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table class="data">
-          <thead><tr><th>Tanggal</th><th>Kendaraan</th><th>Komponen & Skenario</th><th>Mekanik</th><th>Status</th><th></th></tr></thead>
-          <tbody id="reportTableBody"></tbody>
-        </table>
-      </div>
+      <div class="panel-head" style="margin-bottom:12px"><div><div class="panel-title"><span class="ico">🛠️</span> Laporan Perbaikan · <span id="reportCount" style="color:#fbbf24">0</span></div><div class="panel-note">Legacy — auto-detect ELM327 masuk sebagai laporan pending</div></div><div class="filters"><input type="search" id="reportSearch" placeholder="Cari kendaraan, mekanik, komponen..."><select id="reportFilter"><option value="all">Semua status</option><option value="pending">Pending</option><option value="selesai">Selesai</option><option value="verifikasi">Verifikasi</option><option value="ditolak">Ditolak</option></select><button class="btn green" id="btnNewReport" type="button">➕ Tambah</button></div></div>
+      <div class="table-wrap"><table class="data"><thead><tr><th>Tanggal</th><th>Kendaraan</th><th>Komponen & Skenario</th><th>Mekanik</th><th>Status</th><th></th></tr></thead><tbody id="reportTableBody"></tbody></table></div>
     </section>
 
-    <!-- MEKANIK -->
-    <section id="page-mekanik" class="page">
-      <div class="panel-head" style="margin-bottom:12px">
-        <div class="panel-title"><span class="ico">👷</span> Tim Mekanik</div>
+    <!-- INVENTORY -->
+    <section id="page-inv-stok" class="page">
+      <div class="kpi-grid" id="invKpi"></div>
+      <div class="panel"><div class="panel-head"><div><div class="panel-title"><span class="ico">📦</span> Stok Real-time per Gudang — FIFO & Kartu Stok</div><div class="panel-note">7 gudang (CB01 4, CB02 2, CB03 1). Klik SKU untuk kartu stok movement.</div></div><div class="filters"><input type="search" id="stokSearch" placeholder="Cari SKU/nama..."><select id="stokGudang"><option value="all">Semua gudang</option><option value="Gudang Oli">Gudang Oli</option><option value="Gudang HV (AC)">Gudang HV</option><option value="Rak B1">Rak B1</option><option value="Gudang Ban">Gudang Ban</option></select><button class="btn outline sm" onclick="App.exportCSV('stok')">⬇ Kartu Stok CSV</button></div></div><div class="table-wrap"><table class="data"><thead><tr><th>SKU</th><th>Nama</th><th>Gudang</th><th>Stok</th><th>Min</th><th>Status</th><th>HPP</th><th>Nilai Stok</th><th>Supplier</th></tr></thead><tbody id="stokTable"></tbody></table></div></div>
+      <div class="panel"><div class="panel-title"><span class="ico">📉</span> Fast vs Slow Moving (30 hari)</div><div id="invFastSlow"></div></div>
+    </section>
+
+    <section id="page-inv-po" class="page">
+      <div class="kpi-grid" id="poKpi"></div>
+      <div class="panel"><div class="panel-head"><div><div class="panel-title"><span class="ico">🛒</span> Pembelian / Purchase Order — 4 PO (Request → Approve → Dikirim → Diterima)</div><div class="panel-note">Alur: Request Gudang → Approve Finance/Kepala Cabang → Kirim Supplier → GR & QC → Hutang</div></div><div class="table-wrap"><table class="data"><thead><tr><th>PO ID</th><th>Supplier</th><th>Tanggal</th><th>Items</th><th>Total</th><th>Status</th><th>ETA</th><th>Request → Approve</th></tr></thead><tbody id="poTable"></tbody></table></div><button class="btn green sm" onclick="App.toast('➕ Buat PO — pilih supplier, items, termin, kirim WA/email ke supplier')">➕ Buat PO</button></div>
+    </section>
+
+    <section id="page-inv-gr" class="page">
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🚚</span> Penerimaan Barang (GR) & QC</div><span class="panel-note">Goods Receipt — cek qty vs PO, QC Lolos/Klaim, update stok & hutang</span></div><div class="table-wrap"><table class="data"><thead><tr><th>GR ID</th><th>PO</th><th>Supplier</th><th>Tanggal</th><th>Items</th><th>QC</th><th>Selisih</th><th>Gudang</th></tr></thead><tbody id="grTable"></tbody></table></div></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🔄</span> Transfer Antar Gudang — 1 Transfer Aktif</div><span class="panel-note">CB01 → CB02, kurir armada internal</span></div><div class="table-wrap"><table class="data"><thead><tr><th>ID</th><th>Dari → Ke</th><th>Items</th><th>Tanggal</th><th>Status</th><th>Kurir</th><th>ETA</th></tr></thead><tbody id="transferTable"></tbody></table></div></div>
+    </section>
+
+    <section id="page-inv-opname" class="page">
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">📝</span> Stock Opname & Adjustment — 30 Hari Terakhir</div><span class="panel-note">Perhitungan fisik vs sistem, selisih, penyebab (rusak/hilang), jurnal penyesuaian</span></div><div id="opnameDemo"></div></div>
+    </section>
+
+    <!-- HRD -->
+    <section id="page-hrd-karyawan" class="page">
+      <div class="kpi-grid" id="hrdKpi"></div>
+      <div class="panel"><div class="panel-head"><div><div class="panel-title"><span class="ico">👷</span> Master Karyawan — 7 Karyawan (Tetap/Kontrak) — 3 Cabang</div><div class="panel-note">NIK, jabatan, TMT, gaji pokok, tunjangan, BPJS, status. Klik nama untuk detail & kontrak.</div></div><div class="filters"><input type="search" id="karyawanSearch" placeholder="Cari nama/NIK/jabatan..."><button class="btn green sm" onclick="App.toast('➕ Tambah karyawan — NIK, BPJS, gaji, kontrak')">➕ Karyawan</button></div></div><div class="table-wrap"><table class="data"><thead><tr><th>Karyawan</th><th>NIK</th><th>Jabatan</th><th>Cabang</th><th>TMT</th><th>Gaji Pokok</th><th>Total Tunj</th><th>Status</th></tr></thead><tbody id="karyawanTable"></tbody></table></div></div>
+    </section>
+
+    <section id="page-hrd-absensi" class="page">
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">⏰</span> Absensi Harian — Desember 2026 (Lembur otomatis hitung)</div><span class="panel-note">Masuk/Keluar, lembur (jam), status Hadir/Terlambat/Cuti. Export payroll.</span></div><div class="table-wrap"><table class="data"><thead><tr><th>Tanggal</th><th>Karyawan</th><th>Masuk</th><th>Keluar</th><th>Lembur</th><th>Status</th><th>Ket</th></tr></thead><tbody id="absensiTable"></tbody></table></div></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🏖️</span> Cuti & Izin — 3 Pengajuan (Tahunan/Sakit)</div><span class="panel-note">Saldo cuti 12 hari/tahun, approve atasan</span></div><div class="table-wrap"><table class="data"><thead><tr><th>ID</th><th>Karyawan</th><th>Jenis</th><th>Tanggal</th><th>Sisa</th><th>Status</th><th>Approve</th></tr></thead><tbody id="cutiTable"></tbody></table></div><button class="btn outline sm" onclick="App.toast('Pengajuan cuti baru — otomatis cek saldo')">Ajukan Cuti</button></div>
+    </section>
+
+    <section id="page-hrd-payroll" class="page">
+      <div class="kpi-grid" id="payrollKpi"></div>
+      <div class="panel"><div class="panel-head"><div><div class="panel-title"><span class="ico">💰</span> Payroll — Perhitungan Gaji Bulanan (BPJS + PPh 21)</div><div class="panel-note">Brutto = Pokok + TunjTetap + TunjTidak + Lembur. Potongan: BPJS TK (2% karyawan, 3.7% perusahaan), BPJS Kes (1% karyawan, 4% perusahaan), PPh21 progresif. Netto transfer BCA. Payroll Des masih <b>Draft (belum closing)</b>.</div></div><div class="table-wrap"><table class="data"><thead><tr><th>Periode</th><th>Karyawan</th><th>Brutto</th><th>BPJS TK</th><th>BPJS Kes</th><th>PPh21</th><th>Netto</th><th>Status</th></tr></thead><tbody id="payrollTable"></tbody></table></div><button class="btn amber sm" onclick="App.toast('🔒 Closing Payroll Des 2026 — jurnal otomatis ke Accounting & generate slip PDF')">🔒 Closing Payroll Des</button> <button class="btn outline sm" onclick="App.toast('📄 Slip gaji PDF — kirim WA/email ke karyawan')">📄 Cetak Slip</button></div>
+      <div class="panel"><div class="panel-title"><span class="ico">🎁</span> THR & Bonus Tahunan</div><div class="empty"><div class="ico">🎉</div>THR Idul Fitri 2026: 1× gaji pokok (pro-rata <1 tahun). Bonus tahunan berdasarkan KPI & laba. <br><button class="btn sm outline" onclick="App.toast('Hitung THR — otomatis pro-rata')">Hitung THR</button></div></div>
+      <div class="panel" id="slipPreview"><div class="panel-title"><span class="ico">🧾</span> Preview Slip Gaji — Akbar Fauzi Des 2026 (Draft)</div><div class="pay-slip" style="margin-top:10px"><div style="text-align:center;font-weight:800">PT BengkelFlow Digital — Slip Gaji</div><div style="text-align:center;color:var(--muted);font-size:.74rem">Periode Des 2026 · CB01 Mojokerto · NIK 3578021505900002</div><div style="margin-top:12px;font-weight:700">Akbar Fauzi — Mekanik Diesel Senior</div><div class="pay-row"><span>Gaji Pokok</span><span>Rp5.200.000</span></div><div class="pay-row"><span>Tunjangan Tetap</span><span>Rp800.000</span></div><div class="pay-row"><span>Tunjangan Tidak Tetap</span><span>Rp650.000</span></div><div class="pay-row"><span>Lembur 1,5 jam × Rp... </span><span>Rp485.000</span></div><div class="pay-row total"><span>BRUTTO</span><span>Rp7.335.000</span></div><div class="pay-row"><span>Potongan BPJS TK (2%)</span><span style="color:#ef4444">-Rp262.500</span></div><div class="pay-row"><span>Potongan BPJS Kes (1%)</span><span style="color:#ef4444">-Rp52.000</span></div><div class="pay-row"><span>PPh 21 (progresif 5%)</span><span style="color:#ef4444">-Rp68.500</span></div><div class="pay-row total"><span>NETTO DITERIMA (Transfer BCA)</span><span style="color:#22c55e">Rp6.952.000</span></div><div style="color:var(--muted);font-size:.70rem;margin-top:8px">* BPJS perusahaan (3.7% TK + 4% Kes) dibayar perusahaan tidak potong karyawan. Slip sah tanpa tanda tangan — digital.</div></div></div>
+    </section>
+
+    <section id="page-hrd-kpi" class="page">
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">⭐</span> KPI & Penilaian Kinerja — 4 Karyawan (Mekanik & Kasir)</div><span class="panel-note">WO selesai, on-time, CSAT, produktivitas (jam efektif / jam kerja), grade A+/A/B. Review bulanan.</span></div><div class="table-wrap"><table class="data"><thead><tr><th>Karyawan</th><th>Role</th><th>WO</th><th>Selesai</th><th>On-Time</th><th>CSAT</th><th>Produktivitas</th><th>Grade</th></tr></thead><tbody id="kpiTable"></tbody></table></div><button class="btn outline sm" onclick="App.toast('Penilaian KPI Des — otomatis dari WO & Absensi')">Generate KPI Des</button></div>
+    </section>
+
+    <!-- ACCOUNTING -->
+    <section id="page-acc-coa" class="page">
+      <div class="kpi-grid" id="coaKpi"></div>
+      <div class="panel"><div class="panel-head"><div><div class="panel-title"><span class="ico">📚</span> Chart of Accounts (COA) — PSAK 4 Digit — 16 Akun Inti</div><div class="panel-note">Tipe: Aset Lancar/Tetap, Kewajiban, Ekuitas, Pendapatan, Beban. Saldo D/K. Persediaan & Hutang terhubung real-time ke Inventory/PO.</div></div><div class="filters"><button class="btn green sm" onclick="App.toast('➕ Akun baru — kode 4 digit, tipe, saldo awal')">➕ Akun</button><button class="btn outline sm" onclick="App.exportCSV('coa')">⬇ Export COA</button></div></div><div class="table-wrap"><table class="data"><thead><tr><th>Kode</th><th>Nama Akun</th><th>Tipe</th><th>Saldo</th><th>D/K</th></tr></thead><tbody id="coaTable"></tbody></table></div></div>
+    </section>
+
+    <section id="page-acc-jurnal" class="page">
+      <div class="kpi-grid" id="jurnalKpi"></div>
+      <div class="panel"><div class="panel-head"><div><div class="panel-title"><span class="ico">📒</span> Jurnal Umum — 5 Jurnal Terbaru (Double-Entry)</div><div class="panel-note">Debit = Kredit, auto-balance. Terposting dari WO, PO, GR, Payroll. Klik untuk ledger.</div></div><div class="table-wrap"><table class="data"><thead><tr><th>ID Jurnal</th><th>Tanggal</th><th>Keterangan</th><th>Akun</th><th>Debit</th><th>Kredit</th><th>Status</th><th>User</th></tr></thead><tbody id="jurnalTable"></tbody></table></div><button class="btn green sm" onclick="App.toast('➕ Jurnal manual — pilih akun D/K, auto-balance check')">➕ Jurnal Manual</button></div>
+      <div class="panel"><div class="panel-title"><span class="ico">📖</span> Buku Besar — Contoh Akun 1301 Persediaan</div><div id="bukuBesar"></div></div>
+    </section>
+
+    <section id="page-acc-apar" class="page">
+      <div class="kpi-grid" id="aparKpi"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="panel" style="margin:0"><div class="panel-head"><div class="panel-title"><span class="ico">📥</span> Hutang Usaha (AP) — 3 Invoice Supplier</div></div><div class="table-wrap"><table class="data"><thead><tr><th>ID</th><th>Supplier</th><th>Invoice</th><th>Jatuh Tempo</th><th>Total</th><th>Bayar</th><th>Sisa</th><th>Status</th></tr></thead><tbody id="apTable"></tbody></table></div></div>
+        <div class="panel" style="margin:0"><div class="panel-head"><div class="panel-title"><span class="ico">📤</span> Piutang Usaha (AR) — 4 Invoice Pelanggan</div></div><div class="table-wrap"><table class="data"><thead><tr><th>ID</th><th>Pelanggan</th><th>Invoice</th><th>Jatuh Tempo</th><th>Total</th><th>Sisa</th><th>Status</th></tr></thead><tbody id="arTable"></tbody></table></div></div>
       </div>
+      <div class="panel"><div class="panel-title"><span class="ico">⏳</span> Aging Schedule (Umur Hutang/Piutang)</div><div id="agingDetail"></div></div>
+    </section>
+
+    <section id="page-acc-aset" class="page">
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🏗️</span> Aset Tetap & Penyusutan — 3 Aset Bengkel (Garis Lurus)</div><span class="panel-note">Lift, Scanner, Compressor. Penyusutan per tahun, akumulasi, nilai buku. Jurnal otomatis tiap bulan.</span></div><div class="table-wrap"><table class="data"><thead><tr><th>Kode</th><th>Nama Aset</th><th>Kategori</th><th>Tgl Perolehan</th><th>Harga</th><th>Umur</th><th>Susut/Th</th><th>Akumulasi</th><th>Nilai Buku</th><th>Lokasi</th></tr></thead><tbody id="asetTable"></tbody></table></div></div>
+    </section>
+
+    <section id="page-acc-pajak" class="page">
+      <div class="kpi-grid" id="pajakKpi"></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🧮</span> Pajak — PPN 11% & PPh 21 (e-Faktur & e-Bupot)</div><span class="panel-note">PPN Keluaran (jual) vs Masukan (beli) — lebih bayar/kurang bayar. PPh21 karyawan dipotong perusahaan, setor ke DJP.</span></div><div class="table-wrap"><table class="data"><thead><tr><th>Periode</th><th>Jenis Pajak</th><th>Dasar</th><th>Pajak</th><th>Status</th><th>Jatuh Tempo</th><th>e-Faktur</th></tr></thead><tbody id="pajakTable"></tbody></table></div><button class="btn amber sm" onclick="App.toast('📤 Lapor SPT Masa — generate CSV e-Faktur & e-Bupot')">📤 Lapor SPT</button></div>
+    </section>
+
+    <!-- LAPORAN -->
+    <section id="page-laporan-eksekutif" class="page">
+      <div class="kpi-grid" id="lapEksekutifKpi"></div>
+      <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:12px">
+        <div class="panel" style="margin:0"><div class="panel-head"><div class="panel-title"><span class="ico">💹</span> Laba Rugi (Des 2026 — MTD 28 hari)</div><button class="btn xs outline" onclick="App.exportCSV('labarugi')">⬇ PDF</button></div><div id="lapLabaRugi"></div></div>
+        <div class="panel" style="margin:0"><div class="panel-head"><div class="panel-title"><span class="ico">⚖️</span> Neraca (Per 28 Des 2026)</div></div><div id="lapNeraca"></div></div>
+      </div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">💸</span> Arus Kas (Cash Flow) — Metode Tidak Langsung</div></div><div id="lapArusKas"></div></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">📑</span> Audit Trail — 5 Aktivitas Terakhir</div></div><div class="timeline" id="auditTrail"></div></div>
+    </section>
+
+    <section id="page-laporan-operasional" class="page">
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🔧</span> Laporan Operasional — WO & Mekanik</div><button class="btn xs outline" onclick="App.exportCSV('operasional')">⬇ Excel</button></div><div id="lapOperasional"></div></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">📦</span> Laporan Inventory — Nilai Persediaan & Movement</div></div><div id="lapInventory"></div></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">👷</span> Laporan HRD — Absensi & Payroll Summary</div></div><div id="lapHrd"></div></div>
+    </section>
+
+    <!-- LEGACY MEKANIK / ANALITIK / BILLING -->
+    <section id="page-mekanik" class="page">
+      <div class="panel-head" style="margin-bottom:12px"><div class="panel-title"><span class="ico">👷</span> Tim Mekanik (Legacy)</div></div>
       <div class="mech-grid" id="mechGrid"></div>
     </section>
 
-    <!-- ENTERPRISE MODULES -->
-    <section id="page-erp" class="page"></section>
-    <section id="page-crm" class="page"></section>
-    <section id="page-hrd" class="page"></section>
-    <section id="page-accounting" class="page"></section>
-    <section id="page-inventory" class="page"></section>
-    <section id="page-master" class="page"></section>
-    <section id="page-reports" class="page"></section>
-
-    <!-- BILLING -->
     <section id="page-billing" class="page">
-      <div class="panel">
-        <h2>💳 Billing Pro</h2>
-        <p style="color:var(--muted);margin:6px 0 16px">Free 5 kendaraan · Pro 32 kendaraan 16 tipe + Full Enterprise ERP · Rp199k/bln <span style="font-size:11px;border:1px solid #334155;padding:2px 8px;border-radius:999px">Midtrans Snap live</span></p>
-        <div class="split-2">
-          <div class="kpi" style="padding:18px;border:1px solid #334155">
-            <h3>Free Trial</h3>
-            <div style="font-size:2rem;font-weight:800;margin:8px 0">Rp0</div>
-            <div>5 kendaraan · 20 UDS/hari</div>
-            <div style="font-size:12px;opacity:.7;margin:8px 0">Cocok untuk bengkel kecil. Trial 14 hari, tanpa kartu.</div>
-            <button class="btn outline sm" type="button" onclick="App.toast('Free aktif — tambah max 5 kendaraan')">Mulai Free</button>
-            <div style="font-size:11px;opacity:.6;margin-top:8px">Quota: <span id="freeQuota">-</span></div>
-          </div>
-          <div class="kpi" style="padding:18px;border:2px solid #22c55e;background:linear-gradient(135deg,#052e16,#020617)">
-            <h3>Pro Enterprise ⭐ <span style="font-size:11px;background:#22c55e;color:#000;padding:2px 8px;border-radius:999px">Paling populer</span></h3>
-            <div style="font-size:2rem;font-weight:800;margin:8px 0">Rp199k<span style="font-size:1rem">/bln</span></div>
-            <div>32 kendaraan · unlimited UDS · Full ERP/CRM/HRD/Accounting · PITR 30 hari · invoice PPN 11%</div>
-            <div style="margin:12px 0;display:grid;gap:8px">
-              <button class="btn green" id="btnCheckoutPro" type="button" onclick="App.checkoutPro()">💳 Bayar Pro via Midtrans</button>
-              <button class="btn outline sm" type="button" onclick="window.open('../../docs/TERMS_PRIVACY_DISCLAIMER.md','_blank')">Lihat Terms</button>
-              <button class="btn outline sm" type="button" onclick="App.downloadInvoice()">📄 Download Invoice PPN Sample</button>
-            </div>
-            <div style="font-size:11px;opacity:.7">Order: <span id="orderId">-</span> · Status: <span id="billingStatus" class="badge">-</span></div>
-            <div style="font-size:11px;opacity:.6;margin-top:6px">Quota: <span id="billingQuota">loading…</span></div>
-          </div>
-        </div>
-        <div style="margin-top:12px;padding:12px;background:#020617;border:1px solid #1e293b;border-radius:10px;font-size:12px">
-          <div style="font-weight:700;margin-bottom:6px">🔗 Uptime & Sentry</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <span class="badge" style="border-color:#22c55e;color:#22c55e">Pages: n30ak.github.io/BengkelFlow ✓</span>
-            <span class="badge" id="sentryBadge" style="border-color:#334155">Sentry: not configured</span>
-            <span class="badge" id="uptimeBadge" style="border-color:#38bdf8;color:#38bdf8">Uptime: 15m cron</span>
-          </div>
-          <div style="opacity:.6;margin-top:6px">Set <code>window.SENTRY_DSN</code> & <code>SUPABASE_ANON_KEY</code> di <code>.env.example</code>. Monitor di <a href="https://github.com/n30AK/BengkelFlow/actions/workflows/uptime.yml" target="_blank" style="color:#38bdf8">Actions → Uptime</a></div>
-        </div>
+      <div class="card"><h2>💳 Billing Pro</h2><p style="color:var(--muted)">Free 5 kendaraan · Pro 32 kendaraan 16 tipe · 199k/bln <span style="font-size:11px;border:1px solid #334155;padding:2px 6px;border-radius:999px">Midtrans Snap live</span></p>
+      <div class="grid" style="grid-template-columns:1fr 1fr;display:grid;gap:12px">
+        <div class="kpi" style="padding:16px;border:1px solid #334155"><h3>Free Trial</h3><div style="font-size:2rem;font-weight:800">Rp0</div><div>5 kendaraan · 20 UDS/hari</div><div style="font-size:11px;opacity:.7;margin:6px 0">Trial 14 hari, tanpa kartu.</div><button class="btn outline sm" onclick="App.toast('Free aktif — max 5 kendaraan')">Mulai Free</button><div style="font-size:11px;opacity:.6;margin-top:8px">Quota: <span id="freeQuota">-</span></div></div>
+        <div class="kpi" style="padding:16px;border:2px solid #22c55e;background:linear-gradient(135deg,#052e16,#020617)"><h3>Pro ⭐ <span style="font-size:11px;background:#22c55e;color:#000;padding:2px 6px;border-radius:999px">Paling populer</span></h3><div style="font-size:2rem;font-weight:800">Rp199k<span style="font-size:1rem">/bln</span></div><div>32 kendaraan · unlimited UDS · PITR 30 hari · invoice PPN 11%</div>
+        <div style="margin:12px 0;display:grid;gap:8px"><button id="btnCheckoutPro" class="btn green" onclick="App.checkoutPro()">💳 Bayar Pro via Midtrans</button><button class="btn outline sm" onclick="window.open('../../docs/TERMS_PRIVACY_DISCLAIMER.md','_blank')">Lihat Terms</button><button class="btn outline sm" onclick="App.downloadInvoice()">📄 Download Invoice PPN Sample</button></div><div style="font-size:11px;opacity:.7">Order: <span id="orderId">-</span> · Status: <span id="billingStatus" class="badge">-</span></div><div style="font-size:11px;opacity:.6;margin-top:6px">Quota: <span id="billingQuota">loading…</span></div></div>
+      </div>
+      <div style="margin-top:12px;padding:10px;background:#020617;border:1px solid #1e293b;border-radius:10px;font-size:12px"><div style="font-weight:700;margin-bottom:6px">🔗 Uptime & Sentry</div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge" style="border-color:#22c55e;color:#22c55e">Pages: n30ak.github.io/BengkelFlow ✓</span><span class="badge" id="sentryBadge" style="border-color:#334155">Sentry: not configured</span><span class="badge" id="uptimeBadge" style="border-color:#38bdf8;color:#38bdf8">Uptime: 15m cron</span></div></div>
       </div>
     </section>
 
-    <!-- ANALITIK -->
     <section id="page-analitik" class="page">
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title"><span class="ico">🏷️</span> Armada per Tipe (16 tipe)</div></div>
-        <div id="tipeBars"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title"><span class="ico">🔥</span> Kerusakan per komponen</div></div>
-        <div id="compBars2"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title"><span class="ico">📊</span> Status laporan</div></div>
-        <div id="statusBars"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title"><span class="ico">👷</span> Performa mekanik</div></div>
-        <div class="table-wrap">
-          <table class="data">
-            <thead><tr><th>Mekanik</th><th>Peran</th><th>Laporan</th><th>Selesai</th></tr></thead>
-            <tbody id="mechanicStats"></tbody>
-          </table>
-        </div>
-      </div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🏷️</span> Armada per Tipe (16 tipe)</div></div><div id="tipeBars"></div></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">🔥</span> Kerusakan per komponen</div></div><div id="compBars2"></div></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">📊</span> Status laporan</div></div><div id="statusBars"></div></div>
+      <div class="panel"><div class="panel-head"><div class="panel-title"><span class="ico">👷</span> Performa mekanik</div></div><div class="table-wrap"><table class="data"><thead><tr><th>Mekanik</th><th>Peran</th><th>Laporan</th><th>Selesai</th></tr></thead><tbody id="mechanicStats"></tbody></table></div></div>
     </section>
+
   </main>
 </div>
 
-<!-- MODAL -->
-<div class="modal-backdrop" id="modal">
-  <div class="modal" role="dialog" aria-modal="true">
-    <div id="modalBody"></div>
-  </div>
-</div>
-
+<div class="modal-backdrop" id="modal"><div class="modal" role="dialog" aria-modal="true"><button class="modal-close" onclick="App.closeModal()">✕</button><div id="modalBody"></div></div></div>
 <div class="toast" id="toast"></div>
-
-<div style="text-align:center;padding:20px;color:#64748b;font-size:.72rem">
-  BengkelFlow Enterprise v2.0 · 32 armada · 16 tipe dalam 4 grup · ERP · CRM · HRD & Payroll · Accounting · Inventory · Master Data · <a href="../../packages/core/system-flow/index.html" style="color:#38bdf8">simulasi sistem</a>
+<div style="text-align:center;padding:18px;color:#64748b;font-size:.70rem;border-top:1px solid #1e293b;margin-top:8px">
+  BengkelFlow Enterprise v2.0 · ERP · CRM · HRD & Payroll · Accounting (PSAK) · Inventory (FIFO) · 32 armada · 16 tipe · 3 cabang · 7 gudang · <a href="../packages/core/system-flow/index.html" style="color:#38bdf8">simulasi sistem</a> · <a href="https://github.com/n30AK/BengkelFlow/releases/download/v1.0-commercial/BengkelFlow-v1.0-commercial-debug.apk" style="color:#22c55e">APK Debug 5.6MB</a>
 </div>
-
-<!-- Sentry — set window.SENTRY_DSN before this -->
 <script src="https://browser.sentry-cdn.com/8.24.0/bundle.min.js" crossorigin="anonymous"></script>
 <script>window.SENTRY_DSN = window.SENTRY_DSN || ""; window.SENTRY_DSN && Sentry.init({dsn: window.SENTRY_DSN, tracesSampleRate: 0.1});</script>
 <script src="data.js"></script>
-<script src="enterprise-data.js"></script>
-<script src="enterprise-app.js"></script>
 <script src="app.js"></script>
-
-<script>
-document.addEventListener('DOMContentLoaded', ()=>{
-  const b=document.getElementById('sentryBadge');
-  if(b) b.textContent = window.SENTRY_DSN ? 'Sentry: configured' : 'Sentry: not configured (set .env)';
-  const ub=document.getElementById('uptimeBadge');
-  if(ub) ub.textContent = 'Uptime: 15m cron ✓';
-});
-</script>
 </body>
 </html>
