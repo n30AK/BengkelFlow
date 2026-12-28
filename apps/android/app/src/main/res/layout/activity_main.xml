@@ -140,6 +140,16 @@
             android:text="@string/btn_open_bagan"
             android:layout_marginTop="8dp"/>
 
+        <Button
+            android:id="@+id/btnEnterprise"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#f59e0b"
+            android:textColor="#0f172a"
+            android:textStyle="bold"
+            android:text="🏢 Buka Enterprise Dashboard"
+            android:layout_marginTop="8dp"/>
+
         <!-- Auto detect result -->
         <FrameLayout
             android:id="@+id/cardAuto"
@@ -205,7 +215,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="BengkelFlow v1.1 · 24 armada · 12 tipe (mobil-penumpang/motor/niaga) · Auto-detect saat ELM327 terhubung"
+            android:text="BengkelFlow v2.0 · 32 armada · 16 tipe (4 grup) · Enterprise + Auto-detect ELM327"
             android:textColor="@color/txt_muted"
             android:textSize="11sp"
             android:gravity="center"

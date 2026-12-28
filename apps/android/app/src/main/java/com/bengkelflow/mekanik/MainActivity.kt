@@ -1,5 +1,5 @@
 // ============================================================
-//  MainActivity — BengkelFlow Mekanik v1.1
+//  MainActivity — BengkelFlow Mekanik v2.0
 //  Auto-detect: saat HP terhubung via ELM327, langsung scan
 //  12 tipe kendaraan dalam 3 grup (mobil-penumpang/motor/niaga)
 // ============================================================
@@ -32,6 +32,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnLiveData: Button
     private lateinit var btnClearDtc: Button
     private lateinit var btnBagan: Button
+    private lateinit var btnEnterprise: Button
     private lateinit var tvStatus: TextView
     private lateinit var tvOutput: TextView
     private lateinit var tvAutoResult: TextView
@@ -75,6 +76,7 @@ class MainActivity : AppCompatActivity() {
         btnLiveData = findViewById(R.id.btnLiveData)
         btnClearDtc = findViewById(R.id.btnClearDtc)
         btnBagan = findViewById(R.id.btnBagan)
+        btnEnterprise = findViewById(R.id.btnEnterprise)
         tvStatus = findViewById(R.id.tvStatus)
         tvOutput = findViewById(R.id.tvOutput)
         tvAutoResult = findViewById(R.id.tvAutoResult)
@@ -101,6 +103,7 @@ class MainActivity : AppCompatActivity() {
         btnLiveData.setOnClickListener { toggleLiveData() }
         btnClearDtc.setOnClickListener { clearDTC() }
         btnBagan.setOnClickListener { openBagan() }
+        btnEnterprise.setOnClickListener { openEnterprise() }
 
         updateStatus("Siap — pilih tipe kendaraan, hubungkan ELM327")
         ensureBluetoothPermission()

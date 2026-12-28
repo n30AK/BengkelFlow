@@ -20,4 +20,5 @@
     <string name="lbl_dtc_cleared">DTC berhasil dihapus (Mode 04)</string>
     <string name="lbl_auto_title">Deteksi Otomatis — saat HP terhubung, masalah langsung muncul</string>
     <string name="lbl_vehicle_type">Jenis Kendaraan</string>
+    <string name="btn_open_enterprise">🏢 Buka Enterprise Dashboard</string>
 </resources>

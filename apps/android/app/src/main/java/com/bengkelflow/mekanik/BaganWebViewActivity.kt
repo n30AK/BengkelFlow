@@ -20,6 +20,10 @@ class BaganWebViewActivity : AppCompatActivity() {
         webView.setBackgroundColor(0x00000000)
         webView.webViewClient = WebViewClient()
 
-        webView.loadUrl("file:///android_asset/bagan.html")
+        val url = intent.getStringExtra("url") ?: "file:///android_asset/bagan.html"
+        val title = intent.getStringExtra("title")
+        if (title != null) supportActionBar?.title = title
+        // Enable internet for enterprise dashboard
+        webView.loadUrl(url)
     }
 }
