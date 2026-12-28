@@ -26,6 +26,8 @@ const App = (function(){
   function render(pageId){
     const store=getStore();
     const fn={overview:renderOverview, armada:renderArmada, laporan:renderLaporan, mekanik:renderMekanik, analitik:renderAnalitik, billing:renderBilling}[pageId];
+    // expose for inline onclick
+    window.App = window.App || {};
     if(fn) fn(store);
   }
 
@@ -175,7 +177,63 @@ const App = (function(){
   if(!url||!key){ el.textContent='(set SUPABASE_URL/ANON_KEY untuk cek quota)'; return; }
   fetch(url+'/rest/v1/v_billing_usage?select=*', {headers:{apikey:key, Authorization:'Bearer '+key}})
     .then(r=>r.json()).then(j=>{ el.textContent = JSON.stringify(j[0]||j).slice(0,200); }).catch(e=>{ el.textContent='gagal fetch '+e; });
-}
+  }
+
+  async function checkoutPro(){
+    const btn=document.getElementById('btnCheckoutPro');
+    const orderEl=document.getElementById('orderId');
+    const statusEl=document.getElementById('billingStatus');
+    const url = window.SUPABASE_URL;
+    const key = window.SUPABASE_ANON_KEY;
+    const fnUrl = (url ? url.replace('.supabase.co','') : '') ? (window.EDGE_URL || (url + '/functions/v1/midtrans-checkout')) : null;
+    // Fallback: use local mock if no Supabase configured
+    if(!url || !key){
+      toast('SUPABASE_URL belum set — pakai mock order');
+      const mockOrder = 'BF-MOCK-'+Date.now();
+      if(orderEl) orderEl.textContent = mockOrder;
+      if(statusEl){ statusEl.textContent='mock — set .env.example'; statusEl.className='badge warn'; }
+      // Simulate redirect after 1s
+      setTimeout(()=>{ toast('Mock checkout → redirect ke Midtrans Sandbox (demo)'); window.open('https://app.sandbox.midtrans.com/snap/v2/vtweb/'+mockOrder,'_blank'); }, 800);
+      try{ window.open('../../samples/invoice-sample.pdf','_blank'); }catch(_){}
+      return;
+    }
+    if(btn){ btn.disabled=true; btn.textContent='⏳ Membuat Snap...'; }
+    try{
+      // Get bengkel_id from first kendaraan or default demo
+      let bengkel_id = null;
+      try{
+        const r = await fetch(url + '/rest/v1/bengkel?select=id&limit=1', { headers:{ apikey:key, Authorization:'Bearer '+key }});
+        const j = await r.json();
+        bengkel_id = j?.[0]?.id;
+      }catch(_){}
+      if(!bengkel_id){ toastErr('bengkel_id tidak ditemukan — cek RLS'); if(btn){btn.disabled=false; btn.textContent='💳 Bayar Pro via Midtrans';} return; }
+      const endpoint = window.MIDTRANS_FN_URL || (url + '/functions/v1/midtrans-checkout');
+      const r2 = await fetch(endpoint, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', apikey:key, Authorization:'Bearer '+key },
+        body: JSON.stringify({ bengkel_id, plan_id:'pro' })
+      });
+      const j2 = await r2.json();
+      if(orderEl) orderEl.textContent = j2.order_id || j2.orderId || '-';
+      if(statusEl){ statusEl.textContent = j2.mock ? 'mock — set MIDTRANS_SERVER_KEY' : 'redirecting...'; statusEl.className='badge ok'; }
+      toast('Order ' + (j2.order_id||'') + ' — redirect ke Midtrans');
+      if(j2.redirect_url) window.open(j2.redirect_url,'_blank');
+      if(j2.token) console.log('Midtrans token', j2.token);
+    }catch(e){
+      toastErr('Checkout gagal', e);
+      if(statusEl){ statusEl.textContent='error'; statusEl.className='badge bad'; }
+    }finally{
+      if(btn){ btn.disabled=false; btn.textContent='💳 Bayar Pro via Midtrans'; }
+    }
+  }
+  function downloadInvoice(){
+    // Use generator sample — in prod, fetch from webhook invoice
+    const a=document.createElement('a'); a.href='../../samples/invoice-sample.pdf'; a.download='invoice-sample.pdf'; a.click();
+    toast('Download invoice PPN sample — real invoice dari webhook setelah settlement');
+  }
+  // expose for billing page
+  window.AppCheckout = { checkoutPro, downloadInvoice };
+
 function renderAnalitik(store){
     const counts=componentCounts(store); const max=counts.length?counts[0][1]:1;
     $('compBars2').innerHTML=counts.map(([c,n])=>`<div class="bar-row"><div class="bar-label">${esc(c.toUpperCase())}</div><div class="bar-track"><div class="bar-fill red" style="width:${Math.round(n/max*100)}%"></div></div><div class="bar-val">${n}×</div></div>`).join('');
@@ -189,7 +247,7 @@ function renderAnalitik(store){
   function saveRepair(store){ const vId=$('mVehicle').value; const mId=$('mMechanic').value; const comp=$('mComponent').value.trim(); const scen=$('mScenario').value.trim()||'-'; const dtc=$('mDTC').value.split(',').map(s=>s.trim()).filter(Boolean); const note=$('mNote').value.trim(); if(!comp){ toast('Isi komponen dulu'); return; } const now=new Date(); const repair={ id:'r'+Date.now(), kendaraanId:vId, komponen:comp.toLowerCase(), skenario:scen, mekanikId:mId, status:'pending', dt:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}), tanggal:now.toISOString().slice(0,10), diagnostik:note||'(belum diisi)', dtc:dtc }; store.repairs.push(repair); saveStore(store); $('modal').classList.remove('open'); toast('Laporan baru disimpan'); render('laporan'); }
   function randomAutoDetect(){ const store=getStore(); const v=store.vehicles[Math.floor(Math.random()*store.vehicles.length)]; const res=simulateAutoDetect(v.tipe); showTraceAnimation(v,res); if(!res.sehat){ const first=res.details[0]; const now=new Date(); const rep={ id:'r'+Date.now(), kendaraanId:v.id, komponen:first.komponen, skenario:first.skenario, mekanikId:store.mechanics[1]?.id||store.mechanics[0].id, status:'pending', dt:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}), tanggal:now.toISOString().slice(0,10), diagnostik: res.details.map(d=>`${d.code}: ${d.diagnostik}`).join(' | ')+` | Live: RPM ${res.live.rpm}`, dtc:res.dtc }; store.repairs.push(rep); saveStore(store); } activate('overview'); }
   function init(){ document.querySelectorAll('.nav-link').forEach(n=> n.addEventListener('click', e=>{ e.preventDefault(); activate(n.dataset.page); })); $('btnNewReport').addEventListener('click', openModal); $('btnAutoDetect').addEventListener('click', randomAutoDetect); $('btnCloseAuto').addEventListener('click', ()=> $('autoPanel').style.display='none'); $('modal').addEventListener('click', e=>{ if(e.target===$('modal')) $('modal').classList.remove('open'); }); document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ $('modal').classList.remove('open'); const ro=document.getElementById('reportOverlay'); if(ro) ro.style.display='none'; const ap=document.getElementById('autoPanel'); if(ap) ap.style.display='none'; }}); $('btnReset').addEventListener('click', ()=>{ if(confirm('Reset ke seed 32 kendaraan (16 tipe)?')){ localStorage.removeItem(STORAGE_KEY); armadaGrupFilter='all'; armadaTipeFilter='all'; render('overview'); toast('Data direset 32 kendaraan'); }}); $('reportSearch').addEventListener('input', ()=> renderLaporan(getStore())); $('reportFilter').addEventListener('change', ()=> renderLaporan(getStore())); activate('overview'); }
-  return {init, toast};
+  return { checkoutPro, downloadInvoice, init, toast};
 })();
 document.addEventListener('DOMContentLoaded', ()=> App.init());
 
