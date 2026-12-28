@@ -1,4 +1,7 @@
 // BengkelFlow Admin Dashboard — v1.2 tracer real-time + multi-agent + 4 grup
+// Sentry (optional) — set window.SENTRY_DSN sebelum load
+const Sentry = window.Sentry || { captureException:()=>{}, init:()=>{} };
+try{ if(window.SENTRY_DSN) Sentry.init({ dsn: window.SENTRY_DSN, tracesSampleRate: 0.1, environment: location.hostname.includes('github.io')?'prod':'dev' }); }catch(_){}
 const App = (function(){
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
@@ -7,6 +10,7 @@ const App = (function(){
   function badgeHtml(obj){ const m=obj.meta; return `<span class="badge" style="color:${m.color};background:${m.bg};border-color:${m.border}">${m.label}</span>`; }
   function vehicleBadge(s){ return badgeHtml({meta:STATUS_META[s]||STATUS_META.normal}); }
   function repairBadge(s){ return badgeHtml({meta:REPAIR_META[s]||REPAIR_META.pending}); }
+  function toastErr(msg, err){ try{ if(err) Sentry.captureException(err); }catch(_){} toast(msg); }
   function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),2600); }
   function grupInfo(tipe){ const vt=VEHICLE_TYPES.find(x=>x.id===tipe); return vt?{grup:vt.grup,icon:vt.icon,label:vt.label}:{grup:'lainnya',icon:'🚗',label:tipe}; }
 
@@ -21,7 +25,7 @@ const App = (function(){
   }
   function render(pageId){
     const store=getStore();
-    const fn={overview:renderOverview, armada:renderArmada, laporan:renderLaporan, mekanik:renderMekanik, analitik:renderAnalitik}[pageId];
+    const fn={overview:renderOverview, armada:renderArmada, laporan:renderLaporan, mekanik:renderMekanik, analitik:renderAnalitik, billing:renderBilling}[pageId];
     if(fn) fn(store);
   }
 
@@ -163,7 +167,16 @@ const App = (function(){
   }
   function exportRepair(store, id){ const r=store.repairs.find(x=>x.id===id); if(!r) return; const v=store.vehicles.find(x=>x.id===r.kendaraanId); const m=store.mechanics.find(x=>x.id===r.mekanikId); const data={ generatedAt:new Date().toLocaleString('id-ID'), vehicle:v?v.nama:'—', tipe:v?tipeLabel(v.tipe):'—', mechanic:m?m.nama:'—', component:r.komponen, skenario:r.skenario, diagnostik:r.diagnostik, dtc:r.dtc, status:r.status, tanggal:r.tanggal, dt:r.dt }; const json=JSON.stringify(data,null,2); const blob=new Blob([json],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`laporan-${r.id}-${r.komponen}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),300); toast('Laporan diunduh (JSON)'); }
   function renderMekanik(store){ const repairs=store.repairs; $('mechGrid').innerHTML=store.mechanics.map(m=>{ const my=repairs.filter(r=>r.mekanikId===m.id); const done=my.filter(r=>r.status==='selesai').length; const pending=my.filter(r=>r.status==='pending').length; return `<div class="mech-card"><div class="mech-avatar">${esc(m.nama.split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2))}</div><div class="mech-name">${esc(m.nama)}</div><div class="mech-role">${esc(m.peran)}</div><div class="mech-spec">${esc(m.spesialisasi)}<br>${esc(m.telepon)}</div><div class="mech-stat"><span>Laporan: <b>${my.length}</b></span><span>Selesai: <b>${done}</b></span><span>Pending: <b>${pending}</b></span></div></div>`; }).join(''); }
-  function renderAnalitik(store){
+  function renderBilling(store){
+  const el=document.getElementById('billingQuota');
+  if(!el) return;
+  // Try Supabase if configured
+  const url=window.SUPABASE_URL, key=window.SUPABASE_ANON_KEY;
+  if(!url||!key){ el.textContent='(set SUPABASE_URL/ANON_KEY untuk cek quota)'; return; }
+  fetch(url+'/rest/v1/v_billing_usage?select=*', {headers:{apikey:key, Authorization:'Bearer '+key}})
+    .then(r=>r.json()).then(j=>{ el.textContent = JSON.stringify(j[0]||j).slice(0,200); }).catch(e=>{ el.textContent='gagal fetch '+e; });
+}
+function renderAnalitik(store){
     const counts=componentCounts(store); const max=counts.length?counts[0][1]:1;
     $('compBars2').innerHTML=counts.map(([c,n])=>`<div class="bar-row"><div class="bar-label">${esc(c.toUpperCase())}</div><div class="bar-track"><div class="bar-fill red" style="width:${Math.round(n/max*100)}%"></div></div><div class="bar-val">${n}×</div></div>`).join('');
     $('statusBars').innerHTML=Object.keys(REPAIR_META).map(s=>{ const n=store.repairs.filter(r=>r.status===s).length; const total=store.repairs.length||1; const cls=s==='selesai'?'green':s==='pending'?'amber':s==='verifikasi'?'':'red'; return `<div class="bar-row"><div class="bar-label">${REPAIR_META[s].label}</div><div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.round(n/total*100)}%"></div></div><div class="bar-val">${n}</div></div>`; }).join('');
@@ -179,3 +192,5 @@ const App = (function(){
   return {init, toast};
 })();
 document.addEventListener('DOMContentLoaded', ()=> App.init());
+
+// Uptime: https://stats.uptimerobot.com — monitor GET / & /rest/v1/did_catalog

@@ -18,7 +18,7 @@
       <a class="nav-link" data-page="armada" href="#"><span class="ico">🚗</span> Armada</a>
       <a class="nav-link" data-page="ecu" href="ecu-reader.html" style="background:#0284c7">🔌 ECU" target="_blank" style="color:#fbbf24">🔌 ECU Reader</a><a class="nav-link" data-page="laporan" href="#"><span class="ico">🛠️</span> Laporan</a>
       <a class="nav-link" data-page="mekanik" href="#"><span class="ico">👷</span> Mekanik</a>
-      <a class="nav-link" data-page="analitik" href="#"><span class="ico">📈</span> Analitik</a>
+      <a class="nav-link" data-page="billing" onclick="App.activate('billing')">💳 Billing</a><a class="nav-link" data-page="analitik" href="#"><span class="ico">📈</span> Analitik</a>
     </nav>
     <div class="sidebar-foot">
       Enterprise System Management<br>
@@ -118,7 +118,7 @@
     </section>
 
     <!-- ANALITIK -->
-    <section id="page-analitik" class="page">
+    <section id="page-billing" class="page"><div class="card"><h2>💳 Billing Pro</h2><p style="color:var(--muted)">Free 5 kendaraan · Pro 32 kendaraan 16 tipe · 199k/bln</p><div class="grid" style="grid-template-columns:1fr 1fr"><div class="kpi" style="padding:16px;border:1px solid #334155"><h3>Free Trial</h3><div style="font-size:2rem;font-weight:800">Rp0</div><div>5 kendaraan · 20 UDS/hari</div><button class="sec" onclick="App.toast('Hubungi admin untuk upgrade')">Mulai Free</button></div><div class="kpi" style="padding:16px;border:2px solid #22c55e"><h3>Pro ⭐</h3><div style="font-size:2rem;font-weight:800">Rp199k<span style="font-size:1rem">/bln</span></div><div>32 kendaraan · unlimited UDS · PITR 30 hari · invoice PPN</div><button onclick="window.open('../../docs/TERMS_PRIVACY_DISCLAIMER.md','_blank')">Lihat Terms</button></div></div><div style="margin-top:12px;font-size:12px;opacity:.7">Midtrans segera — untuk demo hubungi admin. View <code>v_billing_usage</code> di Supabase untuk cek quota <span id="billingQuota">loading…</span></div></div></section><section id="page-analitik" class="page">
       <div class="panel">
         <div class="panel-head"><div class="panel-title"><span class="ico">🏷️</span> Armada per Tipe (12 tipe)</div></div>
         <div id="tipeBars"></div>
