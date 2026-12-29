@@ -33,7 +33,7 @@ const App = (function(){
           if(group && group.classList.contains('nav-group') && group.classList.contains('collapsed')){
             group.classList.remove('collapsed');
             group.setAttribute('aria-expanded','true');
-            groupItems.style.maxHeight=groupItems.scrollHeight+'px';
+            groupItems.style.maxHeight='800px';
           }
           try{ activeLink.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(_){}
         }
@@ -1005,8 +1005,8 @@ const App = (function(){
         g.style.display = shouldHide ? 'none' : 'flex';
         items.style.display = shouldHide ? 'none' : 'flex';
         if(!shouldHide && !g.classList.contains('collapsed') && window.innerWidth>1024){
-          // recalc maxHeight after RBAC visibility change
-          items.style.maxHeight=items.scrollHeight+'px';
+          // recalc maxHeight after RBAC visibility change - fixed 800px
+          items.style.maxHeight='800px';
         }
       }
     });
@@ -1106,32 +1106,32 @@ const App = (function(){
     }catch(e){}
 
     document.querySelectorAll('.nav-link[data-page]').forEach(n=> n.addEventListener('click', e=>{ e.preventDefault(); activate(n.dataset.page); }));
-    // nav-group collapse - accurate with aria and resize handling
+    // nav-group collapse - accurate with aria and resize handling (fixed: no scrollHeight, use 800px)
     document.querySelectorAll('.nav-group').forEach(g=>{
       const items=g.nextElementSibling;
       if(items && items.classList.contains('nav-group-items')){
         g.setAttribute('role','button');
         g.setAttribute('tabindex','0');
         g.setAttribute('aria-expanded', g.classList.contains('collapsed') ? 'false' : 'true');
-        // init maxHeight
-        if(!g.classList.contains('collapsed')) items.style.maxHeight=items.scrollHeight+'px';
+        // init maxHeight - use fixed 800px (cukup untuk 7 items ~280px) agar tidak terpotong jika scrollHeight masih 0
+        if(!g.classList.contains('collapsed')) items.style.maxHeight='800px';
         else items.style.maxHeight='0';
         const toggle=()=>{
           const isCollapsed=g.classList.toggle('collapsed');
           g.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
           if(isCollapsed) items.style.maxHeight='0';
-          else items.style.maxHeight=items.scrollHeight+'px';
+          else items.style.maxHeight='800px';
         };
         g.addEventListener('click', toggle);
         g.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggle(); }});
       }
     });
-    // responsive reset on resize
+    // responsive reset on resize (fixed)
     window.addEventListener('resize', ()=>{
       document.querySelectorAll('.nav-group').forEach(g=>{
         const items=g.nextElementSibling;
         if(items && items.classList.contains('nav-group-items') && !g.classList.contains('collapsed')){
-          if(window.innerWidth > 1024) items.style.maxHeight=items.scrollHeight+'px';
+          if(window.innerWidth > 1024) items.style.maxHeight='800px';
           else items.style.maxHeight='none';
         }
       });
