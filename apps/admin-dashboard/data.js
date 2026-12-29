@@ -1,3 +1,4 @@
+/* BengkelFlow v2.2 800px sidebar fix + cache bust */
 // BengkelFlow Enterprise — Data Seed + Store (Master, CRM, ERP, Inventory, HRD, Accounting, Laporan)
 // Legacy v1 compatibility + Enterprise v2
 const STORAGE_KEY = 'bf_admin_v1';

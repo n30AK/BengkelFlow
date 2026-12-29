@@ -1,3 +1,4 @@
+/* BengkelFlow v2.2 800px sidebar fix + cache bust */
 // BengkelFlow Enterprise v2 — ERP · CRM · HRD & Payroll · Accounting · Inventory · Master · Laporan
 // Full detail per modul — 32 armada · 16 tipe · 3 cabang · 7 gudang
 const Sentry = window.Sentry || { captureException:()=>{}, init:()=>{} };
