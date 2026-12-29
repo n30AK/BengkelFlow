@@ -1,10 +1,10 @@
 /* BengkelFlow v2.2 800px sidebar fix + cache bust */
 // BengkelFlow Enterprise v2 — ERP · CRM · HRD & Payroll · Accounting · Inventory · Master · Laporan
 // Full detail per modul — 32 armada · 16 tipe · 3 cabang · 7 gudang
-const Sentry = window.Sentry || { captureException:()=>{}, init:()=>{} };
+var Sentry = window.Sentry || { captureException:()=>{}, init:()=>{} }; if (typeof window.Sentry !== 'undefined' && window.Sentry !== Sentry) { try{ Sentry = window.Sentry; }catch(_){} }
 try{ if(window.SENTRY_DSN) Sentry.init({ dsn: window.SENTRY_DSN, tracesSampleRate: 0.1, environment: location.hostname.includes('github.io')?'prod':'dev' }); }catch(_){}
 
-const App = (function(){
+var App = (function(){
   const $ = id => document.getElementById(id);
   const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   let armadaGrupFilter='all', armadaTipeFilter='all';
@@ -1155,5 +1155,5 @@ const App = (function(){
   }
   return { activate, closeModal, showVehicle, showPelanggan, toast, checkoutPro, downloadInvoice, exportCSV, exportPDF, exportExcel, openLogin, closeLogin, login, logout, saveSupa, testSupa, syncToSupabase, syncFromSupabase, openReceipt, openLabel, init, getCurrentPage };
 })();
-window.App = App;
+window.App = App; try{ if(window.App) window.App=App; }catch(_){}
 document.addEventListener('DOMContentLoaded', ()=> App.init());
